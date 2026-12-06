@@ -207,7 +207,7 @@ function logout(){
   localStorage.removeItem('token');
   localStorage.removeItem('tajer_token');
   localStorage.removeItem('jwt');
-  location.href = SITE_URL + '/';
+  location.reload();
 }
 
 // ================= الرئيسية و الحصة =================

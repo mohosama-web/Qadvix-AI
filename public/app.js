@@ -78,7 +78,40 @@ function goCreateAd(){
   updateQuotaUI();
 }
 function showForm(){ goCreateAd(); }
-function backFromCreate(){ goHome(); }
+function backFromCreate(){
+  // من إنشاء إعلان -> الرئيسية (Home) - ما للاندنج
+  goHome();
+}
+// ===== الرجوع الذكي الثابت - بدون history.back() - ما بيطلع من الموقع =====
+function getActiveViewId(){
+  const views = document.querySelectorAll('.view.active');
+  if(views.length) return views[0].id;
+  return '';
+}
+function goBackSmart(){
+  // 1. لو الفول سكرين مفتوح - اقفلو بس - وافضل في نفس المكان
+  const fs = document.getElementById('fullscreenView');
+  if(fs && fs.style.display === 'flex'){
+    if(typeof closeFullscreen === 'function'){ closeFullscreen(); return; }
+    fs.style.display = 'none'; document.body.style.overflow = ''; return;
+  }
+  // 2. لو في دراور مفتوح - اقفلو بس
+  const drawer = document.getElementById('drawer');
+  if(drawer && drawer.classList.contains('show')){ toggleMenuOff(); return; }
+  // 3. لو في مودال مفتوح - اقفلو بس - ما تتحرك من مكانك
+  const modals = document.querySelectorAll('.modal.show');
+  if(modals.length){ modals.forEach(m => m.classList.remove('show')); return; }
+  // 4. رجوع حسب مكانك الحالي - ثابت ومضمون
+  const view = getActiveViewId();
+  if(view === 'view-ad-detail'){ goMyAds(); return; }
+  if(view === 'view-my-ads'){ goHome(); return; }
+  if(view === 'view-edit-profile'){ goHome(); return; }
+  if(view === 'view-create-account'){ goLanding(); return; }
+  if(view === 'view-create-ad'){ backFromCreate(); return; }
+  if(view === 'view-home'){ return; } // في الرئيسية - الرجوع ما بيعمل شي - ما بيطلع ولا بيرجع للاندنج
+  if(view === 'view-landing'){ return; } // في اللاندنج - الرجوع ما بيعمل شي
+  return;
+}
 function goMyAds(){
   showView('my-ads');
   renderMyAds();
@@ -797,7 +830,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape'){ toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal(); }
+    if(e.key === 'Escape'){
+      // لو الفول سكرين مفتوح - ما تقفل المودالات - خلي الفول سكرين يتصرف
+      const fs = document.getElementById('fullscreenView');
+      if(fs && fs.style.display === 'flex') return;
+      toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal();
+    }
   });
   document.querySelectorAll('#adForm input, #adForm select, #adForm textarea').forEach(el => {
     el.addEventListener('input', () => {

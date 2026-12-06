@@ -22,10 +22,30 @@ function getFromDevice(key, def){
     try{ return JSON.parse(v); }catch(e){ return v; }
   }catch(e){ return def; }
 }
+// ✅ إصلاح الصورة: لو المستخدم كان عندو صورة مرفوعة (data:image) - ما تمسحها بصورة قوقل أبداً
+function isCustomPic(pic){
+  if(!pic || typeof pic !== 'string') return false;
+  if(pic.startsWith('data:image')) return true;
+  if(pic.includes('googleusercontent.com')) return false;
+  if(pic.includes('ui-avatars.com')) return false;
+  if(pic === '' || pic === location.href) return false;
+  return true; // أي رابط تاني = صورة مرفوعة من المستخدم
+}
 function saveLoginData(user, token){
   if(!user) return;
-  saveToDevice('login', { token, email: user.email, name: user.name, pic: user.pic || user.picture || '', lastLogin: Date.now() });
-  saveToDevice('profile', { name: user.name, email: user.email, pic: user.pic || user.picture || '', phone: user.phone || '', shopName: user.shopName || '' });
+  const oldProfile = getFromDevice('profile', null);
+  const oldLogin = getFromDevice('login', null);
+  const oldPic = (oldProfile && oldProfile.pic) || (oldLogin && oldLogin.pic) || '';
+  const googlePic = user.pic || user.picture || '';
+  // لو في صورة مخصصة قديمة - احتفظ بيها - صورة قوقل ما تكتب فوقها
+  let finalPic = googlePic;
+  if(isCustomPic(oldPic)){
+    finalPic = oldPic;
+  } else if(oldPic && !oldPic.includes('googleusercontent.com') && oldPic !== ''){
+    finalPic = oldPic;
+  }
+  saveToDevice('login', { token, email: user.email, name: user.name, pic: finalPic, lastLogin: Date.now() });
+  saveToDevice('profile', { name: user.name, email: user.email, pic: finalPic, phone: user.phone || (oldProfile && oldProfile.phone) || '', shopName: user.shopName || (oldProfile && oldProfile.shopName) || '' });
 }
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function setToken(t){ localStorage.setItem('token', t); localStorage.setItem('sellora_token', t); }
@@ -149,13 +169,16 @@ async function onGoogleLogin(response){
 
     const existingBeforeSave = getFromDevice('profile', null);
     const isNewUser = !existingBeforeSave || !existingBeforeSave.name;
+    // saveLoginData هسي بيحفظ الصورة المرفوعة - ما بيمسحها بصورة قوقل
     saveLoginData(user, data.token);
     closeLoginModal();
     if(isNewUser){
       document.getElementById('accName').value = user.name || '';
       document.getElementById('accEmail').value = user.email || '';
       const av = document.getElementById('accAvatarCreate') || document.getElementById('accAvatar');
-      if(av) av.src = user.pic || '';
+      // للمستخدم الجديد بس - اعرض صورة قوقل - للقديم اعرض صورتو المرفوعة
+      const saved = getFromDevice('profile', null);
+      if(av) av.src = (saved && saved.pic) || user.pic || '';
       showView('create-account');
     } else {
       goHome();
@@ -182,11 +205,17 @@ function finishCreateAccount(){
   const name = document.getElementById('accName').value.trim();
   const email = document.getElementById('accEmail').value.trim();
   const picEl = document.getElementById('accAvatarCreate') || document.getElementById('accAvatar');
-  const pic = picEl ? picEl.src : '';
+  let pic = picEl ? picEl.src : '';
+  // ✅ إصلاح: لو ما رفع صورة - احتفظ بالقديمة - ما تحفظ فراغ
+  const oldProfile = getFromDevice('profile', null);
+  const oldLogin = getFromDevice('login', null);
+  const oldPic = (oldProfile && oldProfile.pic) || (oldLogin && oldLogin.pic) || '';
+  if(!pic || pic === location.href || pic === '' || pic.endsWith('/')){
+    pic = oldPic;
+  }
   if(!name){ alert('يرجى إدخال اسمك'); return; }
   const t = getToken();
-  saveToDevice('profile', { name, email, pic, phone:'', shopName:'' });
-  const oldLogin = getFromDevice('login', null);
+  saveToDevice('profile', { name, email, pic, phone: (oldProfile && oldProfile.phone) || '', shopName: (oldProfile && oldProfile.shopName) || '' });
   saveToDevice('login', { token: t, email, name, pic, lastLogin: Date.now(), firstLogin: (oldLogin && oldLogin.firstLogin) || Date.now() });
   goHome();
   updateDrawerUI();
@@ -194,9 +223,15 @@ function finishCreateAccount(){
 function saveProfileEdit(){
   const name = document.getElementById('editName').value.trim();
   if(!name){ alert('يرجى إدخال اسمك'); return; }
-  const pic = document.getElementById('editAvatar').src;
+  let pic = document.getElementById('editAvatar').src;
   const email = document.getElementById('editEmail').value;
-  saveToDevice('profile', { name, email, pic, phone:'', shopName:'' });
+  // ✅ إصلاح: لو الصورة فاضية - احتفظ بالقديمة
+  const oldProfile = getFromDevice('profile', null);
+  const oldPic = oldProfile && oldProfile.pic;
+  if(!pic || pic === location.href || pic === ''){
+    pic = oldPic || '';
+  }
+  saveToDevice('profile', { name, email, pic, phone: (oldProfile && oldProfile.phone) || '', shopName: (oldProfile && oldProfile.shopName) || '' });
   const oldLogin = getFromDevice('login', null);
   saveToDevice('login', { token: getToken(), email, name, pic, lastLogin: Date.now(), firstLogin: (oldLogin && oldLogin.firstLogin) || Date.now() });
   alert('تم حفظ التعديل ✅');

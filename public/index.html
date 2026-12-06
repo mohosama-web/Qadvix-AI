@@ -102,11 +102,24 @@ button:active{transform:scale(.95);box-shadow:none!important}
 .myAdsTab.active{color:#fff!important;font-weight:800!important}
 .myAdsTabDivider{width:1px;align-self:stretch;background:#333}
 .myImagesGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.myImagesGrid img{width:100%!important;aspect-ratio:1/1;object-fit:cover;border-radius:12px;min-height:0!important}
+.myImagesGrid img{width:100%!important;aspect-ratio:1/1;object-fit:cover;border-radius:12px;min-height:0!important;cursor:zoom-in}
 .myImagesGrid p{text-align:center;font-size:12.5px;font-weight:700;margin-top:6px;color:#fff;line-height:1.4}
 .ui-ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ui-ic-sm{width:16px;height:16px}
 .card-ic{width:28px;height:28px;margin:0 auto 8px;stroke:#a78bfa}
+#fullscreenView{position:fixed;inset:0;z-index:10000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
+#fullscreenImg{width:100%;height:100%;object-fit:contain;cursor:default}
+#fsActions{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
+.fsBtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fsBtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fsBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,.15)}
+#fsCloseBtn{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:18px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+#fsCounter{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 14px;border-radius:20px;font-size:13px;z-index:3}
+#fsTitle{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:4px 12px;border-radius:20px;font-size:12px;z-index:3;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsNav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+#fsPrev{right:12px}
+#fsNext{left:12px}
+#detailGeneratedImage{cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -160,7 +173,7 @@ button:active{transform:scale(.95);box-shadow:none!important}
 <section><div class="createAdTrigger"><h2>هل أنت جاهز للبدء؟</h2><p class="sub">اضغط على الزر - ستظهر لك القائمة</p><button onclick="showForm()" style="width:100%;background:#22c55e;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800">+ إنشاء إعلان جديد</button></div></section>
 <div class="fear"><h2>إن لم تسجّل الآن - ستندم غداً</h2><p style="font-size:13px;margin-top:6px">منافسك الآن ينشر إعلانه عبر Qadvix AI ويستحوذ على عملائك - وأنت ما زلت تشاهد. إعلانك الأول هدية - مجاناً - بدون بطاقة - خلال 30 ثانية.</p><button onclick="openLoginModal()">سجّل الآن مجاناً - قبل فوات الأوان</button><p style="font-size:12px">العرض المجاني ينتهي الليلة - سجّل أكثر من 5,214 تاجراً - تبقى 3 مقاعد</p></div>
 </div>
-<div id="view-create-account" class="view"><section><button class="backBtn" onclick="goLanding()">← رجوع</button><div class="formWrap" style="text-align:center"><h2>إنشاء حسابك</h2><p class="sub">أكمل بياناتك للمتابعة</p><img id="accAvatar" class="avatarBig" src=""><label style="display:block;text-align:right;font-size:13px;font-weight:700">اسمك - يمكنك تغييره</label><input id="accName" class="input"><label style="display:block;text-align:right;font-size:13px;font-weight:700">البريد الإلكتروني</label><input id="accEmail" class="input" readonly style="color:#94a3b8"><label style="display:block;text-align:right;font-size:13px;font-weight:700">صورة الملف الشخصي - اختياري</label><input type="file" id="accPicInput" accept="image/*" class="input" onchange="previewPic(event)"><button class="bigBtn" style="background:#22c55e;color:#fff" onclick="finishCreateAccount()">إنشاء حساب</button><p style="font-size:12px;color:#94a3b8;margin-top:8px">إذا لم تضف صورة - سنستخدم صورة افتراضية</p></div></section></div>
+<div id="view-create-account" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><div class="formWrap" style="text-align:center"><h2>إنشاء حسابك</h2><p class="sub">أكمل بياناتك للمتابعة</p><img id="accAvatar" class="avatarBig" src=""><label style="display:block;text-align:right;font-size:13px;font-weight:700">اسمك - يمكنك تغييره</label><input id="accName" class="input"><label style="display:block;text-align:right;font-size:13px;font-weight:700">البريد الإلكتروني</label><input id="accEmail" class="input" readonly style="color:#94a3b8"><label style="display:block;text-align:right;font-size:13px;font-weight:700">صورة الملف الشخصي - اختياري</label><input type="file" id="accPicInput" accept="image/*" class="input" onchange="previewPic(event)"><button class="bigBtn" style="background:#22c55e;color:#fff" onclick="finishCreateAccount()">إنشاء حساب</button><p style="font-size:12px;color:#94a3b8;margin-top:8px">إذا لم تضف صورة - سنستخدم صورة افتراضية</p></div></section></div>
 <div id="view-home" class="view"><section><h2 style="text-align:right" id="welcomeText">مرحباً بك</h2><p id="quotaText" style="font-size:13px;color:#a5b4fc;margin:6px 0">المتبقي لك ... إعلان</p>
 <p style="font-size:13px;color:#cbd5e1">هل أنت جاهز للبيع اليوم؟ أنشئ إعلانك الجديد خلال 30 ثانية، أو ارجع إلى إعلاناتك السابقة وانسخها وانشرها.</p>
 <div style="background:#1e1b4b;border:1px solid #a78bfa;border-radius:14px;padding:12px;text-align:center;margin:12px 0">
@@ -213,18 +226,18 @@ button:active{transform:scale(.95);box-shadow:none!important}
   <textarea id="imagePrompt" readonly style="display:none;"></textarea>
 </div>
 <div id="history" style="display:none"></div></div></section></div>
-<div id="view-edit-profile" class="view"><section><button class="backBtn" onclick="goHome()">← رجوع</button><div class="formWrap" style="text-align:center"><h2>تعديل بيانات الملف الشخصي</h2><p class="sub">عدّل اسمك أو صورتك ثم اضغط حفظ</p><img id="editAvatar" class="avatarBig" src=""><label style="display:block;text-align:right;font-size:13px;font-weight:700">اسمك</label><input id="editName" class="input"><label style="display:block;text-align:right;font-size:13px;font-weight:700">البريد الإلكتروني</label><input id="editEmail" class="input" readonly style="color:#94a3b8"><label style="display:block;text-align:right;font-size:13px;font-weight:700">صورة الملف الشخصي</label><input type="file" id="editPicInput" accept="image/*" class="input" onchange="previewEditPic(event)"><button class="bigBtn" style="background:#22c55e;color:#fff" onclick="saveProfileEdit()">حفظ التعديل ✅</button></div></section></div>
-<div id="view-my-ads" class="view"><section><button class="backBtn" onclick="goHome()">← رجوع</button><h2 style="text-align:right">إعلاناتي السابقة</h2><p class="sub">اضغط على اسم الإعلان لعرضه كاملاً</p><div id="bulkBar"><span id="selectedCount">0 محدد</span><button onclick="deleteSelectedAds()">حذف</button></div><div id="myAdsList"></div><div id="myImagesList" style="display:none"></div>
+<div id="view-edit-profile" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><div class="formWrap" style="text-align:center"><h2>تعديل بيانات الملف الشخصي</h2><p class="sub">عدّل اسمك أو صورتك ثم اضغط حفظ</p><img id="editAvatar" class="avatarBig" src=""><label style="display:block;text-align:right;font-size:13px;font-weight:700">اسمك</label><input id="editName" class="input"><label style="display:block;text-align:right;font-size:13px;font-weight:700">البريد الإلكتروني</label><input id="editEmail" class="input" readonly style="color:#94a3b8"><label style="display:block;text-align:right;font-size:13px;font-weight:700">صورة الملف الشخصي</label><input type="file" id="editPicInput" accept="image/*" class="input" onchange="previewEditPic(event)"><button class="bigBtn" style="background:#22c55e;color:#fff" onclick="saveProfileEdit()">حفظ التعديل ✅</button></div></section></div>
+<div id="view-my-ads" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><h2 style="text-align:right">إعلاناتي السابقة</h2><p class="sub">اضغط على اسم الإعلان لعرضه كاملاً</p><div id="bulkBar"><span id="selectedCount">0 محدد</span><button onclick="deleteSelectedAds()">حذف</button></div><div id="myAdsList"></div><div id="myImagesList" style="display:none"></div>
 <div class="myAdsTabsBottom">
 <button id="tabTextAds" class="myAdsTab active" onclick="switchMyAdsTab('text')">الإعلانات النصية</button>
 <div class="myAdsTabDivider"></div>
 <button id="tabImageAds" class="myAdsTab" onclick="switchMyAdsTab('images')">الصور</button>
 </div>
 </section></div>
-<div id="view-ad-detail" class="view"><section><button class="backBtn" onclick="goMyAds()">← رجوع</button><h2 id="detailTitle" style="text-align:right"></h2>
+<div id="view-ad-detail" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><h2 id="detailTitle" style="text-align:right"></h2>
 <div class="adBigBox"><b style="font-size:14px;">الإعلان</b><p id="detailText" style="margin-top:10px;"></p></div>
 <p id="detailImagePrompt" style="display:none;"></p>
-<div id="detailGeneratedImageWrap" style="display:none;margin:10px 0"><img id="detailGeneratedImage" style="width:100%;border-radius:14px;min-height:200px;aspect-ratio:1/1;object-fit:cover"></div>
+<div id="detailGeneratedImageWrap" style="display:none;margin:10px 0"><img id="detailGeneratedImage" style="width:100%;border-radius:14px;min-height:200px;aspect-ratio:1/1;object-fit:cover" onclick="openDetailImageFullscreen()"></div>
 <div class="copyRow" style="justify-content:center;margin:12px 0">
 <button class="rateBtn" dir="ltr" onclick="rateAd(1,this)" title="أعجبني"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
 <button class="rateBtn" dir="ltr" onclick="rateAd(-1,this)" title="لم يعجبني"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
@@ -266,6 +279,19 @@ button:active{transform:scale(.95);box-shadow:none!important}
 <button id="customConfirmNo" style="flex:1;background:#333;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">إلغاء</button>
 </div>
 </div>
+</div>
+<div id="fullscreenView">
+  <button id="fsCloseBtn" onclick="closeFullscreen()">✕</button>
+  <div id="fsCounter">1 / 1</div>
+  <div id="fsTitle"></div>
+  <button class="fsNav" id="fsPrev" onclick="event.stopPropagation(); navigateGallery(-1)">›</button>
+  <button class="fsNav" id="fsNext" onclick="event.stopPropagation(); navigateGallery(1)">‹</button>
+  <img id="fullscreenImg" />
+  <div id="fsActions" onclick="event.stopPropagation()">
+    <button class="fsBtn" onclick="downloadFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
+    <button class="fsBtn" onclick="shareFullscreenImage()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
+    <button class="fsBtn" onclick="openDetailFromFullscreen()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+  </div>
 </div>
 <script>
 function getUserId(){ const token = localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; if(!token) return 'guest'; try{ const payload = JSON.parse(atob(token.split('.')[1])); return payload.email || payload.sub || 'guest'; }catch(e){ return 'guest'; } }
@@ -373,7 +399,7 @@ function renderMyImagesIndex(){
     const img = (a.payload && a.payload.generatedImage) || a.generatedImage;
     const name = String(a.product || 'إعلان').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const idx = (ads || []).indexOf(a);
-    return '<div onclick="openAd(' + idx + ')" style="cursor:pointer"><img src="' + img + '"><p>' + name + '</p></div>';
+    return '<div><img src="' + img + '" onclick="event.stopPropagation(); openGalleryFromMyImages(' + idx + ')"><p onclick="openAd(' + idx + ')">' + name + '</p></div>';
   }).join('') + '</div>';
 }
 </script>
@@ -427,5 +453,170 @@ document.addEventListener('DOMContentLoaded', updateStickyBar);
 updateStickyBar();
 setInterval(updateStickyBar, 1000);
 </script>
+<script>
+// ===== معرض الصور + الرجوع الذكي الثابت =====
+let _gallery = [];
+let _galleryIndex = 0;
+let _galleryTouchX = 0;
+function getAllAdsForGallery(){
+  let ads = [];
+  try{
+    const uid = getUserId();
+    const raw = localStorage.getItem('sellora_' + uid + '_ads');
+    if(raw) ads = JSON.parse(raw) || [];
+    if(window._myAdsCache && window._myAdsCache.length) ads = window._myAdsCache;
+    if(typeof getAds === 'function'){ const g = getAds(); if(g && g.length) ads = g; }
+  }catch(e){}
+  return ads || [];
+}
+function buildGalleryFromAds(){
+  const ads = getAllAdsForGallery();
+  _gallery = ads.map((a,i)=>{
+    const img = (a.payload && a.payload.generatedImage) || a.generatedImage;
+    if(!img) return null;
+    return { src: img, title: a.product || a.payload?.product || 'إعلان', adIndex: i, ad: a };
+  }).filter(Boolean);
+  return _gallery;
+}
+function openGalleryWithSrc(src, title){
+  buildGalleryFromAds();
+  let idx = _gallery.findIndex(g=>g.src===src);
+  if(idx===-1){
+    _gallery.push({src, title: title||'', adIndex: -1, ad:null});
+    idx = _gallery.length-1;
+  }
+  _galleryIndex = idx;
+  showGallery();
+}
+function openGalleryFromMyImages(adIdx){
+  buildGalleryFromAds();
+  const idx = _gallery.findIndex(g=>g.adIndex===adIdx);
+  _galleryIndex = idx===-1 ? 0 : idx;
+  showGallery();
+}
+function openDetailImageFullscreen(){
+  const imgEl = document.getElementById('detailGeneratedImage');
+  if(!imgEl || !imgEl.src) return;
+  const title = document.getElementById('detailTitle')?.textContent || '';
+  openGalleryWithSrc(imgEl.src, title);
+}
+function showGallery(){
+  if(!_gallery.length) return;
+  const item = _gallery[_galleryIndex];
+  document.getElementById('fullscreenImg').src = item.src;
+  document.getElementById('fsCounter').textContent = (_galleryIndex+1)+' / '+_gallery.length;
+  document.getElementById('fsTitle').textContent = item.title || '';
+  const showNav = _gallery.length>1;
+  document.getElementById('fsPrev').style.display = showNav?'flex':'none';
+  document.getElementById('fsNext').style.display = showNav?'flex':'none';
+  document.getElementById('fullscreenView').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function navigateGallery(dir){
+  if(_gallery.length<=1) return;
+  _galleryIndex = (_galleryIndex+dir+_gallery.length)%_gallery.length;
+  const item = _gallery[_galleryIndex];
+  document.getElementById('fullscreenImg').src = item.src;
+  document.getElementById('fsCounter').textContent = (_galleryIndex+1)+' / '+_gallery.length;
+  document.getElementById('fsTitle').textContent = item.title||'';
+}
+function closeFullscreen(){
+  document.getElementById('fullscreenView').style.display='none';
+  document.body.style.overflow='';
+  // ما بنرجع للرئيسية - بنفضل في نفس المكان الكنا فيهو
+}
+function downloadFullscreenImage(){
+  const item = _gallery[_galleryIndex]; if(!item) return;
+  window.open(item.src,'_blank');
+}
+function shareFullscreenImage(){
+  const item = _gallery[_galleryIndex]; if(!item) return;
+  const text = item.title + '\n' + (window.SITE_URL||'');
+  if(navigator.share){ navigator.share({title:item.title, text, url:item.src}).catch(()=>window.open(item.src,'_blank')); }
+  else window.open(item.src,'_blank');
+}
+function openDetailFromFullscreen(){
+  const item = _gallery[_galleryIndex]; if(!item) return;
+  closeFullscreen();
+  if(item.adIndex>=0 && typeof openAd==='function') openAd(item.adIndex);
+}
+// ===== الرجوع الذكي الثابت - بدون history.back() - ما بيطلع من الموقع =====
+function getActiveViewId(){
+  const views = document.querySelectorAll('.view.active');
+  if(views.length) return views[0].id;
+  return '';
+}
+function goBackSmart(){
+  // 1. لو الفول سكرين مفتوح - اقفلو بس - وافضل في نفس المكان
+  const fs = document.getElementById('fullscreenView');
+  if(fs && fs.style.display==='flex'){ closeFullscreen(); return; }
+  // 2. لو في دراور مفتوح - اقفلو بس
+  const drawer = document.getElementById('drawer');
+  if(drawer && drawer.classList.contains('show')){ if(typeof toggleMenu==='function') toggleMenu(); return; }
+  // 3. لو في مودال مفتوح - اقفلو بس - ما تتحرك من مكانك
+  const modals = document.querySelectorAll('.modal.show');
+  if(modals.length){ modals.forEach(m=>m.classList.remove('show')); return; }
+  // 4. رجوع حسب مكانك الحالي - ثابت ومضمون
+  const view = getActiveViewId();
+  if(view === 'view-ad-detail'){
+    // من التفاصيل -> الإعلانات السابقة
+    if(typeof goMyAds==='function'){ goMyAds(); return; }
+  }
+  if(view === 'view-my-ads'){
+    // من الإعلانات السابقة -> الرئيسية (Home) - ما للاندنج
+    if(typeof goHome==='function'){ goHome(); return; }
+  }
+  if(view === 'view-edit-profile'){
+    // من تعديل البروفايل -> الرئيسية
+    if(typeof goHome==='function'){ goHome(); return; }
+  }
+  if(view === 'view-create-account'){
+    // من إنشاء حساب -> اللاندنج
+    if(typeof goLanding==='function'){ goLanding(); return; }
+    if(typeof goHome==='function'){ goHome(); return; }
+  }
+  if(view === 'view-create-ad'){
+    // من إنشاء إعلان -> استخدم نفس دالة الرجوع الأصلية بتاعتو
+    if(typeof backFromCreate==='function'){ backFromCreate(); return; }
+    if(typeof goHome==='function'){ goHome(); return; }
+  }
+  if(view === 'view-home'){
+    // في الرئيسية - الرجوع ما بيعمل شي - ما بيطلع من الموقع ولا بيرجع للاندنج
+    return;
+  }
+  if(view === 'view-landing'){
+    // في اللاندنج - الرجوع ما بيعمل شي
+    return;
+  }
+  // لو ما عرفنا مكاننا - نفضل في مكاننا - ما نطلع من الموقع
+  return;
+}
+document.addEventListener('keydown', (e)=>{
+  const fs = document.getElementById('fullscreenView');
+  if(!fs || fs.style.display!=='flex') return;
+  if(e.key==='ArrowLeft') navigateGallery(1);
+  if(e.key==='ArrowRight') navigateGallery(-1);
+  if(e.key==='Escape') closeFullscreen();
+});
+document.addEventListener('DOMContentLoaded', ()=>{
+  const fsImg = document.getElementById('fullscreenImg');
+  if(fsImg){
+    fsImg.addEventListener('touchstart', e=>{ _galleryTouchX=e.touches[0].clientX; }, {passive:true});
+    fsImg.addEventListener('touchend', e=>{
+      const dx = e.changedTouches[0].clientX - _galleryTouchX;
+      if(Math.abs(dx)>50) navigateGallery(dx<0?1:-1);
+    }, {passive:true});
+  }
+});
+// زر رجوع المتصفح / الهاتف - نفس منطق goBackSmart - ما بيطلع من الموقع
+window.addEventListener('popstate', (e)=>{
+  e.preventDefault();
+  goBackSmart();
+  // نرجع نثبت الهستوري عشان المستخدم ما يطلع
+  try{ history.pushState(null,'',location.href); }catch(err){}
+});
+// نثبت أول حالة عشان زر رجوع الهاتف ما يطلع من الموقع
+try{ history.pushState(null,'',location.href); }catch(err){}
+</script>
 </body>
-           </html>
+  </html>

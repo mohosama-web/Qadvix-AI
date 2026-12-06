@@ -17,7 +17,7 @@ DEAPI_MODEL = "flux-2-klein-4b"
 WINDPAINT_BASE_URL = "https://api.windpaint.ai/v1"
 WINDPAINT_MODEL = "flux-2-klein-4b"
 WORKERS_AI_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
-GOOGLE_CLIENT_ID = "577826872641-4hagb66s5344j62fuvbckacria5aamhr.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "254455095373-bk4t0da31h36uboqbu0022g22e8snfe3.apps.googleusercontent.com"
 
 [ai]
 binding = "AI"

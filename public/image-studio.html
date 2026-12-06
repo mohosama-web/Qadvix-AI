@@ -24,16 +24,14 @@ textarea{resize:vertical;min-height:80px}
 .btn:disabled{opacity:.6}
 .btn2{width:100%;background:#0ea5e9;color:#fff;border:none;padding:7px 14px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btnGray{width:100%;background:#333;color:#fff;border:none;padding:7px 14px;border-radius:20px;font-weight:700;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
-.preview{width:100%;border-radius:14px;border:1px solid #334155;display:none;min-height:200px;object-fit:cover;background:#0f172a}
+.preview{width:100%;border-radius:14px;border:1px solid #334155;display:none;min-height:200px;object-fit:cover;background:#0f172a;cursor:zoom-in}
 .credits{position:fixed;bottom:16px;left:16px;right:16px;max-width:400px;margin:auto;background:#1e293b;border:1px solid #f59e0b;border-radius:14px;padding:12px;text-align:center;display:none;z-index:20}
 .credits b{color:#fbbf24}
 .credits button{background:#f59e0b;color:#000;border:none;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px;width:100%}
 .small{font-size:12px;color:#94a3b8;text-align:center;margin-top:8px}
 .hidden{display:none!important}
 .ui-ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* صندوق وصف الصورة - مربع كبير في التفاصيل */
 #imagePrompt{width:100%;aspect-ratio:1/1;min-height:280px;max-height:420px;background:#0f1226;border:1px solid #333;border-radius:12px;color:#fff;padding:14px;font-size:14.5px;line-height:1.8;resize:vertical}
-/* شاشة التوليد */
 #genOverlay{position:fixed;inset:0;z-index:9999;background:#0a0f1e;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 #genBox{width:100%;max-width:420px;aspect-ratio:1/1;border-radius:20px;overflow:hidden;position:relative;background:#1a2340}
 #genBlur{position:absolute;inset:0;background:linear-gradient(135deg,#1e3a8a,#7c3aed,#06b6d4);filter:blur(30px);transform:scale(1.2);animation:pulseBlur 2s infinite}
@@ -43,7 +41,6 @@ textarea{resize:vertical;min-height:80px}
 @keyframes unblur{from{filter:blur(25px);opacity:.3}to{filter:blur(0);opacity:1}}
 #genLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800}
 #genBackBtn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.1);color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;font-size:13px;z-index:2}
-/* ملء الشاشة */
 #fullscreenView{position:fixed;inset:0;z-index:10000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
 #fullscreenImg{width:100%;height:100%;object-fit:contain}
 #fsActions{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
@@ -52,6 +49,10 @@ textarea{resize:vertical;min-height:80px}
 .fsBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,.15)}
 .fsBtn svg{ direction:ltr; unicode-bidi:isolate; transform:none; }
 #fsCloseBtn{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:18px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+#fsCounter{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 14px;border-radius:20px;font-size:13px;z-index:3}
+.fsNav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+#fsPrev{right:12px}
+#fsNext{left:12px}
 </style>
 </head>
 <body>
@@ -95,7 +96,7 @@ textarea{resize:vertical;min-height:80px}
     <p>إذا كان لديك صورة حقيقية لمنتجك - ارفعها - وسنحافظ عليها كما هي - وسنحسّن الخلفية فقط.</p>
     <label>رفع صورة المنتج</label>
     <input type="file" id="productImageInput" accept="image/*" onchange="previewProductImage(event)">
-    <img id="productImagePreview" class="preview" style="margin-top:10px">
+    <img id="productImagePreview" class="preview" style="margin-top:10px" onclick="openFullscreenWith(this.src)">
     <button class="btnGray" onclick="clearProductImage()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg> حذف صورة المنتج</button>
   </div>
   <div class="card">
@@ -106,7 +107,7 @@ textarea{resize:vertical;min-height:80px}
   </div>
   <div class="card">
     <h3>4. النتيجة</h3>
-    <img id="resultImage" class="preview">
+    <img id="resultImage" class="preview" onclick="openFullscreenWith(this.src)">
     <p id="noImageText" style="text-align:center;padding:20px">لم يتم توليد أي صورة بعد</p>
     <button class="btn" id="generateBtn" onclick="generateImage()"><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg> <span id="generateBtnText">توليد الصورة - 1 رصيد</span></button>
     <button class="btn2" id="downloadBtn" onclick="downloadImage()" style="display:none"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg> تحميل الصورة إلى جهازك</button>
@@ -125,14 +126,17 @@ textarea{resize:vertical;min-height:80px}
   <button id="genBackBtn" onclick="closeGenOverlay()">← رجوع</button>
   <div id="genBox">
     <div id="genBlur"></div>
-    <img id="genResultImg" onclick="openFullscreen()" />
+    <img id="genResultImg" onclick="openFullscreenWith(this.src)" />
     <div id="genLoading">جاري الانشاء....</div>
   </div>
 </div>
 
-<div id="fullscreenView" onclick="closeFullscreen()">
+<div id="fullscreenView">
   <button id="fsCloseBtn" onclick="closeFullscreen()">✕</button>
-  <img id="fullscreenImg" onclick="event.stopPropagation()" />
+  <div id="fsCounter">1 / 1</div>
+  <button class="fsNav" id="fsPrev" onclick="event.stopPropagation(); navigateGallery(-1)">›</button>
+  <button class="fsNav" id="fsNext" onclick="event.stopPropagation(); navigateGallery(1)">‹</button>
+  <img id="fullscreenImg" />
   <div id="fsActions" onclick="event.stopPropagation()">
     <button class="fsBtn" id="fsLikeBtn" onclick="rateFullscreen(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
     <button class="fsBtn" id="fsDislikeBtn" onclick="rateFullscreen(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
@@ -149,6 +153,89 @@ let lastImageUrl = '';
 let productImageBase64 = '';
 let currentAdDate = null;
 let isEditMode = false;
+
+// ====== معرض الصور - زي صور الهاتف ======
+let galleryImages = [];
+let galleryIndex = 0;
+let touchStartX = 0;
+
+function buildGallery(){
+  galleryImages = [];
+  const prod = document.getElementById('productImagePreview');
+  if(prod && prod.src && prod.style.display !== 'none' && prod.src.startsWith('data:')) galleryImages.push(prod.src);
+  // الصورة المولدة في الـ overlay
+  const gen = document.getElementById('genResultImg');
+  if(gen && gen.src && gen.classList.contains('show')) galleryImages.push(gen.src);
+  // صورة النتيجة
+  const res = document.getElementById('resultImage');
+  if(res && res.src && res.style.display !== 'none') galleryImages.push(res.src);
+  // لو فيه صورة مولدة محفوظة
+  if(lastImageUrl && !galleryImages.includes(lastImageUrl)) galleryImages.push(lastImageUrl);
+  // إزالة التكرار
+  galleryImages = [...new Set(galleryImages)];
+  return galleryImages;
+}
+function updateFullscreenUI(){
+  const img = document.getElementById('fullscreenImg');
+  if(!galleryImages.length) return;
+  img.src = galleryImages[galleryIndex];
+  lastImageUrl = galleryImages[galleryIndex];
+  document.getElementById('fsCounter').textContent = (galleryIndex+1) + ' / ' + galleryImages.length;
+  const showNav = galleryImages.length > 1;
+  document.getElementById('fsPrev').style.display = showNav ? 'flex' : 'none';
+  document.getElementById('fsNext').style.display = showNav ? 'flex' : 'none';
+}
+function openFullscreenWith(src){
+  if(!src) return;
+  buildGallery();
+  let idx = galleryImages.indexOf(src);
+  if(idx === -1){ galleryImages.push(src); idx = galleryImages.length-1; }
+  galleryIndex = idx;
+  updateFullscreenUI();
+  document.getElementById('fullscreenView').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function openFullscreen(){
+  if(!lastImageUrl) return;
+  openFullscreenWith(lastImageUrl);
+}
+function navigateGallery(dir){
+  if(galleryImages.length <= 1) return;
+  galleryIndex = (galleryIndex + dir + galleryImages.length) % galleryImages.length;
+  updateFullscreenUI();
+}
+function closeFullscreen(){
+  document.getElementById('fullscreenView').style.display = 'none';
+  document.body.style.overflow = '';
+  // ما بنرجع للرئيسية - بنفضل في نفس الصفحة
+}
+
+// سحب يمين/شمال زي الهاتف
+document.addEventListener('DOMContentLoaded', () => {
+  const fs = document.getElementById('fullscreenView');
+  const fsImg = document.getElementById('fullscreenImg');
+  if(fsImg){
+    fsImg.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive:true});
+    fsImg.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if(Math.abs(dx) > 50) navigateGallery(dx < 0 ? 1 : -1);
+    }, {passive:true});
+  }
+  // زر رجوع المتصفح: لو الفول سكرين مفتوح يقفلو بس - ما يطلع من الصفحة
+  window.addEventListener('popstate', () => {
+    if(document.getElementById('fullscreenView').style.display === 'flex') closeFullscreen();
+    else if(document.getElementById('genOverlay').style.display === 'flex') closeGenOverlay();
+  });
+});
+// لوحة المفاتيح: أسهم للتنقل - Esc يقفل الفول سكرين بس
+document.addEventListener('keydown', (e) => {
+  const fsOpen = document.getElementById('fullscreenView').style.display === 'flex';
+  if(!fsOpen) return;
+  if(e.key === 'ArrowLeft') navigateGallery(1);
+  if(e.key === 'ArrowRight') navigateGallery(-1);
+  if(e.key === 'Escape') closeFullscreen();
+});
+
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function getUserId(){
   const token = getToken();
@@ -169,7 +256,13 @@ function updateCreditsUI(){
   const el = document.getElementById('creditsCount');
   if(el) el.textContent = getCredits();
 }
-function goBack(){ window.location.href = SITE_URL + '/'; }
+// رجوع = يرجع للمكان الكنت فيهو - ما للرئيسية
+function goBack(){
+  if(document.getElementById('fullscreenView').style.display === 'flex'){ closeFullscreen(); return; }
+  if(document.getElementById('genOverlay').style.display === 'flex'){ closeGenOverlay(); return; }
+  if(window.history.length > 1){ window.history.back(); }
+  else { window.location.href = SITE_URL + '/'; }
+}
 function goHome(){ window.location.href = SITE_URL + '/'; }
 function previewProductImage(e){
   const f = e.target.files[0];
@@ -180,6 +273,7 @@ function previewProductImage(e){
     const prev = document.getElementById('productImagePreview');
     prev.src = rd.result;
     prev.style.display = 'block';
+    buildGallery();
   };
   rd.readAsDataURL(f);
 }
@@ -262,6 +356,7 @@ async function generateImage(){
     setCredits(getCredits() - 1);
     isEditMode = false;
     document.getElementById('generateBtnText').textContent = 'توليد الصورة - 1 رصيد';
+    buildGallery();
     try{
       const key = `sellora_${getUserId()}_ads`;
       const adsRaw = localStorage.getItem(key);
@@ -284,14 +379,7 @@ async function generateImage(){
 }
 function closeGenOverlay(){
   document.getElementById('genOverlay').style.display = 'none';
-}
-function openFullscreen(){
-  if(!lastImageUrl) return;
-  document.getElementById('fullscreenImg').src = lastImageUrl;
-  document.getElementById('fullscreenView').style.display = 'flex';
-}
-function closeFullscreen(){
-  document.getElementById('fullscreenView').style.display = 'none';
+  // ما بنرجع للرئيسية - بنفضل في نفس الصفحة في قسم النتيجة
 }
 function rateFullscreen(val, btn){
   document.getElementById('fsLikeBtn').classList.remove('active');

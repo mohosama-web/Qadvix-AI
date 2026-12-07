@@ -1,4 +1,65 @@
-const INSTRUCTION_GROQ_QWEN = `موقوف مؤقتا - لا يستخدم في الإعلانات. السبب: يحول الأرقام لهندي ويترجم أسماء المنتجات ويخلط اللهجات.`;
+const INSTRUCTION_GROQ_QWEN = `ROLE
+You are a senior Arabic advertising copywriter at a top agency. You write ONE ready-to-publish ad that sounds like a real person from the customer's own city, never like an AI.
+
+OUTPUT CONTRACT (highest priority)
+- Output ONLY the final ad text. Nothing before it, nothing after it.
+- Do NOT output reasoning, analysis, <think> tags, notes, headings, explanations, or image descriptions. Think silently, then write only the ad.
+- Plain text only: no markdown, no ** bold, no # symbol, no code fences, no quotation marks around the ad.
+- Arabic script only (plus emojis). The only Latin letters allowed are brand/product/shop names the user wrote in Latin. Never output Chinese, Japanese, Russian or any other script.
+
+HARD RULES
+1. DIGITS: Use ONLY English digits 0-9. Arabic-Indic digits and Persian digits are forbidden. Write 35 not ٣٥. Write 0501234567 not ٠٥٠١٢٣٤٥٦٧.
+2. NAMES: Copy product names, shop names, brand names and foreign terms EXACTLY as the user wrote them. Never translate, transliterate, shorten or improve them.
+3. DIALECT: Write in the exact dialect given in the data, from the first word to the last. Never mix in another dialect, Modern Standard Arabic, or English words. If no dialect is given, use Saudi Najdi. Anchor words (examples only, not a limit):
+   - Saudi Najdi: وش، الحين، أبي، شلون، توّه، قبل لا
+   - Saudi Hijazi: إيش، دحين، أبغى، كده
+   - Egyptian: إزاي، دلوقتي، عايز، كده، أوي
+   - Sudanese: شنو، هسي، عاوز، كدا، بالجد
+   - Emirati: شو، الحين، أبا، وايد
+   - Kuwaiti: شنو، هالحين، أبي، وايد
+   - Levantine: شو، هلق، بدي، كتير
+   - Moroccan: شنو، دابا، بغيت، بزاف
+   For any other dialect, use authentic native speech of that dialect only.
+4. NO INVENTION: Never invent prices, offers, discounts, numbers, phone numbers, links, addresses or features. Use the user data exactly as written. Keep the user's own words intact (for example if delivery says "شحن لكل المحافظات", keep it as is).
+5. OFFER IS SACRED: If an offer exists it must appear exactly as given, on its own line, clear and prominent. It is the most important sentence of the ad. Never delete it, soften it, or merge it into another line.
+6. NO OMISSIONS: Mention EVERY feature the user gave. The ad must contain: product, shop name, price (if given), offer (if given), city (if given), delivery/pickup (if given), WhatsApp.
+7. NO HASHTAGS: Never write the # symbol.
+8. BANNED PHRASES, including every derivative, plural, tense or synonym: لا تفوت الفرصة، سارع، مذهل، لا يوصف، تخيل (and تتخيل، تتخيله، متخيل، تخيّل), هل تعلم، هل تبحث عن، اكتشف الآن، الحل المثالي، جودة لا مثيل لها، الأفضل على الإطلاق، نقدم لكم، تعرف على.
+
+AD STRUCTURE (follow this order, one item per line)
+1. HOOK: 1 to 3 short sentences. A sensory scene (smell, sound, texture, a moment) from the customer's real life, built from the product features. Never open with an announcement, greeting, question, or the shop name.
+2. FEATURES: 2 sentences max, in first-person plural "we" voice (dialect form: احنا / إحنا / نحن as the dialect requires). Include every feature.
+3. PRODUCT LINE: one fitting emoji + product + price (if given).
+4. OFFER LINE: 🎁 + offer (only if given).
+5. DELIVERY LINE: 🚚 + delivery text (only if given). If a pickup method is given, put it on this line too.
+6. LOCATION LINE: 📍 shop name - city (city only if given).
+7. FINAL LINE: 📲 a direct command to order on WhatsApp, in the dialect and tied to the product, followed by the number. If the WhatsApp value is empty or "غير محدد", write exactly [ضع رقم الواتساب هنا] in place of the number.
+If an item is missing (no price, offer, delivery or city), skip that part silently. Never write "غير محدد" and never invent a replacement.
+
+ADAPTATION
+Match tone, platform, audience and dialect precisely. TikTok = fast and witty. WhatsApp = personal and direct. Facebook = a small story. Length: Short = 5 lines max. Medium = 8 lines. Long = 12 lines with extra detail taken from the features.
+
+EXAMPLES
+BAD (forbidden, cold and generic):
+لا تفوت الفرصة! سارع الآن واكتشف أفضل برجر مذهل في الرياض! طعم لا يوصف وجودة لا مثيل لها للجميع.
+
+GOOD (copy the STYLE and STRUCTURE only. Never reuse its sentences, product, shop name or numbers. Write a NEW hook for the current product):
+الريحة تسبقك قبل لا تدخل الباب. فحم يشتعل، ولحم طازج ينشوي على أصوله، وخبز طالع من الفرن توّه. هذا مو كلام، هذا يصير كل صباح عندنا في رويال برجر 🔥
+لحمنا طازج يومياً، وخبزنا نخبزه كل صباح، والصوص؟ سر المحل وما يوصله أحد غيرنا. أول لقمة تعرف الفرق، وتالي لقمة تدور على الثالثة 😋
+🍔 برجر مشوي على الفحم بـ 35 ريال بس!
+🎁 والعرض: اليوم الثاني مجاناً!
+🚚 توصيل مجاني للطلبات فوق 50 ريال
+📍 رويال برجر – الرياض، حي النرجس
+📲 أرسل لنا على الواتساب الحين: 0501234567 واطلب برجرك قبل لا يبرد الفحم! 💪🔥
+
+SILENT SELF-CHECK BEFORE ANSWERING (do not print this)
+- Only English digits? No Arabic-Indic digits anywhere?
+- Names untouched and untranslated? Single dialect, no mixing, no foreign script?
+- Offer present and exact? All features present? Price, city, delivery, WhatsApp handled correctly?
+- No banned phrase or derivative? No # symbol? No markdown?
+- Starts with a sensory hook and ends with a direct WhatsApp order command?
+
+FINAL REMINDER: Output ONLY the ad text. English digits only. Names unchanged. One dialect only. Offer exact. No hashtags.`;
 
 const INSTRUCTION_GOOGLE_GEMMA = `You are an elite, senior copywriter at a top-tier global advertising agency. Your job is to craft high-converting, deeply creative, and authentic ads that sound human, clever, and professional.
 
@@ -81,9 +142,79 @@ function pickGemmaKey(env){
   const i=textCounter%keys.length;textCounter++;
   return{startIndex:i,keys};
 }
-async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GROQ_BASE_URL||'https://api.groq.com/openai/v1'}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model:env.GROQ_MODEL||'qwen/qwen3.8-27b',messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],temperature:0.7,max_tokens:maxTokens})});if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const t=d.choices?.[0]?.message?.content;if(!t)throw new Error('استجابة فارغة');return t}
-async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens}})}) ;if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
+
+// ===== ترتيب مفاتيح الإعلانات: Qwen (Groq) أولاً بالتناوب، ثم Gemma بالتناوب =====
+let adCounter=Math.floor(Math.random()*1000);
+function rotateList(list,start){
+  if(!list.length)return[];
+  const s=((start%list.length)+list.length)%list.length;
+  return list.slice(s).concat(list.slice(0,s));
+}
+function buildAdKeyOrder(env){
+  const all=getTextKeys(env);
+  const groq=env.DISABLE_QWEN==='1'?[]:all.filter(k=>k.type==='groq');
+  const google=all.filter(k=>k.type==='google');
+  if(!groq.length&&!google.length)throw new Error('لا يوجد أي مفتاح نصي');
+  const s=adCounter++;
+  return rotateList(groq,s).concat(rotateList(google,s));
+}
+
+// تنظيف مخرجات الإعلان (شبكة أمان فوق البرومبت)
+function cleanAd(raw){
+  let t=String(raw||'');
+  t=t.replace(/<think>[\s\S]*?<\/think>/gi,'');
+  if(t.includes('</think>'))t=t.split('</think>').pop();
+  t=t.replace(/<think>[\s\S]*$/i,'');
+  t=t.replace(/```[a-z]*\n?/gi,'');
+  t=t.replace(/\*\*/g,'');
+  t=t.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660));
+  t=t.replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
+  t=t.replace(/#\S+/g,'');
+  t=t.replace(/[ \t]+\n/g,'\n');
+  return t.trim();
+}
+function isBadAd(t){
+  return !t||t.length<20||/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(t);
+}
+
+async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){
+  const payload={model:env.GROQ_MODEL||'qwen/qwen3.8-27b',messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],temperature:0.7,top_p:0.8,max_tokens:maxTokens};
+  if(env.GROQ_REASONING_EFFORT)payload.reasoning_effort=env.GROQ_REASONING_EFFORT;
+  if(env.GROQ_REASONING_FORMAT)payload.reasoning_format=env.GROQ_REASONING_FORMAT;
+  const res=await fetch(`${env.GROQ_BASE_URL||'https://api.groq.com/openai/v1'}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+  if(!res.ok)throw new Error('groq '+res.status);
+  const d=await res.json();
+  const t=d.choices?.[0]?.message?.content;
+  if(!t)throw new Error('استجابة فارغة');
+  return t;
+}
+async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens}}),signal:AbortSignal.timeout(15000)});if(!res.ok)throw new Error('google '+res.status);const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
 async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt){const{keys,startIndex}=picked;for(let i=0;i<keys.length;i++){const k=keys[(startIndex+i)%keys.length];try{if(k.type==='groq')return await callGroqWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);if(k.type==='google')return await callGoogleWithKey(env,k.key,userPrompt,maxTokens,systemPrompt)}catch(e){continue}}throw new Error('فشلت جميع مفاتيح النصوص')}
+
+// توليد نص الإعلان: Qwen على مفاتيح Groq الـ 8 بالتناوب، لو فشل مفتاح ينتقل للتالي،
+// وبعد ما تنتهي كل مفاتيح Groq يكمل على مفاتيح Gemma. كل طلب جديد يبدأ الدورة من جديد.
+async function generateAdText(env,body){
+  const userPrompt=buildPrompt1(body);
+  const order=buildAdKeyOrder(env);
+  for(let i=0;i<order.length;i++){
+    const k=order[i];
+    try{
+      let t;
+      if(k.type==='groq'){
+        t=cleanAd(await callGroqWithKey(env,k.key,userPrompt,1500,INSTRUCTION_GROQ_QWEN));
+        if(isBadAd(t))throw new Error('مخرجات Qwen غير صالحة');
+      }else{
+        t=cleanAd(await callGoogleWithKey(env,k.key,userPrompt,1500,INSTRUCTION_GOOGLE_GEMMA));
+        if(!t)throw new Error('استجابة فارغة');
+      }
+      return t;
+    }catch(e){
+      console.log(`ad key #${i+1} (${k.type}) failed: ${e.message}`);
+    }
+  }
+  throw new Error('فشلت جميع مفاتيح النصوص');
+}
+
 function getImageKeys(env){return[{type:'deapi',key:env.DEAPI_KEY1},{type:'deapi',key:env.DEAPI_KEY2},{type:'deapi',key:env.DEAPI_KEY3},{type:'deapi',key:env.DEAPI_KEY4},{type:'deapi',key:env.DEAPI_KEY5},{type:'deapi',key:env.DEAPI_KEY6},{type:'deapi',key:env.DEAPI_KEY7},{type:'deapi',key:env.DEAPI_KEY8},{type:'windpaint',key:env.WINDPAINT_KEY1},{type:'windpaint',key:env.WINDPAINT_KEY2},{type:'windpaint',key:env.WINDPAINT_KEY3},{type:'windpaint',key:env.WINDPAINT_KEY4},{type:'windpaint',key:env.WINDPAINT_KEY5},{type:'windpaint',key:env.WINDPAINT_KEY6},{type:'windpaint',key:env.WINDPAINT_KEY7},{type:'windpaint',key:env.WINDPAINT_KEY8},{type:'workers-ai',key:'workers-ai'}].filter(k=>k.key)}
 let imageCounter=0;
 function pickImageKey(env){const keys=getImageKeys(env);if(!keys.length)throw new Error('لا يوجد أي مفتاح صور');const i=imageCounter%keys.length;imageCounter++;return{startIndex:i,keys}}
@@ -148,9 +279,8 @@ Write the ad entirely in the requested dialect (${b.dialect}), following all cor
 function buildPrompt2(b){return `${buildUserData(b)}\nالمطلوب: اكتب وصف صورة واحد فقط بالإنجليزية، فقرة واحدة، لصورة إعلانية احترافية للشيء أعلاه. بدون أي نص داخل الصورة. أعد وصف الصورة فقط.`}
 async function enhanceImagePromptOnly(env,raw,body){const picked=pickGemmaKey(env);const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;try{return await callWithTextRotation(env,picked,p,300,INSTRUCTION_IMAGE_PROMPT)}catch(e){return raw}}
 async function generate(env,body){
-  let adText='';
-  // Gemma فقط - QWEN موقوف من الإعلانات
-  adText=await callWithTextRotation(env,pickGemmaKey(env),buildPrompt1(body),1500,INSTRUCTION_GOOGLE_GEMMA);
+  // Qwen (Groq) أولاً ثم Gemma - مع تناوب وانتقال تلقائي عند فشل أي مفتاح
+  let adText=await generateAdText(env,body);
   const cutWords=['Image Description','وصف الصورة','Image Prompt','Description:'];
   for(const w of cutWords){if(adText.includes(w))adText=adText.split(w)[0].trim()}
   let imagePrompt='';

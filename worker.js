@@ -91,17 +91,21 @@ const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف. ا�
 6. ممنوع اختراع سعر أو عرض غير موجود. إذا لم يذكر السعر، لا تخترع سعرا.
 7. ممنوع إعلان عام بارد لا يبيع. يجب أن يكون حماسيا ومقنعا ومخصصا لهذا المنتج فقط.
 المخرجات: أعد الإعلان النصي فقط. بدون أي إضافات قبله أو بعده.`;
-const INSTRUCTION_IMAGE_PROMPT = `You are a professional advertising image prompt writer. Write ONE prompt only. No explanation. No extra text.
-Task: Write ONE image prompt in English, max 90 words, for a professional advertising photo.
+
+// ✅ التعديل 1: مدير إبداعي يفكر في المشهد الإعلاني المفاهيمي وليس المنتج فقط
+const INSTRUCTION_IMAGE_PROMPT = `You are a world-class creative director at a top advertising agency.
+Task: Analyze the provided ad text and extract the CORE BENEFIT or EMOTION (e.g., making money, saving time, luxury, crowded store, success). 
+Then, write ONE highly visual, conceptual image prompt in ENGLISH ONLY, max 90 words.
 Rules:
-1. Professional studio. Realistic photo. Bright natural light. High quality. 4K.
-2. Keep product exactly same if image provided. Do not change shape, color, material, logo.
-3. Describe: product, shape, color, material, scene, background, mood, lighting.
-4. If product image provided, describe how to enhance it, not replace it.
+1. ENGLISH ONLY. No Arabic characters at all.
+2. CONCEPTUAL SCENE: Do NOT just describe the product. Describe an eye-catching visual metaphor that sells the RESULT (e.g., a happy merchant with flying cash, a futuristic glowing AI brain, a crowded store with happy customers).
+3. If a specific product is mentioned, integrate it naturally into this scene. If a product image is provided, keep the product exact but place it in this new creative environment.
+4. Professional advertising photography, cinematic lighting, highly realistic, 4K.
 5. Never write price, offer, discount, phone, link inside image.
-6. Never write any text, words, letters, numbers inside image. Clean image, no text.
+6. Never write any text, words, letters, numbers inside image. Clean image, no text. Pure visual scene.
 7. End with: [TEXT_PLACEHOLDER: Price and offer will be added later by code]
-Output: Return ONLY the prompt. No introduction. No explanation.`;
+Output: Return ONLY the English prompt. No introduction. No explanation.`;
+
 function b64Encode(str){const b=new TextEncoder().encode(str);let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64Decode(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const bin=atob(str);const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 async function hmacSign(secret,data){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(data));return b64Encode(String.fromCharCode(...new Uint8Array(sig)))}
@@ -134,7 +138,6 @@ async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){const 
 async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:1.0,topP:0.95,topK:64,maxOutputTokens:maxTokens}})}) ;if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
 async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt){const{keys,startIndex}=picked;for(let i=0;i<keys.length;i++){const k=keys[(startIndex+i)%keys.length];try{if(k.type==='groq')return await callGroqWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);if(k.type==='google')return await callGoogleWithKey(env,k.key,userPrompt,maxTokens,systemPrompt)}catch(e){continue}}throw new Error('فشلت جميع مفاتيح النصوص')}
 
-// ✅ cleanAd — شبكة أمان فقط، لا ترفض، فقط تنظف
 function cleanAd(raw){
   let t=String(raw||'');
   t=t.replace(/<think>[\s\S]*?<\/think>/gi,'');
@@ -188,10 +191,19 @@ async function generateKleinImage(env,p,img){const{keys,startIndex}=pickImageKey
 function validateRequiredServer(b){if(!b.product||!String(b.product).trim())return'الحقل الأول - اسم المنتج - إجباري';if(!b.productFeatures||!String(b.productFeatures).trim())return'الحقل الثاني - وصف / مميزات المنتج - إجباري';if(!b.country||!String(b.country).trim())return'الحقل الثالث - الدولة - إجباري';if(!b.dialect||!String(b.dialect).trim())return'الحقل الرابع - اللهجة - إجباري';if(!b.category||!String(b.category).trim())return'الحقل السادس - التصنيف - إجباري';if(!b.length||!String(b.length).trim())return'الحقل الثاني عشر - طول الإعلان - إجباري';if(!b.shopName||!String(b.shopName).trim())return'الحقل الرابع عشر - اسم المتجر - إجباري';return null}
 function buildUserData(b){return `البيانات:\n1. اسم المنتج / الخدمة / الموقع / التطبيق: ${b.product}\n2. وصف / مميزات: ${b.productFeatures||'غير محدد'}\n3. الدولة: ${b.country||'غير محدد'}\n4. اللهجة المطلوبة: ${b.dialect||'فصحى'}\n5. المدينة أو المكان: ${b.city||'غير محدد'}\n6. نوع الشيء المعلن عنه: ${b.category||'غير محدد'}\n7. السعر: ${b.price||'غير محدد'}\n8. التوصيل: ${b.delivery||'غير محدد'}\n9. طريقة الاستلام: ${b.pickupMethod||'غير محدد'}\n10. رقم واتساب: ${b.whatsapp||'غير محدد'}\n11. لغة الإعلان: عربي\n12. طول الإعلان: ${b.length||'تلقائي'}\n13. المنصة: ${b.platform||'جميع المنصات'}\n14. اسم المتجر: ${b.shopName||'غير محدد'}\n15. العرض: ${b.offer||'لا يوجد'}\n16. الجمهور المستهدف: ${b.audience||'الجميع'}\n17. نبرة الإعلان: ${b.tone||'حماسية'}\n18. رابط الصفحة: ${b.pageLink||'غير محدد'}\n19. هل لديه صورة؟: ${b.hasImage||'أرغب في إنشاء صورة للإعلان'}\n20. رابط الخدمة: ${b.serviceLink||'غير محدد'}`}
 function buildPrompt1(b){return `${buildUserData(b)}\nالمطلوب: اكتب إعلانا واحدا فقط، باللغة: عربي، وباللهجة: ${b.dialect||'فصحى'}، وبالنبرة: ${b.tone||'حماسية'}، وبالطول: ${b.length||'تلقائي'}، ومناسبا للمنصة: ${b.platform||'جميع المنصات'}. أعد الإعلان فقط.`}
-function buildPrompt2(b){return `${buildUserData(b)}\nالمطلوب: اكتب وصف صورة واحد فقط بالإنجليزية، فقرة واحدة، لصورة إعلانية احترافية للشيء أعلاه. بدون أي نص داخل الصورة. أعد وصف الصورة فقط.`}
-async function enhanceImagePromptOnly(env,raw,body){const picked=pickTextKey(env);const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;try{return await callWithTextRotation(env,picked,p,300,INSTRUCTION_IMAGE_PROMPT)}catch(e){return raw}}
 
-// ✅ cleanAd مطبقة — الباقي كما هو
+// ✅ التعديل 2: تمرير الإعلان النصي نفسه للموديل ليقوم بتحليله
+function buildPrompt2(b, adText){
+  return `Ad Text: ${adText || ''}\n\nProduct Name: ${b.product}\nFeatures: ${b.productFeatures}\n\nالمطلوب: اقرأ الإعلان أعلاه وحلله بعمق. استخرج الفائدة الأساسية أو الشعور الذي يريد الإعلان إيصاله (مثلاً: الربح، السرعة، الاحترافية، الفخامة، الزحام على المتجر). ثم اكتب وصف صورة إعلانية مبتكرة (Conceptual Scene) واحد فقط بالإنجليزية تصف هذا المشهد. ممنوع وصف المنتج فقط، وممنوع أي حرف عربي في الوصف. ركز على الإضاءة السينمائية والستايل الاحترافي. أعد وصف الصورة فقط.`;
+}
+
+// ✅ التعديل 3: تحسين الوصف ليظل مفهوماً ومشهدياً
+async function enhanceImagePromptOnly(env,raw,body){
+  const picked=pickTextKey(env);
+  const p=`Ad Text: ${body.adText || ''}\nProduct: ${body.product}\nFeatures: ${body.productFeatures}\nInitial image idea: ${raw}\nالمطلوب: أعد كتابة الوصف كبرومبت إعلاني إنجليزي احترافي يعكس مشهداً جذاباً (Conceptual Scene) بناءً على الإعلان، مع [TEXT_PLACEHOLDER].`;
+  try{return await callWithTextRotation(env,picked,p,400,INSTRUCTION_IMAGE_PROMPT)}catch(e){return raw}
+}
+
 async function generate(env,body){
   let adText='';
   try{
@@ -202,14 +214,17 @@ async function generate(env,body){
   adText=cleanAd(adText);
   const cutWords=['Image Description','وصف الصورة','Image Prompt','Description:'];
   for(const w of cutWords){if(adText.includes(w))adText=adText.split(w)[0].trim()}
+  
   let imagePrompt='';
   try{
-    imagePrompt=await callWithTextRotation(env,pickTextKey(env),buildPrompt2(body),500,INSTRUCTION_IMAGE_PROMPT);
+    // نمرر الإعلان المولد حديثاً للموديل ليفكر فيه ويستخرج المشهد
+    imagePrompt=await callWithTextRotation(env,pickTextKey(env),buildPrompt2(body, adText),500,INSTRUCTION_IMAGE_PROMPT);
   }catch(e){
     imagePrompt=`Professional advertising photo for ${body.product}, bright natural light, high quality, 4K, attractive background.`;
   }
   return{adText:adText.trim(),imagePrompt:imagePrompt.trim(),date:Date.now()}
 }
+
 export default{async fetch(request,env,ctx){
 const url=new URL(request.url);
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'};
@@ -233,7 +248,6 @@ if(url.pathname==='/api/image-proxy'&&request.method==='GET'){
   }catch(e){ return json({error:'فشل تحميل الصورة'},500); }
 }
 
-// --- Postback Adswed - هو الوحيد البيمشي لـ Redis ---
 if(url.pathname==='/api/adswed-postback'){
   const user_id = url.searchParams.get('user_id') || url.searchParams.get('subid') || url.searchParams.get('email');
   const secret = url.searchParams.get('secret') || url.searchParams.get('key') || url.searchParams.get('token');
@@ -266,12 +280,22 @@ if(url.pathname==='/api/generate-image'&&request.method==='POST'){
   let productImageUrl=body.productImageUrl||body.productImage||body.imageUrl||null;
   let mode=body.mode||'auto';
   let payload=body.payload||body||{};
+  let adText=body.adText||payload.adText||'';
+  
   if(!imagePrompt)imagePrompt=`Professional advertising photo for ${product}, bright light, high quality, attractive background`;
   try{
     let promptForGemma=imagePrompt;
-    if(mode==='upload'&&productImageUrl)promptForGemma=imagePrompt+" Product image provided, keep it exactly same.";
-    else promptForGemma=imagePrompt+" Generate scene from description, no product image provided.";
-    const enhanced=await enhanceImagePromptOnly(env,promptForGemma,{product,category:payload.category||'',productFeatures:payload.productFeatures||'',price:payload.price||'',offer:payload.offer||''});
+    if(mode==='upload'&&productImageUrl)promptForGemma=imagePrompt+" Product image provided, keep it exactly same but integrate it into a conceptual advertising scene.";
+    else promptForGemma=imagePrompt+" Generate a creative conceptual advertising scene from the ad text, no product image provided.";
+    
+    const enhanced=await enhanceImagePromptOnly(env,promptForGemma,{
+      adText: adText,
+      product: product,
+      category: payload.category||'',
+      productFeatures: payload.productFeatures||'',
+      price: payload.price||'',
+      offer: payload.offer||''
+    });
     const imageUrl=await generateKleinImage(env,enhanced,productImageUrl);
     if(!imageUrl)return json({error:'فشل توليد الصورة، يرجى المحاولة مرة أخرى'},500);
     return json({success:true,imageUrl});
@@ -283,7 +307,6 @@ if(url.pathname==='/api/ads'&&request.method==='POST')return json({ok:true});
 if(url.pathname==='/api/ads/delete'&&request.method==='POST')return json({ok:true});
 if(url.pathname==='/api/feedback'&&request.method==='POST')return json({ok:true});
 
-// ✅ detail + console.error فقط
 if(url.pathname==='/api/generate-trial'&&request.method==='POST'){
   const body=await request.json();
   const err=validateRequiredServer(body);

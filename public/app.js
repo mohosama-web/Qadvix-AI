@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - كامل - فصحى - احترافي - نسخة مصححة
+// Qadvix AI - app.js - كامل - نسخة مصححة - ضغط الصورة + حفظ ثابت
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -22,35 +22,86 @@ function getFromDevice(key, def){
     try{ return JSON.parse(v); }catch(e){ return v; }
   }catch(e){ return def; }
 }
-// ✅ إصلاح الصورة: لو المستخدم كان عندو صورة مرفوعة (data:image) - ما تمسحها بصورة قوقل أبداً
 function isCustomPic(pic){
   if(!pic || typeof pic !== 'string') return false;
   if(pic.startsWith('data:image')) return true;
   if(pic.includes('googleusercontent.com')) return false;
   if(pic.includes('ui-avatars.com')) return false;
   if(pic === '' || pic === location.href) return false;
-  return true; // أي رابط تاني = صورة مرفوعة من المستخدم
+  return true;
+}
+
+// ===== الحل 1: ضغط الصورة قبل الحفظ - عشان localStorage ما يتملي =====
+function compressImage(dataUrl, maxSize = 320, quality = 0.72){
+  return new Promise((resolve)=>{
+    if(!dataUrl || !dataUrl.startsWith('data:image')){ resolve(dataUrl); return; }
+    if(dataUrl.length < 60000){ resolve(dataUrl); return; } // صغيرة أصلاً - ما محتاجة ضغط
+    const img = new Image();
+    img.onload = ()=>{
+      let w = img.width, h = img.height;
+      if(w > maxSize || h > maxSize){
+        const r = Math.min(maxSize / w, maxSize / h);
+        w = Math.round(w * r); h = Math.round(h * r);
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      try{ resolve(c.toDataURL('image/jpeg', quality)); }catch(e){ resolve(dataUrl); }
+    };
+    img.onerror = ()=>resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+// ===== الحل 2: حفظ في كل الأماكن + مفتاح ثابت ما بيعتمد على التوكن =====
+function saveProfileEverywhere(user){
+  if(!user) return;
+  const profile = { name: user.name||'', email: user.email||'', pic: user.pic||user.picture||'', phone: user.phone||'', shopName: user.shopName||'', updatedAt: Date.now() };
+  saveToDevice('profile', profile);
+  const oldLogin = getFromDevice('login', null);
+  saveToDevice('login', { token: getToken(), email: user.email, name: user.name, pic: profile.pic, lastLogin: Date.now(), firstLogin: (oldLogin && oldLogin.firstLogin) || (oldLogin && oldLogin.lastLogin) || Date.now() });
+  try{
+    if(user.email) localStorage.setItem('qadvix_profile_'+user.email, JSON.stringify(profile));
+    localStorage.setItem('qadvix_last_profile', JSON.stringify(profile));
+    localStorage.setItem('qadvix_profile_current', JSON.stringify(profile));
+  }catch(e){}
+}
+function getBestProfile(){
+  try{
+    const cands = [];
+    const c1 = JSON.parse(localStorage.getItem('qadvix_profile_current')||'null'); if(c1) cands.push(c1);
+    const c2 = getFromDevice('profile', null); if(c2) cands.push(c2);
+    const c3 = getFromDevice('login', null); if(c3 && c3.pic) cands.push({name:c3.name,email:c3.email,pic:c3.pic,updatedAt:0});
+    const c4 = JSON.parse(localStorage.getItem('qadvix_last_profile')||'null'); if(c4) cands.push(c4);
+    cands.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    const withData = cands.find(c=>c.pic && c.pic.startsWith('data:image'));
+    if(withData) return withData;
+    return cands.find(c=>isCustomPic(c.pic)) || cands[0] || null;
+  }catch(e){ return null; }
 }
 function saveLoginData(user, token){
   if(!user) return;
-  const oldProfile = getFromDevice('profile', null);
-  const oldLogin = getFromDevice('login', null);
-  const oldPic = (oldProfile && oldProfile.pic) || (oldLogin && oldLogin.pic) || '';
+  const best = getBestProfile();
+  const oldPic = best ? best.pic : '';
   const googlePic = user.pic || user.picture || '';
-  // لو في صورة مخصصة قديمة - احتفظ بيها - صورة قوقل ما تكتب فوقها
+  // لو في صورة مخصصة - هي الفايزة - صورة قوقل ما تكتب فوقها أبداً
   let finalPic = googlePic;
-  if(isCustomPic(oldPic)){
-    finalPic = oldPic;
-  } else if(oldPic && !oldPic.includes('googleusercontent.com') && oldPic !== ''){
-    finalPic = oldPic;
-  }
-  saveToDevice('login', { token, email: user.email, name: user.name, pic: finalPic, lastLogin: Date.now() });
-  saveToDevice('profile', { name: user.name, email: user.email, pic: finalPic, phone: user.phone || (oldProfile && oldProfile.phone) || '', shopName: user.shopName || (oldProfile && oldProfile.shopName) || '' });
+  let finalName = user.name;
+  if(isCustomPic(oldPic)){ finalPic = oldPic; }
+  // لو المستخدم كان عدل اسمو قبل كده - احتفظ بيهو
+  if(best && best.name && best.updatedAt && best.name !== user.name){ finalName = best.name; }
+  saveProfileEverywhere({ name: finalName, email: user.email, pic: finalPic, phone: user.phone||'', shopName: user.shopName||'' });
+  // خلي التوكن الجديد محفوظ في login برضو
+  try{
+    const l = getFromDevice('login', null);
+    if(l){ l.token = token; saveToDevice('login', l); }
+  }catch(e){}
 }
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function setToken(t){ localStorage.setItem('token', t); localStorage.setItem('sellora_token', t); }
 
-// ================= التنقل بين الصفحات =================
+// ================= التنقل =================
 function showView(id){
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const el = document.getElementById('view-' + id);
@@ -78,38 +129,30 @@ function goCreateAd(){
   updateQuotaUI();
 }
 function showForm(){ goCreateAd(); }
-function backFromCreate(){
-  // من إنشاء إعلان -> الرئيسية (Home) - ما للاندنج
-  goHome();
-}
-// ===== الرجوع الذكي الثابت - بدون history.back() - ما بيطلع من الموقع =====
+function backFromCreate(){ goHome(); }
 function getActiveViewId(){
   const views = document.querySelectorAll('.view.active');
   if(views.length) return views[0].id;
   return '';
 }
 function goBackSmart(){
-  // 1. لو الفول سكرين مفتوح - اقفلو بس - وافضل في نفس المكان
   const fs = document.getElementById('fullscreenView');
   if(fs && fs.style.display === 'flex'){
     if(typeof closeFullscreen === 'function'){ closeFullscreen(); return; }
     fs.style.display = 'none'; document.body.style.overflow = ''; return;
   }
-  // 2. لو في دراور مفتوح - اقفلو بس
   const drawer = document.getElementById('drawer');
   if(drawer && drawer.classList.contains('show')){ toggleMenuOff(); return; }
-  // 3. لو في مودال مفتوح - اقفلو بس - ما تتحرك من مكانك
   const modals = document.querySelectorAll('.modal.show');
   if(modals.length){ modals.forEach(m => m.classList.remove('show')); return; }
-  // 4. رجوع حسب مكانك الحالي - ثابت ومضمون
   const view = getActiveViewId();
   if(view === 'view-ad-detail'){ goMyAds(); return; }
   if(view === 'view-my-ads'){ goHome(); return; }
   if(view === 'view-edit-profile'){ goHome(); return; }
   if(view === 'view-create-account'){ goLanding(); return; }
   if(view === 'view-create-ad'){ backFromCreate(); return; }
-  if(view === 'view-home'){ return; } // في الرئيسية - الرجوع ما بيعمل شي - ما بيطلع ولا بيرجع للاندنج
-  if(view === 'view-landing'){ return; } // في اللاندنج - الرجوع ما بيعمل شي
+  if(view === 'view-home'){ return; }
+  if(view === 'view-landing'){ return; }
   return;
 }
 function goMyAds(){
@@ -153,15 +196,17 @@ function updateDrawerUI(){
   const headerAvatar = document.getElementById('headerAvatar');
   const loginTop = document.getElementById('loginBtnTop');
   if(t){
+    const best = getBestProfile();
     const login = getFromDevice('login', null);
     const profile = getFromDevice('profile', null);
-    const name = (profile && profile.name) || (login && login.name) || 'مستخدم Qadvix AI';
-    const email = (login && login.email) || '';
-    const pic = (profile && profile.pic) || (login && login.pic) || '';
+    const name = (best && best.name) || (profile && profile.name) || (login && login.name) || 'مستخدم Qadvix AI';
+    const email = (best && best.email) || (login && login.email) || '';
+    const pic = (best && best.pic) || (profile && profile.pic) || (login && login.pic) || '';
+    const realPic = isCustomPic(pic) ? pic : '';
     if(nameEl) nameEl.textContent = name;
     if(emailEl) emailEl.textContent = email;
-    if(avatarEl) avatarEl.src = pic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name);
-    if(headerAvatar){ headerAvatar.src = pic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name); headerAvatar.style.display = 'block'; }
+    if(avatarEl) avatarEl.src = realPic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name);
+    if(headerAvatar){ headerAvatar.src = realPic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name); headerAvatar.style.display = 'block'; }
     if(loginBtn) loginBtn.style.display = 'none';
     if(logoutBtn) logoutBtn.style.display = 'block';
     if(loginTop) loginTop.style.display = 'none';
@@ -176,7 +221,7 @@ function updateDrawerUI(){
   }
 }
 
-// ================= تسجيل الدخول - مصحح =================
+// ================= تسجيل الدخول =================
 function openLoginModal(){
   const m = document.getElementById('loginModal');
   if(m) m.classList.add('show');
@@ -185,8 +230,6 @@ function closeLoginModal(){
   const m = document.getElementById('loginModal');
   if(m) m.classList.remove('show');
 }
-
-// ✅ الإصلاح 1: نرسل توكن Google للسيرفر ونستبدله بتوكن السيرفر
 async function onGoogleLogin(response){
   try{
     const res = await fetch(API_BASE + '/api/auth/google', {
@@ -196,21 +239,17 @@ async function onGoogleLogin(response){
     });
     const data = await res.json();
     if(!data.token) throw new Error('فشل التحقق من حساب Google');
-
     const user = { email: data.user.email, name: data.user.name, pic: data.user.pic || data.user.picture || '', picture: data.user.pic || data.user.picture || '' };
     setToken(data.token);
-
-    const existingBeforeSave = getFromDevice('profile', null);
+    const existingBeforeSave = getBestProfile();
     const isNewUser = !existingBeforeSave || !existingBeforeSave.name;
-    // saveLoginData هسي بيحفظ الصورة المرفوعة - ما بيمسحها بصورة قوقل
     saveLoginData(user, data.token);
     closeLoginModal();
     if(isNewUser){
       document.getElementById('accName').value = user.name || '';
       document.getElementById('accEmail').value = user.email || '';
       const av = document.getElementById('accAvatarCreate') || document.getElementById('accAvatar');
-      // للمستخدم الجديد بس - اعرض صورة قوقل - للقديم اعرض صورتو المرفوعة
-      const saved = getFromDevice('profile', null);
+      const saved = getBestProfile();
       if(av) av.src = (saved && saved.pic) || user.pic || '';
       showView('create-account');
     } else {
@@ -234,39 +273,30 @@ function previewEditPic(e){
   rd.onload = () => { document.getElementById('editAvatar').src = rd.result; };
   rd.readAsDataURL(f);
 }
-function finishCreateAccount(){
+async function finishCreateAccount(){
   const name = document.getElementById('accName').value.trim();
   const email = document.getElementById('accEmail').value.trim();
   const picEl = document.getElementById('accAvatarCreate') || document.getElementById('accAvatar');
   let pic = picEl ? picEl.src : '';
-  // ✅ إصلاح: لو ما رفع صورة - احتفظ بالقديمة - ما تحفظ فراغ
-  const oldProfile = getFromDevice('profile', null);
-  const oldLogin = getFromDevice('login', null);
-  const oldPic = (oldProfile && oldProfile.pic) || (oldLogin && oldLogin.pic) || '';
-  if(!pic || pic === location.href || pic === '' || pic.endsWith('/')){
-    pic = oldPic;
-  }
+  const best = getBestProfile();
+  const oldPic = best ? best.pic : '';
+  if(!pic || pic === location.href || pic === '' || pic.endsWith('/')){ pic = oldPic; }
+  else { pic = await compressImage(pic); } // ضغط قبل الحفظ
   if(!name){ alert('يرجى إدخال اسمك'); return; }
-  const t = getToken();
-  saveToDevice('profile', { name, email, pic, phone: (oldProfile && oldProfile.phone) || '', shopName: (oldProfile && oldProfile.shopName) || '' });
-  saveToDevice('login', { token: t, email, name, pic, lastLogin: Date.now(), firstLogin: (oldLogin && oldLogin.firstLogin) || Date.now() });
+  saveProfileEverywhere({ name, email, pic, phone: best ? best.phone : '', shopName: best ? best.shopName : '' });
   goHome();
   updateDrawerUI();
 }
-function saveProfileEdit(){
+async function saveProfileEdit(){
   const name = document.getElementById('editName').value.trim();
   if(!name){ alert('يرجى إدخال اسمك'); return; }
   let pic = document.getElementById('editAvatar').src;
   const email = document.getElementById('editEmail').value;
-  // ✅ إصلاح: لو الصورة فاضية - احتفظ بالقديمة
-  const oldProfile = getFromDevice('profile', null);
-  const oldPic = oldProfile && oldProfile.pic;
-  if(!pic || pic === location.href || pic === ''){
-    pic = oldPic || '';
-  }
-  saveToDevice('profile', { name, email, pic, phone: (oldProfile && oldProfile.phone) || '', shopName: (oldProfile && oldProfile.shopName) || '' });
-  const oldLogin = getFromDevice('login', null);
-  saveToDevice('login', { token: getToken(), email, name, pic, lastLogin: Date.now(), firstLogin: (oldLogin && oldLogin.firstLogin) || Date.now() });
+  const best = getBestProfile();
+  const oldPic = best ? best.pic : '';
+  if(!pic || pic === location.href || pic === ''){ pic = oldPic || ''; }
+  else { pic = await compressImage(pic); }
+  saveProfileEverywhere({ name, email, pic, phone: best ? best.phone : '', shopName: best ? best.shopName : '' });
   alert('تم حفظ التعديل ✅');
   goHome();
 }
@@ -281,9 +311,10 @@ function logout(){
 // ================= الرئيسية و الحصة =================
 function updateHomeUI(){
   const t = getToken();
+  const best = getBestProfile();
   const login = getFromDevice('login', null);
   const profile = getFromDevice('profile', null);
-  const name = (profile && profile.name) || (login && login.name) || 'صديقي';
+  const name = (best && best.name) || (profile && profile.name) || (login && login.name) || 'صديقي';
   const welcome = document.getElementById('welcomeText');
   if(welcome) welcome.textContent = 'مرحباً بك ' + name;
   updateQuotaUI();
@@ -469,7 +500,7 @@ function fillFormFromAd(ad){
   set('serviceLink', p.serviceLink);
 }
 
-// ================= إنشاء الإعلان - مصحح =================
+// ================= إنشاء الإعلان =================
 let isGenerating = false;
 async function submitCreate(e){
   if(e) e.preventDefault();
@@ -511,7 +542,6 @@ async function submitCreate(e){
     });
     const d = await res.json();
     if(d.error) throw new Error(d.error);
-    // ✅ الإصلاح 2: السيرفر يرجع adText وليس ad
     const adText = d.adText || d.ad || d.text || d.result || '';
     const imagePrompt = d.imagePrompt || d.prompt || '';
     if(!adText) throw new Error('لم يتم توليد إعلان - حاول مرة أخرى');
@@ -542,7 +572,6 @@ async function submitCreate(e){
   }
 }
 async function submitRecreate(){
-  // إصلاح: لو الضغطة من صفحة التفاصيل - نملا الفورم من الإعلان الحالي أولاً - عشان التحقق ما يفشل والفورم فاضي
   try{
     const detailView = document.getElementById('view-ad-detail');
     if(detailView && detailView.classList.contains('active') && window._currentAdIndex != null){
@@ -555,7 +584,6 @@ async function submitRecreate(){
   const data = collectFormData();
   const token = getToken();
   const isGuest = !token;
-  // إصلاح: نفس تحقق الحصة والتجربة زي submitCreate - عشان ما يتجاوز الحد
   if(isGuest && localStorage.getItem('sellora_trial_used') === '1'){
     const box = document.getElementById('trialDoneBox');
     if(box) box.style.display = 'block';
@@ -579,7 +607,6 @@ async function submitRecreate(){
     });
     const d = await res.json();
     if(d.error) throw new Error(d.error);
-    // ✅ الإصلاح 2 هنا أيضاً
     const adText = d.adText || d.ad || d.text || d.result || '';
     if(!adText) throw new Error('لم يتم التوليد');
     const adResultText = document.getElementById('adResultText');
@@ -831,7 +858,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.addEventListener('keydown', (e) => {
     if(e.key === 'Escape'){
-      // لو الفول سكرين مفتوح - ما تقفل المودالات - خلي الفول سكرين يتصرف
       const fs = document.getElementById('fullscreenView');
       if(fs && fs.style.display === 'flex') return;
       toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal();

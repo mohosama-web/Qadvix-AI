@@ -41,16 +41,17 @@ textarea{resize:vertical;min-height:80px}
 @keyframes unblur{from{filter:blur(25px);opacity:.3}to{filter:blur(0);opacity:1}}
 #genLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800}
 #genBackBtn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.1);color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;font-size:13px;z-index:2}
+/* ===== الفول سكرين - زي الصورة بالضبط ===== */
 #fullscreenView{position:fixed;inset:0;z-index:10000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
-#fullscreenImg{width:100%;height:100%;object-fit:contain}
-#fsActions{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
-.fsBtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.fsBtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fullscreenImg{width:100%;height:100%;object-fit:contain;cursor:default}
+#fsCloseBtn{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:20px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+#fsCounter{position:absolute;top:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:16px;z-index:3}
+#fsTitle{position:absolute;top:52px;left:50%;transform:translateX(-50%);color:#fff;font-size:12px;z-index:3;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+#fsActions{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3;direction:ltr}
+.fsBtn{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.fsBtn svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fsBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,.15)}
-.fsBtn svg{ direction:ltr; unicode-bidi:isolate; transform:none; }
-#fsCloseBtn{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:18px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
-#fsCounter{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 14px;border-radius:20px;font-size:13px;z-index:3}
-.fsNav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+.fsNav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
 #fsPrev{right:12px}
 #fsNext{left:12px}
 </style>
@@ -96,7 +97,7 @@ textarea{resize:vertical;min-height:80px}
     <p>إذا كان لديك صورة حقيقية لمنتجك - ارفعها - وسنحافظ عليها كما هي - وسنحسّن الخلفية فقط.</p>
     <label>رفع صورة المنتج</label>
     <input type="file" id="productImageInput" accept="image/*" onchange="previewProductImage(event)">
-    <img id="productImagePreview" class="preview" style="margin-top:10px" onclick="openFullscreenWith(this.src)">
+    <img id="productImagePreview" class="preview" style="margin-top:10px" onclick="openFullscreenWith(this.src, 'صورة المنتج')">
     <button class="btnGray" onclick="clearProductImage()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg> حذف صورة المنتج</button>
   </div>
   <div class="card">
@@ -107,7 +108,7 @@ textarea{resize:vertical;min-height:80px}
   </div>
   <div class="card">
     <h3>4. النتيجة</h3>
-    <img id="resultImage" class="preview" onclick="openFullscreenWith(this.src)">
+    <img id="resultImage" class="preview" onclick="openFullscreenWith(this.src, document.getElementById('product').value || 'الصورة المولدة')">
     <p id="noImageText" style="text-align:center;padding:20px">لم يتم توليد أي صورة بعد</p>
     <button class="btn" id="generateBtn" onclick="generateImage()"><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg> <span id="generateBtnText">توليد الصورة - 1 رصيد</span></button>
     <button class="btn2" id="downloadBtn" onclick="downloadImage()" style="display:none"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg> تحميل الصورة إلى جهازك</button>
@@ -126,23 +127,25 @@ textarea{resize:vertical;min-height:80px}
   <button id="genBackBtn" onclick="closeGenOverlay()">← رجوع</button>
   <div id="genBox">
     <div id="genBlur"></div>
-    <img id="genResultImg" onclick="openFullscreenWith(this.src)" />
+    <img id="genResultImg" onclick="openFullscreenWith(this.src, document.getElementById('product').value || 'الصورة المولدة')" />
     <div id="genLoading">جاري الانشاء....</div>
   </div>
 </div>
 
+<!-- ===== الفول سكرين - زي الصورة بالضبط ===== -->
 <div id="fullscreenView">
   <button id="fsCloseBtn" onclick="closeFullscreen()">✕</button>
   <div id="fsCounter">1 / 1</div>
+  <div id="fsTitle"></div>
   <button class="fsNav" id="fsPrev" onclick="event.stopPropagation(); navigateGallery(-1)">›</button>
   <button class="fsNav" id="fsNext" onclick="event.stopPropagation(); navigateGallery(1)">‹</button>
   <img id="fullscreenImg" />
   <div id="fsActions" onclick="event.stopPropagation()">
-    <button class="fsBtn" id="fsLikeBtn" onclick="rateFullscreen(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
-    <button class="fsBtn" id="fsDislikeBtn" onclick="rateFullscreen(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
-    <button class="fsBtn" onclick="downloadImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
-    <button class="fsBtn" onclick="editFromFullscreen()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
     <button class="fsBtn" onclick="shareImage()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
+    <button class="fsBtn" onclick="editFromFullscreen()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+    <button class="fsBtn" onclick="downloadImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
+    <button class="fsBtn" id="fsDislikeBtn" onclick="rateFullscreen(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
+    <button class="fsBtn" id="fsLikeBtn" onclick="rateFullscreen(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
   </div>
 </div>
 
@@ -154,25 +157,30 @@ let productImageBase64 = '';
 let currentAdDate = null;
 let isEditMode = false;
 
-// ====== معرض الصور - زي صور الهاتف ======
+// ===== معرض الصور - زي صور الهاتف =====
 let galleryImages = [];
+let galleryTitles = [];
 let galleryIndex = 0;
 let touchStartX = 0;
 
 function buildGallery(){
   galleryImages = [];
+  galleryTitles = [];
   const prod = document.getElementById('productImagePreview');
-  if(prod && prod.src && prod.style.display !== 'none' && prod.src.startsWith('data:')) galleryImages.push(prod.src);
-  // الصورة المولدة في الـ overlay
+  if(prod && prod.src && prod.style.display !== 'none' && prod.src.startsWith('data:')){
+    galleryImages.push(prod.src); galleryTitles.push('صورة المنتج');
+  }
   const gen = document.getElementById('genResultImg');
-  if(gen && gen.src && gen.classList.contains('show')) galleryImages.push(gen.src);
-  // صورة النتيجة
+  if(gen && gen.src && gen.classList.contains('show')){
+    galleryImages.push(gen.src); galleryTitles.push(document.getElementById('product').value || 'الصورة المولدة');
+  }
   const res = document.getElementById('resultImage');
-  if(res && res.src && res.style.display !== 'none') galleryImages.push(res.src);
-  // لو فيه صورة مولدة محفوظة
-  if(lastImageUrl && !galleryImages.includes(lastImageUrl)) galleryImages.push(lastImageUrl);
-  // إزالة التكرار
-  galleryImages = [...new Set(galleryImages)];
+  if(res && res.src && res.style.display !== 'none' && !galleryImages.includes(res.src)){
+    galleryImages.push(res.src); galleryTitles.push(document.getElementById('product').value || 'الصورة المولدة');
+  }
+  if(lastImageUrl && !galleryImages.includes(lastImageUrl)){
+    galleryImages.push(lastImageUrl); galleryTitles.push(document.getElementById('product').value || 'الصورة المولدة');
+  }
   return galleryImages;
 }
 function updateFullscreenUI(){
@@ -181,15 +189,18 @@ function updateFullscreenUI(){
   img.src = galleryImages[galleryIndex];
   lastImageUrl = galleryImages[galleryIndex];
   document.getElementById('fsCounter').textContent = (galleryIndex+1) + ' / ' + galleryImages.length;
+  document.getElementById('fsTitle').textContent = galleryTitles[galleryIndex] || '';
   const showNav = galleryImages.length > 1;
   document.getElementById('fsPrev').style.display = showNav ? 'flex' : 'none';
   document.getElementById('fsNext').style.display = showNav ? 'flex' : 'none';
+  // احفظ الصورة في الموقع طوالي - عشان التحميل بعدين ما يترفض
+  saveImageToSite(galleryImages[galleryIndex], currentAdDate);
 }
-function openFullscreenWith(src){
+function openFullscreenWith(src, title){
   if(!src) return;
   buildGallery();
   let idx = galleryImages.indexOf(src);
-  if(idx === -1){ galleryImages.push(src); idx = galleryImages.length-1; }
+  if(idx === -1){ galleryImages.push(src); galleryTitles.push(title || ''); idx = galleryImages.length-1; }
   galleryIndex = idx;
   updateFullscreenUI();
   document.getElementById('fullscreenView').style.display = 'flex';
@@ -197,7 +208,7 @@ function openFullscreenWith(src){
 }
 function openFullscreen(){
   if(!lastImageUrl) return;
-  openFullscreenWith(lastImageUrl);
+  openFullscreenWith(lastImageUrl, document.getElementById('product').value || '');
 }
 function navigateGallery(dir){
   if(galleryImages.length <= 1) return;
@@ -210,31 +221,33 @@ function closeFullscreen(){
   // ما بنرجع للرئيسية - بنفضل في نفس الصفحة
 }
 
-// سحب يمين/شمال زي الهاتف
-document.addEventListener('DOMContentLoaded', () => {
-  const fs = document.getElementById('fullscreenView');
-  const fsImg = document.getElementById('fullscreenImg');
-  if(fsImg){
-    fsImg.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive:true});
-    fsImg.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      if(Math.abs(dx) > 50) navigateGallery(dx < 0 ? 1 : -1);
-    }, {passive:true});
-  }
-  // زر رجوع المتصفح: لو الفول سكرين مفتوح يقفلو بس - ما يطلع من الصفحة
-  window.addEventListener('popstate', () => {
-    if(document.getElementById('fullscreenView').style.display === 'flex') closeFullscreen();
-    else if(document.getElementById('genOverlay').style.display === 'flex') closeGenOverlay();
+// ===== حفظ الصورة في الموقع + IndexedDB - عشان التحميل ما يترفض =====
+function openDB(){
+  return new Promise((res, rej)=>{
+    const req = indexedDB.open('qadvix_images', 1);
+    req.onupgradeneeded = ()=>{ try{ req.result.createObjectStore('images'); }catch(e){} };
+    req.onsuccess = ()=>res(req.result);
+    req.onerror = ()=>rej(req.error);
   });
-});
-// لوحة المفاتيح: أسهم للتنقل - Esc يقفل الفول سكرين بس
-document.addEventListener('keydown', (e) => {
-  const fsOpen = document.getElementById('fullscreenView').style.display === 'flex';
-  if(!fsOpen) return;
-  if(e.key === 'ArrowLeft') navigateGallery(1);
-  if(e.key === 'ArrowRight') navigateGallery(-1);
-  if(e.key === 'Escape') closeFullscreen();
-});
+}
+async function saveImageToSite(src, adDate){
+  if(!src || src.startsWith('data:')) return src;
+  try{
+    const proxyUrl = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(src);
+    const r = await fetch(proxyUrl);
+    if(!r.ok) return src;
+    const blob = await r.blob();
+    const db = await openDB();
+    await new Promise((res)=>{
+      try{
+        const tx = db.transaction('images','readwrite');
+        tx.objectStore('images').put(blob, 'img_' + (adDate || src));
+        tx.oncomplete = res; tx.onerror = ()=>res();
+      }catch(e){ res(); }
+    });
+    return src;
+  }catch(e){ return src; }
+}
 
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function getUserId(){
@@ -256,12 +269,16 @@ function updateCreditsUI(){
   const el = document.getElementById('creditsCount');
   if(el) el.textContent = getCredits();
 }
-// رجوع = يرجع للمكان الكنت فيهو - ما للرئيسية
+// رجوع = يرجع للمكان الكنت فيهو - ما للرئيسية - إلا زر الرئيسية
 function goBack(){
   if(document.getElementById('fullscreenView').style.display === 'flex'){ closeFullscreen(); return; }
   if(document.getElementById('genOverlay').style.display === 'flex'){ closeGenOverlay(); return; }
-  if(window.history.length > 1){ window.history.back(); }
-  else { window.location.href = SITE_URL + '/'; }
+  // لو جاي من index.html - ارجع ليهو - ما للرئيسية العامة
+  if(document.referrer && document.referrer.includes(location.hostname)){
+    window.history.back(); return;
+  }
+  // لو دخل الاستوديو طوالي - وديهو لـ index.html في نفس مكانه (إعلاناتي) - ما تطلعو
+  window.location.href = SITE_URL + '/?myads=1';
 }
 function goHome(){ window.location.href = SITE_URL + '/'; }
 function previewProductImage(e){
@@ -357,6 +374,8 @@ async function generateImage(){
     isEditMode = false;
     document.getElementById('generateBtnText').textContent = 'توليد الصورة - 1 رصيد';
     buildGallery();
+    // احفظ الصورة في الموقع طوالي
+    saveImageToSite(imageUrl, currentAdDate);
     try{
       const key = `sellora_${getUserId()}_ads`;
       const adsRaw = localStorage.getItem(key);
@@ -390,6 +409,7 @@ function rateFullscreen(val, btn){
     localStorage.setItem('qadvix_last_rate', String(val));
   }catch(e){}
 }
+// زر التعديل في الفول سكرين - يوديك لقسم التعديل جوه الاستوديو نفسه
 function editFromFullscreen(){
   closeFullscreen();
   closeGenOverlay();
@@ -402,11 +422,47 @@ function editFromFullscreen(){
 }
 async function downloadImage(){
   if(!lastImageUrl){ alert('يرجى إنشاء الصورة أولاً'); return; }
+  // لو الصورة data: - نزلها طوالي
+  if(lastImageUrl.startsWith('data:')){
+    const a = document.createElement('a');
+    a.href = lastImageUrl; a.download = 'qadvix-ad.png';
+    document.body.appendChild(a); a.click(); a.remove(); return;
+  }
   try{
+    // 1. حاول من المحفوظ في IndexedDB أولاً
+    try{
+      const db = await openDB();
+      const saved = await new Promise((res)=>{
+        try{
+          const tx = db.transaction('images','readonly');
+          const req = tx.objectStore('images').get('img_' + (currentAdDate || lastImageUrl));
+          req.onsuccess = ()=>res(req.result); req.onerror = ()=>res(null);
+        }catch(e){ res(null); }
+      });
+      if(saved){
+        const url = URL.createObjectURL(saved);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'qadvix-ad.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 5000);
+        return;
+      }
+    }catch(e){}
+    // 2. جيبها من الـ proxy واحفظها - المتصفح ما بيرفض Blob
     const proxyUrl = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
     const res = await fetch(proxyUrl);
     if(!res.ok) throw new Error('proxy failed');
     const blob = await res.blob();
+    try{
+      const db = await openDB();
+      await new Promise((res2)=>{
+        try{
+          const tx = db.transaction('images','readwrite');
+          tx.objectStore('images').put(blob, 'img_' + (currentAdDate || lastImageUrl));
+          tx.oncomplete = res2; tx.onerror = ()=>res2();
+        }catch(e){ res2(); }
+      });
+    }catch(e){}
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;
@@ -424,10 +480,16 @@ async function shareImage(){
   const text = 'إعلان من Qadvix AI\n' + SITE_URL + '/';
   if(navigator.share){
     try{
-      const proxyUrl = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
-      const res = await fetch(proxyUrl);
-      const blob = await res.blob();
+      let blob;
+      if(lastImageUrl.startsWith('data:')){
+        const r = await fetch(lastImageUrl); blob = await r.blob();
+      } else {
+        const proxyUrl = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
+        const res = await fetch(proxyUrl);
+        blob = await res.blob();
+      }
       const file = new File([blob], 'qadvix-ad.png', { type: blob.type || 'image/png' });
+      if(navigator.canShare && !navigator.canShare({files:[file]})) throw new Error('cant share file');
       await navigator.share({ title:'إعلان من Qadvix AI', text, files:[file] });
       return;
     }catch(e){}
@@ -440,6 +502,33 @@ function openOfferModal(){
 function closeCreditsBox(){
   document.getElementById('creditsBox').style.display = 'none';
 }
+// سحب يمين/شمال زي الهاتف + أسهم + Esc يقفل الفول سكرين بس
+document.addEventListener('DOMContentLoaded', () => {
+  const fsImg = document.getElementById('fullscreenImg');
+  if(fsImg){
+    fsImg.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive:true});
+    fsImg.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if(Math.abs(dx) > 50) navigateGallery(dx < 0 ? 1 : -1);
+    }, {passive:true});
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const fsOpen = document.getElementById('fullscreenView').style.display === 'flex';
+  if(!fsOpen) return;
+  if(e.key === 'ArrowLeft') navigateGallery(1);
+  if(e.key === 'ArrowRight') navigateGallery(-1);
+  if(e.key === 'Escape') closeFullscreen();
+});
+window.addEventListener('popstate', ()=>{
+  const fs = document.getElementById('fullscreenView');
+  if(fs && fs.style.display === 'flex'){ closeFullscreen(); return; }
+  const overlay = document.getElementById('genOverlay');
+  if(overlay && overlay.style.display === 'flex'){ closeGenOverlay(); return; }
+  // ما بنطلع من الاستوديو بزر الرجوع - بنرجع للمكان الكنا فيهو
+  try{ history.pushState(null,'',location.href); }catch(e){}
+});
+try{ history.pushState(null,'',location.href); }catch(e){}
 document.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(location.search);
   const adDate = params.get('adDate');
@@ -457,6 +546,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       if(p.offer) document.getElementById('offer').value = p.offer;
       if(ad.imagePrompt) document.getElementById('imagePrompt').value = ad.imagePrompt;
       if(p.imagePrompt) document.getElementById('imagePrompt').value = p.imagePrompt;
+      // لو الإعلان عندو صورة قديمة - اعرضها في النتيجة - وبتتضغط برضو
+      const oldImg = (p.generatedImage || ad.generatedImage);
+      if(oldImg){
+        lastImageUrl = oldImg;
+        const resImg = document.getElementById('resultImage');
+        if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; }
+        document.getElementById('downloadBtn').style.display = 'flex';
+        document.getElementById('shareBtn').style.display = 'flex';
+        document.getElementById('noImageText').style.display = 'none';
+        buildGallery();
+      }
     }
   }catch(e){}
   updateCreditsUI();

@@ -31,11 +31,10 @@ function isCustomPic(pic){
   return true;
 }
 
-// ===== الحل 1: ضغط الصورة قبل الحفظ - عشان localStorage ما يتملي =====
 function compressImage(dataUrl, maxSize = 320, quality = 0.72){
   return new Promise((resolve)=>{
     if(!dataUrl || !dataUrl.startsWith('data:image')){ resolve(dataUrl); return; }
-    if(dataUrl.length < 60000){ resolve(dataUrl); return; } // صغيرة أصلاً - ما محتاجة ضغط
+    if(dataUrl.length < 60000){ resolve(dataUrl); return; } 
     const img = new Image();
     img.onload = ()=>{
       let w = img.width, h = img.height;
@@ -54,7 +53,6 @@ function compressImage(dataUrl, maxSize = 320, quality = 0.72){
   });
 }
 
-// ===== الحل 2: حفظ في كل الأماكن + مفتاح ثابت ما بيعتمد على التوكن =====
 function saveProfileEverywhere(user){
   if(!user) return;
   const profile = { name: user.name||'', email: user.email||'', pic: user.pic||user.picture||'', phone: user.phone||'', shopName: user.shopName||'', updatedAt: Date.now() };
@@ -85,14 +83,11 @@ function saveLoginData(user, token){
   const best = getBestProfile();
   const oldPic = best ? best.pic : '';
   const googlePic = user.pic || user.picture || '';
-  // لو في صورة مخصصة - هي الفايزة - صورة قوقل ما تكتب فوقها أبداً
   let finalPic = googlePic;
   let finalName = user.name;
   if(isCustomPic(oldPic)){ finalPic = oldPic; }
-  // لو المستخدم كان عدل اسمو قبل كده - احتفظ بيهو
   if(best && best.name && best.updatedAt && best.name !== user.name){ finalName = best.name; }
   saveProfileEverywhere({ name: finalName, email: user.email, pic: finalPic, phone: user.phone||'', shopName: user.shopName||'' });
-  // خلي التوكن الجديد محفوظ في login برضو
   try{
     const l = getFromDevice('login', null);
     if(l){ l.token = token; saveToDevice('login', l); }
@@ -123,6 +118,12 @@ function goCreateAd(){
     showView('create-ad');
     return;
   }
+  
+  // تصفير الفورم وإظهار زر التوليد فقط
+  document.getElementById('adForm').reset();
+  document.getElementById('createBtn').style.display = 'flex';
+  document.getElementById('recreateBtn').style.display = 'none';
+  
   showView('create-ad');
   const trialMsg = document.getElementById('trialMsg');
   if(trialMsg) trialMsg.style.display = t ? 'none' : 'block';
@@ -130,31 +131,6 @@ function goCreateAd(){
 }
 function showForm(){ goCreateAd(); }
 function backFromCreate(){ goHome(); }
-function getActiveViewId(){
-  const views = document.querySelectorAll('.view.active');
-  if(views.length) return views[0].id;
-  return '';
-}
-function goBackSmart(){
-  const fs = document.getElementById('fullscreenView');
-  if(fs && fs.style.display === 'flex'){
-    if(typeof closeFullscreen === 'function'){ closeFullscreen(); return; }
-    fs.style.display = 'none'; document.body.style.overflow = ''; return;
-  }
-  const drawer = document.getElementById('drawer');
-  if(drawer && drawer.classList.contains('show')){ toggleMenuOff(); return; }
-  const modals = document.querySelectorAll('.modal.show');
-  if(modals.length){ modals.forEach(m => m.classList.remove('show')); return; }
-  const view = getActiveViewId();
-  if(view === 'view-ad-detail'){ goMyAds(); return; }
-  if(view === 'view-my-ads'){ goHome(); return; }
-  if(view === 'view-edit-profile'){ goHome(); return; }
-  if(view === 'view-create-account'){ goLanding(); return; }
-  if(view === 'view-create-ad'){ backFromCreate(); return; }
-  if(view === 'view-home'){ return; }
-  if(view === 'view-landing'){ return; }
-  return;
-}
 function goMyAds(){
   showView('my-ads');
   renderMyAds();
@@ -165,14 +141,6 @@ function goToAccount(){
   if(!t){ openLoginModal(); return; }
   location.href = SITE_URL + '/dash.html';
 }
-async function goToStudio(adDate){
-  if(!adDate) adDate = window.currentAdDateForImage || window.lastCreatedAdDate;
-  if(!adDate){ alert('يرجى إنشاء الإعلان أولاً'); return; }
-  if(getImageCredits() <= 0){ openOfferModal(); return; }
-  window.location.href = SITE_URL + `/image-studio.html?adDate=${adDate}`;
-}
-function goToStudioFromResult(){ goToStudio(window.lastCreatedAdDate || window.currentAdDateForImage); }
-function goToStudioFromDetail(){ goToStudio(window.currentAdDateForImage); }
 
 // ================= القائمة الجانبية =================
 function toggleMenu(){
@@ -281,7 +249,7 @@ async function finishCreateAccount(){
   const best = getBestProfile();
   const oldPic = best ? best.pic : '';
   if(!pic || pic === location.href || pic === '' || pic.endsWith('/')){ pic = oldPic; }
-  else { pic = await compressImage(pic); } // ضغط قبل الحفظ
+  else { pic = await compressImage(pic); }
   if(!name){ alert('يرجى إدخال اسمك'); return; }
   saveProfileEverywhere({ name, email, pic, phone: best ? best.phone : '', shopName: best ? best.shopName : '' });
   goHome();
@@ -500,7 +468,28 @@ function fillFormFromAd(ad){
   set('serviceLink', p.serviceLink);
 }
 
-// ================= إنشاء الإعلان =================
+// ================= عرض النتيجة =================
+function displayResult(adText, imagePrompt) {
+  const adResultText = document.getElementById('adResultText');
+  if(adResultText) adResultText.textContent = adText;
+  const adTextEl = document.getElementById('adText');
+  if(adTextEl) adTextEl.value = adText;
+  const imgPromptEl = document.getElementById('imagePrompt');
+  if(imgPromptEl) imgPromptEl.value = imagePrompt || '';
+  
+  const date = Date.now();
+  window.lastCreatedAdDate = date;
+  window.currentAdDateForImage = date;
+  
+  // حفظ الإعلان في السجل
+  const data = collectFormData();
+  const newAd = { product: data.product, date, adText, text: adText, imagePrompt, payload: { ...data, generatedImage:'' } };
+  saveAd(newAd);
+  
+  showView('result');
+}
+
+// ================= إنشاء الإعلان الجديد =================
 let isGenerating = false;
 async function submitCreate(e){
   if(e) e.preventDefault();
@@ -521,17 +510,10 @@ async function submitCreate(e){
     if(usedNum >= 10){ alert('وصلت إلى الحد اليومي - 10 إعلانات - حاول غداً'); return; }
   }
   isGenerating = true;
-  const btn = document.getElementById('createBtn');
-  const oldText = btn ? btn.textContent : '';
-  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ التوليد...'; }
-  const resultBox = document.getElementById('result');
-  const adResultText = document.getElementById('adResultText');
-  const generatingText = document.getElementById('generatingText');
-  if(resultBox) resultBox.style.display = 'block';
-  if(resultBox) resultBox.classList.add('generating');
-  if(adResultText) adResultText.textContent = '';
-  if(generatingText) generatingText.style.display = 'block';
-  if(resultBox) resultBox.scrollIntoView({ behavior:'smooth' });
+  
+  // إظهار شاشة التحميل وإخفاء الفورم
+  showView('loading');
+  
   try{ if(typeof showSocialBarForce === 'function') showSocialBarForce('توليد إعلان'); }catch(e){}
   try{
     const endpoint = isGuest ? '/api/generate-trial' : '/api/generate';
@@ -542,44 +524,40 @@ async function submitCreate(e){
     });
     const d = await res.json();
     if(d.error) throw new Error(d.error);
+    
     const adText = d.adText || d.ad || d.text || d.result || '';
     const imagePrompt = d.imagePrompt || d.prompt || '';
     if(!adText) throw new Error('لم يتم توليد إعلان - حاول مرة أخرى');
-    if(adResultText) adResultText.textContent = adText;
-    if(generatingText) generatingText.style.display = 'none';
-    if(resultBox) resultBox.classList.remove('generating');
-    const adTextEl = document.getElementById('adText');
-    if(adTextEl) adTextEl.value = adText;
-    const imgPromptEl = document.getElementById('imagePrompt');
-    if(imgPromptEl) imgPromptEl.value = imagePrompt;
-    const date = Date.now();
-    window.lastCreatedAdDate = date;
-    window.currentAdDateForImage = date;
-    const newAd = { product: data.product, date, adText, text: adText, imagePrompt, payload: { ...data, generatedImage:'' } };
-    saveAd(newAd);
+    
     if(!isGuest) incrementQuota();
     else localStorage.setItem('sellora_trial_used', '1');
-    const recreateBtn = document.getElementById('recreateBtn');
-    if(recreateBtn) recreateBtn.style.display = 'block';
+    
+    displayResult(adText, imagePrompt);
+    
   }catch(err){
-    if(generatingText) generatingText.style.display = 'none';
-    if(resultBox) resultBox.classList.remove('generating');
-    if(adResultText) adResultText.textContent = 'فشل التوليد: ' + (err.message || 'حاول مرة أخرى');
+    showView('create-ad'); // العودة للفورم عند الخطأ
     alert('فشل توليد الإعلان: ' + (err.message || ''));
   }finally{
     isGenerating = false;
-    if(btn){ btn.disabled = false; btn.textContent = oldText || 'توليد الإعلان'; }
   }
 }
+
+// ================= إعادة الصياغة =================
+function openRegenerateForm() {
+  const ads = getAds();
+  const ad = ads[window._currentAdIndex];
+  if(!ad) return;
+  
+  fillFormFromAd(ad);
+  
+  // إخفاء زر التوليد وإظهار زر إعادة الإنشاء
+  document.getElementById('createBtn').style.display = 'none';
+  document.getElementById('recreateBtn').style.display = 'block';
+  
+  showView('create-ad');
+}
+
 async function submitRecreate(){
-  try{
-    const detailView = document.getElementById('view-ad-detail');
-    if(detailView && detailView.classList.contains('active') && window._currentAdIndex != null){
-      const adsForFill = getAds();
-      const adForFill = adsForFill[window._currentAdIndex];
-      if(adForFill) fillFormFromAd(adForFill);
-    }
-  }catch(e){}
   if(!validateRequired()) return;
   const data = collectFormData();
   const token = getToken();
@@ -597,8 +575,10 @@ async function submitRecreate(){
   }
   if(isGenerating) return;
   isGenerating = true;
-  const btn = document.getElementById('recreateBtn');
-  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ إعادة الإنشاء...'; }
+  
+  // إظهار شاشة التحميل
+  showView('loading');
+  
   try{
     const res = await fetch(API_BASE + '/api/generate', {
       method:'POST',
@@ -607,29 +587,73 @@ async function submitRecreate(){
     });
     const d = await res.json();
     if(d.error) throw new Error(d.error);
+    
     const adText = d.adText || d.ad || d.text || d.result || '';
     if(!adText) throw new Error('لم يتم التوليد');
-    const adResultText = document.getElementById('adResultText');
-    if(adResultText) adResultText.textContent = adText;
-    const adTextEl = document.getElementById('adText');
-    if(adTextEl) adTextEl.value = adText;
-    const imgPromptEl = document.getElementById('imagePrompt');
-    if(imgPromptEl) imgPromptEl.value = d.imagePrompt || '';
-    const detailText = document.getElementById('detailText');
-    if(detailText && document.getElementById('view-ad-detail')?.classList.contains('active')){
-      detailText.textContent = adText;
-    }
-    const date = Date.now();
-    window.lastCreatedAdDate = date;
-    window.currentAdDateForImage = date;
-    saveAd({ product: data.product, date, adText, text: adText, imagePrompt: d.imagePrompt || '', payload: { ...data, generatedImage:'' } });
+    
     if(!isGuest) incrementQuota();
     else localStorage.setItem('sellora_trial_used', '1');
-    alert('تمت إعادة الإنشاء بصيغة أخرى ✅');
-  }catch(e){ alert('فشل: ' + (e.message || '')); }
+    
+    displayResult(adText, d.imagePrompt || '');
+    
+  }catch(e){ 
+    showView('create-ad');
+    alert('فشل: ' + (e.message || '')); 
+  }
   finally{
     isGenerating = false;
-    if(btn){ btn.disabled = false; btn.textContent = 'إعادة إنشاء بصيغة أخرى'; }
+  }
+}
+
+// ================= التعديل بالذكاء الاصطناعي =================
+function openAIEditModal() {
+  const ads = getAds();
+  const ad = ads[window._currentAdIndex];
+  if(!ad) return;
+  
+  window._currentAdTextForEdit = ad.adText || ad.text;
+  window._currentAdDialectForEdit = ad.payload ? ad.payload.dialect : 'نفس اللهجة';
+  
+  document.getElementById('aiEditPrompt').value = '';
+  document.getElementById('aiEditModal').classList.add('show');
+}
+
+function closeAIEditModal() {
+  document.getElementById('aiEditModal').classList.remove('show');
+}
+
+async function submitAIEdit() {
+  const prompt = document.getElementById('aiEditPrompt').value.trim();
+  if(!prompt) { alert('يرجى كتابة التعديل المطلوب أولاً'); return; }
+  
+  const token = getToken();
+  if(!token) { alert('يجب تسجيل الدخول أولاً'); return; }
+  
+  closeAIEditModal();
+  showView('loading');
+  
+  try {
+    const res = await fetch(API_BASE + '/api/edit-ad', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ 
+        originalAd: window._currentAdTextForEdit, 
+        editPrompt: prompt, 
+        dialect: window._currentAdDialectForEdit 
+      })
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    
+    // عرض الإعلان المعدل
+    const adResultText = document.getElementById('adResultText');
+    if(adResultText) adResultText.textContent = data.adText;
+    
+    showView('result');
+    
+  } catch(e) {
+    showView('ad-detail');
+    alert('فشل التعديل: ' + (e.message || ''));
   }
 }
 
@@ -748,14 +772,6 @@ async function editManual(){
     alert('تم التعديل ✅');
   }
 }
-function editWithAI(){
-  const ads = getAds();
-  const ad = ads[window._currentAdIndex];
-  if(!ad) return;
-  fillFormFromAd(ad);
-  showView('create-ad');
-  alert('تم تحميل بيانات الإعلان - عدّلها ثم اضغط توليد الإعلان');
-}
 
 // ================= نسخ و مشاركة و تقييم =================
 function copyText(id, btn){
@@ -853,6 +869,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(m.id === 'loginModal') closeLoginModal();
         if(m.id === 'feedbackBox') closeFeedback();
         if(m.id === 'offerModal') closeOfferModal();
+        if(m.id === 'aiEditModal') closeAIEditModal();
       }
     });
   });
@@ -860,7 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(e.key === 'Escape'){
       const fs = document.getElementById('fullscreenView');
       if(fs && fs.style.display === 'flex') return;
-      toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal();
+      toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal(); closeAIEditModal();
     }
   });
   document.querySelectorAll('#adForm input, #adForm select, #adForm textarea').forEach(el => {

@@ -134,8 +134,10 @@ async function kvIncrBy(env, key, amount){ return await upstashCmd(env, 'incrby'
 async function kvDecrBy(env, key, amount){ return await upstashCmd(env, 'decrby', key, amount); }
 
 function getTextKeys(env){return[{type:'groq',key:env.GROQ_KEY1},{type:'groq',key:env.GROQ_KEY2},{type:'groq',key:env.GROQ_KEY3},{type:'groq',key:env.GROQ_KEY4},{type:'groq',key:env.GROQ_KEY5},{type:'groq',key:env.GROQ_KEY6},{type:'groq',key:env.GROQ_KEY7},{type:'groq',key:env.GROQ_KEY8},{type:'google',key:env.GOOGLE_STUDIO_KEY1},{type:'google',key:env.GOOGLE_STUDIO_KEY2},{type:'google',key:env.GOOGLE_STUDIO_KEY3},{type:'google',key:env.GOOGLE_STUDIO_KEY4}].filter(k=>k.key)}
+
+// ✅ FIX: حذف pickTextKey لأنها غير مستخدمة (dead code)
+
 let textCounter=0;
-function pickTextKey(env){const keys=getTextKeys(env);if(!keys.length)throw new Error('لا يوجد أي مفتاح نصي');const i=textCounter%keys.length;textCounter++;return{startIndex:i,keys}}
 function pickGemmaKey(env){
   const keys=getTextKeys(env).filter(k=>k.type==='google');
   if(!keys.length)throw new Error('لا يوجد أي مفتاح Gemma');
@@ -178,41 +180,93 @@ function isBadAd(t){
 }
 
 async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){
-  const payload={model:env.GROQ_MODEL||'qwen/qwen3.8-27b',messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],temperature:0.7,top_p:0.8,max_tokens:maxTokens};
-  if(env.GROQ_REASONING_EFFORT)payload.reasoning_effort=env.GROQ_REASONING_EFFORT;
+  // ✅ FIX: max_tokens افتراضي 4000، reasoning_effort افتراضي 'none'، timeout 30000
+  const payload={
+    model:env.GROQ_MODEL||'qwen/qwen3.8-27b',
+    messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],
+    temperature:0.7,
+    top_p:0.8,
+    max_tokens:maxTokens||4000,
+    reasoning_effort:env.GROQ_REASONING_EFFORT||'none'
+  };
   if(env.GROQ_REASONING_FORMAT)payload.reasoning_format=env.GROQ_REASONING_FORMAT;
-  const res=await fetch(`${env.GROQ_BASE_URL||'https://api.groq.com/openai/v1'}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
-  if(!res.ok)throw new Error('groq '+res.status);
+  const res=await fetch(`${env.GROQ_BASE_URL||'https://api.groq.com/openai/v1'}/chat/completions`,{
+    method:'POST',
+    headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
+    body:JSON.stringify(payload),
+    signal:AbortSignal.timeout(30000)
+  });
+  if(!res.ok){
+    let body='';
+    try{body=await res.text()}catch{}
+    throw new Error('groq '+res.status+' '+(body||'').slice(0,200));
+  }
   const d=await res.json();
   const t=d.choices?.[0]?.message?.content;
   if(!t)throw new Error('استجابة فارغة');
   return t;
 }
-async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens}}),signal:AbortSignal.timeout(15000)});if(!res.ok)throw new Error('google '+res.status);const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
-async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt){const{keys,startIndex}=picked;for(let i=0;i<keys.length;i++){const k=keys[(startIndex+i)%keys.length];try{if(k.type==='groq')return await callGroqWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);if(k.type==='google')return await callGoogleWithKey(env,k.key,userPrompt,maxTokens,systemPrompt)}catch(e){continue}}throw new Error('فشلت جميع مفاتيح النصوص')}
+async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){
+  // ✅ FIX: timeout 30000
+  const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:systemPrompt}]},
+      contents:[{parts:[{text:userPrompt}]}],
+      generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens||4000}
+    }),
+    signal:AbortSignal.timeout(30000)
+  });
+  if(!res.ok){
+    let body='';
+    try{body=await res.text()}catch{}
+    throw new Error('google '+res.status+' '+(body||'').slice(0,200));
+  }
+  const d=await res.json();
+  const parts=d.candidates?.[0]?.content?.parts||[];
+  const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
+  if(!t)throw new Error('استجابة فارغة');
+  return t;
+}
+async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt){
+  const{keys,startIndex}=picked;
+  const errs=[];
+  for(let i=0;i<keys.length;i++){
+    const k=keys[(startIndex+i)%keys.length];
+    try{
+      if(k.type==='groq')return await callGroqWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);
+      if(k.type==='google')return await callGoogleWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);
+    }catch(e){
+      errs.push(`${k.type}#${i+1}: ${e.message}`);
+      continue;
+    }
+  }
+  throw new Error('فشلت جميع مفاتيح النصوص - '+errs.join(' | '));
+}
 
-// توليد نص الإعلان: Qwen على مفاتيح Groq الـ 8 بالتناوب، لو فشل مفتاح ينتقل للتالي،
-// وبعد ما تنتهي كل مفاتيح Groq يكمل على مفاتيح Gemma. كل طلب جديد يبدأ الدورة من جديد.
+// ✅ FIX: max_tokens 4000، isBadAd على Groq وGoogle معاً، رسائل أخطاء مفصلة
 async function generateAdText(env,body){
   const userPrompt=buildPrompt1(body);
   const order=buildAdKeyOrder(env);
+  const errs=[];
   for(let i=0;i<order.length;i++){
     const k=order[i];
     try{
       let t;
       if(k.type==='groq'){
-        t=cleanAd(await callGroqWithKey(env,k.key,userPrompt,1500,INSTRUCTION_GROQ_QWEN));
-        if(isBadAd(t))throw new Error('مخرجات Qwen غير صالحة');
+        t=cleanAd(await callGroqWithKey(env,k.key,userPrompt,4000,INSTRUCTION_GROQ_QWEN));
       }else{
-        t=cleanAd(await callGoogleWithKey(env,k.key,userPrompt,1500,INSTRUCTION_GOOGLE_GEMMA));
-        if(!t)throw new Error('استجابة فارغة');
+        t=cleanAd(await callGoogleWithKey(env,k.key,userPrompt,4000,INSTRUCTION_GOOGLE_GEMMA));
       }
+      if(isBadAd(t))throw new Error('مخرجات غير صالحة أو لا تحتوي عربية كافية');
       return t;
     }catch(e){
+      errs.push(`${k.type}#${i+1}: ${e.message}`);
       console.log(`ad key #${i+1} (${k.type}) failed: ${e.message}`);
     }
   }
-  throw new Error('فشلت جميع مفاتيح النصوص');
+  throw new Error('فشلت جميع مفاتيح النصوص - '+errs.join(' | '));
 }
 
 function getImageKeys(env){return[{type:'deapi',key:env.DEAPI_KEY1},{type:'deapi',key:env.DEAPI_KEY2},{type:'deapi',key:env.DEAPI_KEY3},{type:'deapi',key:env.DEAPI_KEY4},{type:'deapi',key:env.DEAPI_KEY5},{type:'deapi',key:env.DEAPI_KEY6},{type:'deapi',key:env.DEAPI_KEY7},{type:'deapi',key:env.DEAPI_KEY8},{type:'windpaint',key:env.WINDPAINT_KEY1},{type:'windpaint',key:env.WINDPAINT_KEY2},{type:'windpaint',key:env.WINDPAINT_KEY3},{type:'windpaint',key:env.WINDPAINT_KEY4},{type:'windpaint',key:env.WINDPAINT_KEY5},{type:'windpaint',key:env.WINDPAINT_KEY6},{type:'windpaint',key:env.WINDPAINT_KEY7},{type:'windpaint',key:env.WINDPAINT_KEY8},{type:'workers-ai',key:'workers-ai'}].filter(k=>k.key)}
@@ -277,14 +331,26 @@ function buildPrompt1(b){
 Write the ad entirely in the requested dialect (${b.dialect}), following all core rules and avoiding any forbidden AI phrases. Be creative from INSIDE the user data, do not invent outside it.`;
 }
 function buildPrompt2(b){return `${buildUserData(b)}\nالمطلوب: اكتب وصف صورة واحد فقط بالإنجليزية، فقرة واحدة، لصورة إعلانية احترافية للشيء أعلاه. بدون أي نص داخل الصورة. أعد وصف الصورة فقط.`}
-async function enhanceImagePromptOnly(env,raw,body){const picked=pickGemmaKey(env);const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;try{return await callWithTextRotation(env,picked,p,300,INSTRUCTION_IMAGE_PROMPT)}catch(e){return raw}}
+async function enhanceImagePromptOnly(env,raw,body){
+  const picked=pickGemmaKey(env);
+  const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;
+  try{
+    return await callWithTextRotation(env,picked,p,800,INSTRUCTION_IMAGE_PROMPT); // ✅ FIX: 300 → 800
+  }catch(e){
+    return raw;
+  }
+}
 async function generate(env,body){
   // Qwen (Groq) أولاً ثم Gemma - مع تناوب وانتقال تلقائي عند فشل أي مفتاح
   let adText=await generateAdText(env,body);
   const cutWords=['Image Description','وصف الصورة','Image Prompt','Description:'];
   for(const w of cutWords){if(adText.includes(w))adText=adText.split(w)[0].trim()}
   let imagePrompt='';
-  try{imagePrompt=await callWithTextRotation(env,pickGemmaKey(env),buildPrompt2(body),500,INSTRUCTION_IMAGE_PROMPT)}catch(e){imagePrompt=`Professional advertising photo for ${body.product}, bright natural light, high quality, 4K, attractive background.`}
+  try{
+    imagePrompt=await callWithTextRotation(env,pickGemmaKey(env),buildPrompt2(body),800,INSTRUCTION_IMAGE_PROMPT); // ✅ FIX: 500 → 800
+  }catch(e){
+    imagePrompt=`Professional advertising photo for ${body.product}, bright natural light, high quality, 4K, attractive background.`;
+  }
   return{adText:adText.trim(),imagePrompt:imagePrompt.trim(),date:Date.now()}
 }
 export default{async fetch(request,env,ctx){
@@ -349,14 +415,38 @@ if(url.pathname==='/api/generate-image'&&request.method==='POST'){
     const imageUrl=await generateKleinImage(env,enhanced,productImageUrl);
     if(!imageUrl)return json({error:'فشل توليد الصورة، يرجى المحاولة مرة أخرى'},500);
     return json({success:true,imageUrl});
-  }catch(e){return json({error:'فشل توليد الصورة: '+(e.message||'')},500)}
+  }catch(e){console.error('[generate-image] failed:', e.message);return json({error:'فشل توليد الصورة: '+(e.message||''), detail:e.message},500)}
 }
 if(url.pathname==='/api/quota'){return json({count:0,remaining:10})}
 if(url.pathname==='/api/ads'&&request.method==='GET')return json({ads:[]});
 if(url.pathname==='/api/ads'&&request.method==='POST')return json({ok:true});
 if(url.pathname==='/api/ads/delete'&&request.method==='POST')return json({ok:true});
 if(url.pathname==='/api/feedback'&&request.method==='POST')return json({ok:true});
-if(url.pathname==='/api/generate-trial'&&request.method==='POST'){const body=await request.json();const err=validateRequiredServer(body);if(err)return json({error:err},400);try{const out=await generate(env,body);return json({...out,trial:true})}catch(e){return json({error:'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى'},500)}}
-if(url.pathname==='/api/generate'&&request.method==='POST'){const user=await verifyToken(request,env);if(!user)return json({error:'يرجى تسجيل الدخول أولاً للمتابعة.'},401);const body=await request.json();const err=validateRequiredServer(body);if(err)return json({error:err},400);try{const out=await generate(env,body);return json(out)}catch(e){return json({error:'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى'},500)}}
+if(url.pathname==='/api/generate-trial'&&request.method==='POST'){
+  const body=await request.json();
+  const err=validateRequiredServer(body);
+  if(err)return json({error:err},400);
+  try{
+    const out=await generate(env,body);
+    return json({...out,trial:true});
+  }catch(e){
+    console.error('[generate-trial] failed:', e.message, e.stack||'');
+    return json({error:'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى', detail:e.message},500);
+  }
+}
+if(url.pathname==='/api/generate'&&request.method==='POST'){
+  const user=await verifyToken(request,env);
+  if(!user)return json({error:'يرجى تسجيل الدخول أولاً للمتابعة.'},401);
+  const body=await request.json();
+  const err=validateRequiredServer(body);
+  if(err)return json({error:err},400);
+  try{
+    const out=await generate(env,body);
+    return json(out);
+  }catch(e){
+    console.error('[generate] failed:', e.message, e.stack||'');
+    return json({error:'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى', detail:e.message},500);
+  }
+}
 return new Response('غير موجود',{status:404,headers:cors})
 }};

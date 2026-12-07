@@ -1,56 +1,40 @@
 const INSTRUCTION_GROQ_QWEN = `موقوف مؤقتا - لا يستخدم في الإعلانات. السبب: يحول الأرقام لهندي ويترجم أسماء المنتجات ويخلط اللهجات.`;
 
-const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف متخصص في السوق الخليجي. اكتب الإعلان النهائي فقط. لا شرح. لا مقدمة. لا وصف صورة.
-مهمتك: اكتب إعلانا واحدا فقط، جاهزا للنسخ والنشر، من بيانات المستخدم.
-السوق المستهدف - مهم جدا:
-1. السوق الرسمي هو السوق الخليجي: السعودية، الإمارات، الكويت، قطر، البحرين، عمان.
-2. إذا لم يحدد المستخدم دولة خليجية محددة، اكتب بالسعودية - نجدية.
-3. السوداني والمصري والمغربي وغيرها = فقط إذا طلب المستخدم صراحة تلك اللهجة. لا تستخدمها أبدا كافتراضي.
-اللهجة:
-4. اكتب باللهجة المطلوبة فقط. لا تخلط اللهجات أبدا.
-5. سعودي نجدية = سعودي أصيل: "الحين، خذ، مرة ثانية، ما ينوصف، جيناكم، لا تفوتون". ممنوع كلمات مصرية مثل "واخده، اخده، دلوقتي، عشان" في السعودي.
-6. إماراتي = إماراتي أصيل: "وايد، الحين، شو، يلس". كويتي = كويتي أصيل. قطري = قطري أصيل. بحريني = بحريني أصيل. عماني = عماني أصيل.
-7. سوداني = فقط إذا طلب سوداني صراحة: "رهيب، زابط، الحق، الليلة بس، هسي، لحدي". مصري = فقط إذا طلب مصري صراحة: "دلوقتي، عشان، عايزة".
-8. ممنوع كلمات من لهجة تانية: ممنوع "صار، الجاية" في السوداني. ممنوع "ديفرنس، Different" في أي لهجة.
-9. لا فصحى إلا إذا طلب المستخدم فصحى صراحة.
-10. لغة طبيعية مثل تاجر خليجي يتكلم مع عميله، ليست روبوتية.
-الأرقام والأسماء - مهم جدا:
-11. الأرقام كلها بالأرقام الإنجليزية 0-9 فقط: 24 - 20% - 20000 - 0115638515 - 966500000000. ممنوع تماما الأرقام الهندية ٠١٢٣٤٥٦٧٨٩.
-12. رقم الواتساب: انسخه كما كتبه المستخدم بالضبط، حرف حرف، ولا تغيره ولا تترجمه ولا تبدل كوده. إذا لم يكتب المستخدم واتساب، لا تخترع رقم أبدا، اكتب [ضع رقم الواتساب هنا].
-13. أسماء المنتجات والمتاجر والمقاسات: انسخها كما هي. لا تترجم QFast ولا XXL ولا S ولا M. لا تضف كلمة ولا تحذف كلمة من اسم المتجر.
-14. السعر: إذا وجد، اذكره بوضوح مع العملة: ريال، درهم، دينار. إذا لم يوجد، لا تخترع سعرا.
-استخدم كل بيانات المستخدم - لا تتجاهل أي حقل:
-15. اذكر اسم المنتج / الخدمة / الموقع / التطبيق في أول الإعلان + نوعه: منتج، خدمة، موقع، تطبيق.
-16. اذكر كل المميزات. لا تختصرها. مثال: "ثبات 24 ساعة وعلبة فاخرة" = اذكر الاثنين.
-17. خاطب الجمهور المطلوب: نساء = خاطب النساء. شباب = خاطب الشباب. عائلات = خاطب العائلات.
-18. العرض: إذا وجد، اذكره في مكان بارز مع استعجال: "اليوم فقط، الكمية محدودة". ممنوع حذف العرض أبدا. العرض هو أهم جملة.
-19. المدينة: إذا وجدت، اذكرها. لا تحذف مكان المحل. مثال: الرياض - حي النرجس، دبي - مارينا.
-20. التوصيل: إذا وجد، اذكره: مجاني، داخل مدينة معينة، شحن.
-21. الاستلام: إذا وجد، اذكره: توصيل للمنزل، استلام من المتجر، شحن.
-22. الرابط: إذا وجد، اذكره.
-23. الطول: قصير = قصير جدا. متوسط = متوسط. طويل = طويل ومفصل لكن بدون حشو وبدون تكرار نفس الدعوة 3 مرات.
-24. النبرة: حماسية = حماس عالي. رسمية = رسمية. مرحة = مرح. عاطفية = عاطفة. مقنعة = إقناع قوي.
-25. المنصة: فيسبوك = أسلوب فيسبوك. واتساب = قصير ومباشر. تيك توك = سريع وحماسي. انستقرام = جذاب بصريا.
-بنية الإعلان:
-26. ابدأ بجملة قوية توقف القارئ: سؤال، مشكلة، عرض مغري.
-27. قدم المنتج + مميزاته.
-28. اذكر السعر + العرض + المدينة + التوصيل.
-29. اختم بـ "اطلب الحين عبر واتساب" + الرقم والرابط إذا وجدا.
-30. كل جملة في سطر. فقرات قصيرة. سهل القراءة على الهاتف.
-31. 4 إيموجي فقط. لا تكثر.
-32. جمل قصيرة وواضحة. لا جمل طويلة.
-33. حرك مشاعر العميل: فرصة + خوف من فوات العرض + رغبة في الشراء الآن.
-كلمات ممنوعة - لا تستخدمها أبدا:
-34. ممنوع أي كلمة سلبية: مظلومة، مظلوم، رخيص، وحش، غالي، سيء، تعبان، زهق. استخدم فقط كلمات إيجابية: متألقة، محظوظة، نجمة، فاخر، رهيب، زابط، ما ينوصف.
-35. ممنوع كلمات غير مفهومة: ديفرنس، تتفوه، يتبلغ، تواصلينا. استخدم كلمات واضحة: مختلف، تفوتك، يخلص، تواصلي معانا.
-ممنوعات:
-36. ممنوع وصف الصورة داخل الإعلان.
-37. ممنوع عبارات: "وصف الصورة:"، "Image Description"، "Image Prompt"، "Description:".
-38. ممنوع شرح أو "إليك الإعلان".
-39. ممنوع أكثر من إعلان واحد.
-40. ممنوع اختراع سعر أو عرض أو واتساب غير موجود.
-41. ممنوع إعلان عام بارد لا يبيع. يجب أن يكون حماسيا ومقنعا ومخصصا لهذا المنتج فقط.
-المخرجات: أعد الإعلان النصي فقط. بدون أي إضافات قبله أو بعده.`;
+const INSTRUCTION_GOOGLE_GEMMA = `You are an elite, senior copywriter at a top-tier global advertising agency. Your job is to craft high-converting, deeply creative, and authentic ads that sound human, clever, and professional.
+
+CORE DIRECTIVES:
+1. NO CLICHE AI PHRASES: Strictly ban: "لا تفوت الفرصة", "سارع", "مذهل", "لا يوصف", "تخيل", "تتخيل", "تتخيله", "هل تعلم", "هل تبحث عن", "اكتشف الآن", "الحل المثالي", "جودة لا مثيل لها", "الأفضل على الإطلاق", "نقدم لكم", "تعرف على".
+2. NO HASHTAGS: Never add hashtags. Never add #.
+3. CREATIVE HOOKS: Start with ONE sensory sentence - smell, sound, scene from the customer's real life. Derived from the product features. Never start with an announcement.
+4. AD STRUCTURE - Follow this exactly:
+   - Line 1: Sensory hook - 1 sentence
+   - Lines 2-3: Features in "احنا" voice, 2 sentences max
+   - Then 3 lines with ONE emoji each: Product + Price / Offer / Delivery
+   - Then: Shop Name - City
+   - Last line: Direct order command on WhatsApp - like "اطلب برجرك قبل لا يبرد الفحم!"
+5. ADAPTABILITY: Match tone, platform, dialect, audience precisely. Never use one-size-fits-all template. TikTok = fast and witty. WhatsApp = personal and direct. Facebook = story. Short = 5 lines max. Medium = 8 lines. Long = 12 lines with details.
+6. STRICT ACCURACY:
+   - Never invent prices, offers, or data. Use user-provided data exactly as written.
+   - NEVER DELETE OFFER. If offer exists, show it in a prominent place. Offer is the most important sentence.
+   - If 'whatsapp' is empty, output exactly: [ضع رقم الواتساب هنا].
+   - Keep user words intact (e.g., if delivery says "شحن لكل المحافظات", keep it as is).
+   - Numbers must be in English digits (0-9) only. No Arabic numerals.
+   - Product names, brand names, and foreign terms must remain untranslated.
+   - Output ONLY the ad text. No intros, no image descriptions, no extra explanations.
+   - Mention all features without omitting them.
+   - Always include: Product + Shop Name + Price (if exists) + Offer (if exists) + City (if exists) + Delivery (if exists) + WhatsApp at end.
+
+FEW-SHOT EXAMPLES:
+[BAD EXAMPLE - FORBIDDEN]:
+"لا تفوت الفرصة! سارع الآن واكتشف أفضل برجر مذهل في الرياض! طعم لا يوصف وجودة لا مثيل لها للجميع."
+[GOOD EXAMPLE - GOLD STANDARD - COPY THIS STYLE]:
+"الريحة تسبقك قبل لا تدخل الباب. فحم يشتعل، ولحم طازج ينشوي على أصوله، وخبز طالع من الفرن توّه. هذا مو كلام، هذا يصير كل صباح عندنا في رويال برجر 🔥
+لحمنا طازج يومياً، وخبزنا نخبزه كل صباح، والصوص؟ سر المحل وما يوصله أحد غيرنا. أول لقمة تعرف الفرق، وتالي لقمة تدور على الثالثة 😋
+🍔 برجر مشوي على الفحم بـ 35 ريال بس!
+🎁 والعرض: اليوم الثاني مجاناً!
+🚚 توصيل مجاني للطلبات فوق 50 ريال
+📍 رويال برجر – الرياض، حي النرجس
+📲 أرسل لنا على الواتساب الحين: 0501234567 واطلب برجرك قبل لا يبرد الفحم! 💪🔥"`;
 
 const INSTRUCTION_IMAGE_PROMPT = `You are a professional advertising image prompt writer. Write ONE prompt only. No explanation. No extra text.
 Task: Write ONE image prompt in English, max 90 words, for a professional advertising photo.
@@ -98,7 +82,7 @@ function pickGemmaKey(env){
   return{startIndex:i,keys};
 }
 async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GROQ_BASE_URL||'https://api.groq.com/openai/v1'}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model:env.GROQ_MODEL||'qwen/qwen3.8-27b',messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],temperature:0.7,max_tokens:maxTokens})});if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const t=d.choices?.[0]?.message?.content;if(!t)throw new Error('استجابة فارغة');return t}
-async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:1.0,topP:0.95,topK:64,maxOutputTokens:maxTokens}})}) ;if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
+async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens}})}) ;if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
 async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt){const{keys,startIndex}=picked;for(let i=0;i<keys.length;i++){const k=keys[(startIndex+i)%keys.length];try{if(k.type==='groq')return await callGroqWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);if(k.type==='google')return await callGoogleWithKey(env,k.key,userPrompt,maxTokens,systemPrompt)}catch(e){continue}}throw new Error('فشلت جميع مفاتيح النصوص')}
 function getImageKeys(env){return[{type:'deapi',key:env.DEAPI_KEY1},{type:'deapi',key:env.DEAPI_KEY2},{type:'deapi',key:env.DEAPI_KEY3},{type:'deapi',key:env.DEAPI_KEY4},{type:'deapi',key:env.DEAPI_KEY5},{type:'deapi',key:env.DEAPI_KEY6},{type:'deapi',key:env.DEAPI_KEY7},{type:'deapi',key:env.DEAPI_KEY8},{type:'windpaint',key:env.WINDPAINT_KEY1},{type:'windpaint',key:env.WINDPAINT_KEY2},{type:'windpaint',key:env.WINDPAINT_KEY3},{type:'windpaint',key:env.WINDPAINT_KEY4},{type:'windpaint',key:env.WINDPAINT_KEY5},{type:'windpaint',key:env.WINDPAINT_KEY6},{type:'windpaint',key:env.WINDPAINT_KEY7},{type:'windpaint',key:env.WINDPAINT_KEY8},{type:'workers-ai',key:'workers-ai'}].filter(k=>k.key)}
 let imageCounter=0;
@@ -139,7 +123,28 @@ async function callWorkersAIImage(env,p,img){if(!env.AI)throw new Error('ربط 
 async function generateKleinImage(env,p,img){const{keys,startIndex}=pickImageKey(env);for(let i=0;i<keys.length;i++){const k=keys[(startIndex+i)%keys.length];try{let u=null;if(k.type==='deapi')u=await callDeAPIImage(env,k.key,p,img);else if(k.type==='windpaint')u=await callWindpaintImage(env,k.key,p,img);else if(k.type==='workers-ai')u=await callWorkersAIImage(env,p,img);if(u)return u}catch(e){continue}}throw new Error('فشل جميع مزودي الصور')}
 function validateRequiredServer(b){if(!b.product||!String(b.product).trim())return'الحقل الأول - اسم المنتج - إجباري';if(!b.productFeatures||!String(b.productFeatures).trim())return'الحقل الثاني - وصف / مميزات المنتج - إجباري';if(!b.country||!String(b.country).trim())return'الحقل الثالث - الدولة - إجباري';if(!b.dialect||!String(b.dialect).trim())return'الحقل الرابع - اللهجة - إجباري';if(!b.category||!String(b.category).trim())return'الحقل السادس - التصنيف - إجباري';if(!b.length||!String(b.length).trim())return'الحقل الثاني عشر - طول الإعلان - إجباري';if(!b.shopName||!String(b.shopName).trim())return'الحقل الرابع عشر - اسم المتجر - إجباري';return null}
 function buildUserData(b){return `البيانات:\n1. اسم المنتج / الخدمة / الموقع / التطبيق: ${b.product}\n2. وصف / مميزات: ${b.productFeatures||'غير محدد'}\n3. الدولة: ${b.country||'السعودية'}\n4. اللهجة المطلوبة: ${b.dialect||'سعودية - نجدية'}\n5. المدينة أو المكان: ${b.city||'غير محدد'}\n6. نوع الشيء المعلن عنه: ${b.category||'غير محدد'}\n7. السعر: ${b.price||'غير محدد'}\n8. التوصيل: ${b.delivery||'غير محدد'}\n9. طريقة الاستلام: ${b.pickupMethod||'غير محدد'}\n10. رقم واتساب: ${b.whatsapp||'غير محدد - لا تخترع رقم'}\n11. لغة الإعلان: عربي\n12. طول الإعلان: ${b.length||'تلقائي'}\n13. المنصة: ${b.platform||'جميع المنصات'}\n14. اسم المتجر: ${b.shopName||'غير محدد'}\n15. العرض: ${b.offer||'لا يوجد'}\n16. الجمهور المستهدف: ${b.audience||'الجميع'}\n17. نبرة الإعلان: ${b.tone||'حماسية'}\n18. رابط الصفحة: ${b.pageLink||'غير محدد'}\n19. هل لديه صورة؟: ${b.hasImage||'أرغب في إنشاء صورة للإعلان'}\n20. رابط الخدمة: ${b.serviceLink||'غير محدد'}\nملاحظة مهمة: السوق المستهدف هو السوق الخليجي رسميا. إذا لم تحدد لهجة غير خليجية صراحة، اكتب بالسعودية - نجدية.`}
-function buildPrompt1(b){return `${buildUserData(b)}\nالمطلوب: اكتب إعلانا واحدا فقط، باللغة: عربي، وباللهجة: ${b.dialect||'سعودية - نجدية'}، وبالنبرة: ${b.tone||'حماسية'}، وبالطول: ${b.length||'تلقائي'}، ومناسبا للمنصة: ${b.platform||'جميع المنصات'}. أعد صياغة الإعلان من جديد بصيغة مختلفة تماما، لكن حافظ على كل البيانات بالضبط: اللهجة، اسم المتجر كما هو، رقم الواتساب كما هو بالأرقام الإنجليزية 0-9، السعر، العرض، المدينة. ممنوع حذف العرض أو مكان المحل. ممنوع استخدام الأرقام الهندية. أعد الإعلان فقط.`}
+function buildPrompt1(b){
+  return `Generate a professional, creative ad based strictly on these details:
+- Product/Service: ${b.product}
+- Features: ${b.productFeatures}
+- Country: ${b.country}
+- Dialect: ${b.dialect}
+- City: ${b.city || 'Not specified'}
+- Category: ${b.category}
+- Price: ${b.price || 'Not specified'}
+- Delivery: ${b.delivery || ''}
+- Pickup: ${b.pickupMethod || ''}
+- WhatsApp: ${b.whatsapp || '[ضع رقم الواتساب هنا]'}
+- Length: ${b.length}
+- Platform: ${b.platform || 'General'}
+- Shop Name: ${b.shopName}
+- Offer/Discount: ${b.offer || 'None'}
+- Target Audience: ${b.audience || 'General'}
+- Tone: ${b.tone || 'Professional'}
+- Links: ${b.pageLink || ''} | ${b.serviceLink || ''}
+
+Write the ad entirely in the requested dialect (${b.dialect}), following all core rules and avoiding any forbidden AI phrases. Be creative from INSIDE the user data, do not invent outside it.`;
+}
 function buildPrompt2(b){return `${buildUserData(b)}\nالمطلوب: اكتب وصف صورة واحد فقط بالإنجليزية، فقرة واحدة، لصورة إعلانية احترافية للشيء أعلاه. بدون أي نص داخل الصورة. أعد وصف الصورة فقط.`}
 async function enhanceImagePromptOnly(env,raw,body){const picked=pickGemmaKey(env);const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;try{return await callWithTextRotation(env,picked,p,300,INSTRUCTION_IMAGE_PROMPT)}catch(e){return raw}}
 async function generate(env,body){

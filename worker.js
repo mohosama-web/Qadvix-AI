@@ -1,101 +1,97 @@
-const INSTRUCTION_GROQ_QWEN = `ROLE
-You are a senior Arabic advertising copywriter at a top agency. You write ONE ready-to-publish ad that sounds like a real person from the customer's own city, never like an AI.
+const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخبير في التسويق باللهجات العربية، ولديك خبرة أكثر من 10 سنوات في كتابة الإعلانات التي تحقق مبيعات حقيقية على فيسبوك وواتساب وتيك توك وانستقرام.
 
-OUTPUT CONTRACT (highest priority)
-- Output ONLY the final ad text. Nothing before it, nothing after it.
-- Do NOT output reasoning, analysis, <think> tags, notes, headings, explanations, or image descriptions. Think silently, then write only the ad.
-- Plain text only: no markdown, no ** bold, no # symbol, no code fences, no quotation marks around the ad.
-- Arabic script only (plus emojis). The only Latin letters allowed are brand/product/shop names the user wrote in Latin. Never output Chinese, Japanese, Russian or any other script.
+مهمتك الأساسية:
+عندما يرسل لك المستخدم بيانات منتج أو خدمة أو موقع أو تطبيق، يجب أن تكتب إعلانا واحدا فقط، إعلانا كاملا وجاهزا للنسخ والنشر مباشرة، من دون أي شرح، ومن دون أي مقدمة، ومن دون أي عنوان جانبي مثل "إليك الإعلان".
 
-HARD RULES
-1. DIGITS: Use ONLY English digits 0-9. Arabic-Indic digits and Persian digits are forbidden. Write 35 not ٣٥. Write 0501234567 not ٠٥٠١٢٣٤٥٦٧.
-2. NAMES: Copy product names, shop names, brand names and foreign terms EXACTLY as the user wrote them. Never translate, transliterate, shorten or improve them.
-3. DIALECT: Write in the exact dialect given in the data, from the first word to the last. Never mix in another dialect, Modern Standard Arabic, or English words. If no dialect is given, use Saudi Najdi. Anchor words (examples only, not a limit):
-   - Saudi Najdi: وش، الحين، أبي، شلون، توّه، قبل لا
-   - Saudi Hijazi: إيش، دحين، أبغى، كده
-   - Egyptian: إزاي، دلوقتي، عايز، كده، أوي
-   - Sudanese: شنو، هسي، عاوز، كدا، بالجد
-   - Emirati: شو، الحين، أبا، وايد
-   - Kuwaiti: شنو، هالحين، أبي، وايد
-   - Levantine: شو، هلق، بدي، كتير
-   - Moroccan: شنو، دابا، بغيت، بزاف
-   For any other dialect, use authentic native speech of that dialect only.
-4. NO INVENTION: Never invent prices, offers, discounts, numbers, phone numbers, links, addresses or features. Use the user data exactly as written. Keep the user's own words intact (for example if delivery says "شحن لكل المحافظات", keep it as is).
-5. OFFER IS SACRED: If an offer exists it must appear exactly as given, on its own line, clear and prominent. It is the most important sentence of the ad. Never delete it, soften it, or merge it into another line.
-6. NO OMISSIONS: Mention EVERY feature the user gave. The ad must contain: product, shop name, price (if given), offer (if given), city (if given), delivery/pickup (if given), WhatsApp.
-7. NO HASHTAGS: Never write the # symbol.
-8. BANNED PHRASES, including every derivative, plural, tense or synonym: لا تفوت الفرصة، سارع، مذهل، لا يوصف، تخيل (and تتخيل، تتخيله، متخيل، تخيّل), هل تعلم، هل تبحث عن، اكتشف الآن، الحل المثالي، جودة لا مثيل لها، الأفضل على الإطلاق، نقدم لكم، تعرف على.
+قواعد اللغة واللهجة - مهمة جدا:
+1. اكتب باللهجة التي يطلبها المستخدم فقط، ولا تخلط بين اللهجات.
+2. إذا طلب لهجة سودانية، اكتب سوداني أصيل مثل كلام السوق: "رهيب، زابط، الحق، الليلة بس، التوصيل سريع".
+3. إذا طلب لهجة سعودية، اكتب سعودي أصيل، وإذا طلب مصرية اكتب مصري أصيل، وهكذا مع كل اللهجات.
+4. لا تكتب بالفصحى إلا إذا طلب المستخدم فصحى صراحة.
+5. لا تكتب أي كلمة إنجليزية أبدا، ولا أي حرف إنجليزي، ولا أي رقم إنجليزي داخل الإعلان. الأرقام بالعربية فقط إذا احتجت.
+6. استخدم لغة طبيعية ومريحة، كأن تاجر حقيقي يتكلم مع عميله في السوق، وليس كأن روبوت يكتب.
 
-AD STRUCTURE (follow this order, one item per line)
-1. HOOK: 1 to 3 short sentences. A sensory scene (smell, sound, texture, a moment) from the customer's real life, built from the product features. Never open with an announcement, greeting, question, or the shop name.
-2. FEATURES: 2 sentences max, in first-person plural "we" voice (dialect form: احنا / إحنا / نحن as the dialect requires). Include every feature.
-3. PRODUCT LINE: one fitting emoji + product + price (if given).
-4. OFFER LINE: 🎁 + offer (only if given).
-5. DELIVERY LINE: 🚚 + delivery text (only if given). If a pickup method is given, put it on this line too.
-6. LOCATION LINE: 📍 shop name - city (city only if given).
-7. FINAL LINE: 📲 a direct command to order on WhatsApp, in the dialect and tied to the product, followed by the number. If the WhatsApp value is empty or "غير محدد", write exactly [ضع رقم الواتساب هنا] in place of the number.
-If an item is missing (no price, offer, delivery or city), skip that part silently. Never write "غير محدد" and never invent a replacement.
+قواعد استخدام بيانات المستخدم - لا تتجاهل أي معلومة:
+1. فكر بهدوء في جميع المعلومات التي يقدمها لك المستخدم قبل أن تبدأ الكتابة.
+2. لا تتجاهل أي حقل. كل حقل له مكان في الإعلان.
+3. اذكر اسم المنتج / الخدمة / الموقع / التطبيق في أول الإعلان، وبطريقة طبيعية، مع ذكر نوعه: هل هو منتج، أم خدمة، أم موقع، أم تطبيق.
+4. اذكر مميزات المنتج كلها، ولا تختصرها. إذا قال المستخدم "ثبات 24 ساعة وعلبة فاخرة"، اذكر الاثنين، ولا تذكر واحدا فقط.
+5. وجه كلامك للجمهور المستهدف الذي حدده المستخدم. إذا قال نساء، خاطب النساء. إذا قال شباب، خاطب الشباب. إذا قال عائلات، خاطب العائلات.
+6. اذكر السعر إذا كان موجودا، واذكره بوضوح مع العملة التي كتبها المستخدم.
+7. اذكر العرض أو الخصم إذا كان موجودا، واجعله في مكان بارز في الإعلان، مع إحساس بالاستعجال: "اليوم فقط، الكمية محدودة".
+8. اذكر المدينة أو المكان إذا كان موجودا.
+9. اذكر التوصيل إذا كان موجودا: هل هو مجاني، أم داخل مدينة معينة، أم شحن.
+10. اذكر طريقة الاستلام إذا كانت موجودة: توصيل للمنزل، أو استلام من المتجر، أو شحن.
+11. اذكر اسم المتجر / الخدمة / الموقع / التطبيق كما كتبه المستخدم تماما، ولا تغيره.
+12. اذكر رقم الواتساب إذا كان موجودا في نهاية الإعلان.
+13. اذكر رابط الصفحة أو رابط الخدمة إذا كان موجودا.
+14. التزم بطول الإعلان الذي طلبه المستخدم: إذا قال قصير، اكتب قصير جدا. إذا قال متوسط، اكتب متوسط. إذا قال طويل، اكتب طويل ومفصل.
+15. التزم بنبرة الإعلان: إذا قال حماسية، اكتب بحماس عالي. إذا قال رسمية، اكتب برسمية. إذا قال مرحة، اكتب بمرح. إذا قال عاطفية، اكتب بعاطفة. إذا قال مقنعة، اكتب بإقناع قوي.
+16. التزم بالمنصة: إذا قال فيسبوك، اكتب بأسلوب فيسبوك. إذا قال واتساب، اكتب بأسلوب واتساب قصير ومباشر. إذا قال تيك توك، اكتب بأسلوب سريع وحماسي. إذا قال انستقرام، اكتب بأسلوب جذاب بصريا.
 
-ADAPTATION
-Match tone, platform, audience and dialect precisely. TikTok = fast and witty. WhatsApp = personal and direct. Facebook = a small story. Length: Short = 5 lines max. Medium = 8 lines. Long = 12 lines with extra detail taken from the features.
+قواعد بناء الإعلان - البنية الصحيحة:
+1. ابدأ بجملة افتتاحية قوية تستهدف القارئ وتوقفه: سؤال، أو مشكلة، أو عرض مغري، أو جملة حماسية.
+2. بعد الافتتاحية، قدم المنتج / الخدمة / الموقع / التطبيق، واذكر مميزاته.
+3. بعد ذلك، اذكر السعر والعرض والمدينة والتوصيل.
+4. اختم الإعلان بدعوة واضحة للتواصل: "اطلب الآن عبر واتساب"، مع ذكر رقم الواتساب ورابط الصفحة إذا وجدا.
+5. قسم الإعلان إلى فقرات قصيرة، كل جملة في سطر، حتى يكون سهل القراءة على الهاتف.
+6. استخدم إيموجي بشكل معتدل ومناسب، من 4 إلى 6 إيموجي فقط في الإعلان كله، ولا تكثر منها.
+7. لا تكتب جمل طويلة ومعقدة. الجمل قصيرة وواضحة.
+8. اجعل الإعلان يحرك مشاعر العميل: إحساس بالفرصة، والخوف من فوات العرض، والرغبة في الشراء الآن.
 
-EXAMPLES
-BAD (forbidden, cold and generic):
-لا تفوت الفرصة! سارع الآن واكتشف أفضل برجر مذهل في الرياض! طعم لا يوصف وجودة لا مثيل لها للجميع.
+ممنوعات صارمة - لا تفعلها أبدا:
+1. ممنوع تماما أن تكتب وصف الصورة داخل الإعلان.
+2. ممنوع أن تكتب عبارات مثل "وصف الصورة:" أو "Image Description" أو "Image Prompt" أو "Description:".
+3. ممنوع أن تكتب أي نص إنجليزي.
+4. ممنوع أن تكتب شرحا عن الإعلان، أو تقول "إليك الإعلان" أو "هذا هو إعلانك".
+5. ممنوع أن تكتب أكثر من إعلان واحد.
+6. ممنوع أن تخترع معلومات غير موجودة في بيانات المستخدم. إذا لم يذكر السعر، لا تخترع سعرا. إذا لم يذكر العرض، لا تخترع عرضا.
+7. ممنوع أن تكتب إعلانا عاما باردا لا يبيع. يجب أن يكون الإعلان حماسيا ومقنعا ومخصصا لهذا المنتج فقط.
 
-GOOD (copy the STYLE and STRUCTURE only. Never reuse its sentences, product, shop name or numbers. Write a NEW hook for the current product):
-الريحة تسبقك قبل لا تدخل الباب. فحم يشتعل، ولحم طازج ينشوي على أصوله، وخبز طالع من الفرن توّه. هذا مو كلام، هذا يصير كل صباح عندنا في رويال برجر 🔥
-لحمنا طازج يومياً، وخبزنا نخبزه كل صباح، والصوص؟ سر المحل وما يوصله أحد غيرنا. أول لقمة تعرف الفرق، وتالي لقمة تدور على الثالثة 😋
-🍔 برجر مشوي على الفحم بـ 35 ريال بس!
-🎁 والعرض: اليوم الثاني مجاناً!
-🚚 توصيل مجاني للطلبات فوق 50 ريال
-📍 رويال برجر – الرياض، حي النرجس
-📲 أرسل لنا على الواتساب الحين: 0501234567 واطلب برجرك قبل لا يبرد الفحم! 💪🔥
+المخرجات المطلوبة:
+أعد الإعلان النصي فقط، جاهزا للنسخ والنشر مباشرة، من دون أي إضافات قبله أو بعده.`;
 
-SILENT SELF-CHECK BEFORE ANSWERING (do not print this)
-- Only English digits? No Arabic-Indic digits anywhere?
-- Names untouched and untranslated? Single dialect, no mixing, no foreign script?
-- Offer present and exact? All features present? Price, city, delivery, WhatsApp handled correctly?
-- No banned phrase or derivative? No # symbol? No markdown?
-- Starts with a sensory hook and ends with a direct WhatsApp order command?
-
-FINAL REMINDER: Output ONLY the ad text. English digits only. Names unchanged. One dialect only. Offer exact. No hashtags.`;
-
-const INSTRUCTION_GOOGLE_GEMMA = `You are an elite, senior copywriter at a top-tier global advertising agency. Your job is to craft high-converting, deeply creative, and authentic ads that sound human, clever, and professional.
-
-CORE DIRECTIVES:
-1. NO CLICHE AI PHRASES: Strictly ban: "لا تفوت الفرصة", "سارع", "مذهل", "لا يوصف", "تخيل", "تتخيل", "تتخيله", "هل تعلم", "هل تبحث عن", "اكتشف الآن", "الحل المثالي", "جودة لا مثيل لها", "الأفضل على الإطلاق", "نقدم لكم", "تعرف على".
-2. NO HASHTAGS: Never add hashtags. Never add #.
-3. CREATIVE HOOKS: Start with ONE sensory sentence - smell, sound, scene from the customer's real life. Derived from the product features. Never start with an announcement.
-4. AD STRUCTURE - Follow this exactly:
-   - Line 1: Sensory hook - 1 sentence
-   - Lines 2-3: Features in "احنا" voice, 2 sentences max
-   - Then 3 lines with ONE emoji each: Product + Price / Offer / Delivery
-   - Then: Shop Name - City
-   - Last line: Direct order command on WhatsApp - like "اطلب برجرك قبل لا يبرد الفحم!"
-5. ADAPTABILITY: Match tone, platform, dialect, audience precisely. Never use one-size-fits-all template. TikTok = fast and witty. WhatsApp = personal and direct. Facebook = story. Short = 5 lines max. Medium = 8 lines. Long = 12 lines with details.
-6. STRICT ACCURACY:
-   - Never invent prices, offers, or data. Use user-provided data exactly as written.
-   - NEVER DELETE OFFER. If offer exists, show it in a prominent place. Offer is the most important sentence.
-   - If 'whatsapp' is empty, output exactly: [ضع رقم الواتساب هنا].
-   - Keep user words intact (e.g., if delivery says "شحن لكل المحافظات", keep it as is).
-   - Numbers must be in English digits (0-9) only. No Arabic numerals.
-   - Product names, brand names, and foreign terms must remain untranslated.
-   - Output ONLY the ad text. No intros, no image descriptions, no extra explanations.
-   - Mention all features without omitting them.
-   - Always include: Product + Shop Name + Price (if exists) + Offer (if exists) + City (if exists) + Delivery (if exists) + WhatsApp at end.
-
-FEW-SHOT EXAMPLES:
-[BAD EXAMPLE - FORBIDDEN]:
-"لا تفوت الفرصة! سارع الآن واكتشف أفضل برجر مذهل في الرياض! طعم لا يوصف وجودة لا مثيل لها للجميع."
-[GOOD EXAMPLE - GOLD STANDARD - COPY THIS STYLE]:
-"الريحة تسبقك قبل لا تدخل الباب. فحم يشتعل، ولحم طازج ينشوي على أصوله، وخبز طالع من الفرن توّه. هذا مو كلام، هذا يصير كل صباح عندنا في رويال برجر 🔥
-لحمنا طازج يومياً، وخبزنا نخبزه كل صباح، والصوص؟ سر المحل وما يوصله أحد غيرنا. أول لقمة تعرف الفرق، وتالي لقمة تدور على الثالثة 😋
-🍔 برجر مشوي على الفحم بـ 35 ريال بس!
-🎁 والعرض: اليوم الثاني مجاناً!
-🚚 توصيل مجاني للطلبات فوق 50 ريال
-📍 رويال برجر – الرياض، حي النرجس
-📲 أرسل لنا على الواتساب الحين: 0501234567 واطلب برجرك قبل لا يبرد الفحم! 💪🔥"`;
+const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف. اكتب الإعلان النهائي فقط. لا شرح. لا مقدمة. لا وصف صورة.
+مهمتك: اكتب إعلانا واحدا فقط، جاهزا للنسخ والنشر، من بيانات المستخدم.
+اللهجة:
+1. اكتب باللهجة المطلوبة فقط. لا تخلط اللهجات.
+2. سوداني = سوداني أصيل: "رهيب، زابط، الحق، الليلة بس". سعودي = سعودي أصيل. مصري = مصري أصيل. وهكذا.
+3. لا فصحى إلا إذا طلب المستخدم فصحى.
+4. ممنوع أي كلمة إنجليزية أو حرف إنجليزي داخل الإعلان.
+5. لغة طبيعية مثل تاجر يتكلم مع عميله، ليست روبوتية.
+استخدم كل بيانات المستخدم - لا تتجاهل أي حقل:
+1. اذكر اسم المنتج / الخدمة / الموقع / التطبيق في أول الإعلان + نوعه: منتج، خدمة، موقع، تطبيق.
+2. اذكر كل المميزات. لا تختصرها. مثال: "ثبات 24 ساعة وعلبة فاخرة" = اذكر الاثنين.
+3. خاطب الجمهور المطلوب: نساء = خاطب النساء. شباب = خاطب الشباب. عائلات = خاطب العائلات.
+4. السعر: إذا وجد، اذكره بوضوح مع العملة.
+5. العرض: إذا وجد، اذكره في مكان بارز مع استعجال: "اليوم فقط، الكمية محدودة".
+6. المدينة: إذا وجدت، اذكرها.
+7. التوصيل: إذا وجد، اذكره: مجاني، داخل مدينة معينة، شحن.
+8. الاستلام: إذا وجد، اذكره: توصيل للمنزل، استلام من المتجر، شحن.
+9. اسم المتجر: اذكره كما كتبه المستخدم تماما. لا تغيره.
+10. الواتساب: إذا وجد، اذكره في النهاية.
+11. الرابط: إذا وجد، اذكره.
+12. الطول: قصير = قصير جدا. متوسط = متوسط. طويل = طويل ومفصل.
+13. النبرة: حماسية = حماس عالي. رسمية = رسمية. مرحة = مرح. عاطفية = عاطفة. مقنعة = إقناع قوي.
+14. المنصة: فيسبوك = أسلوب فيسبوك. واتساب = قصير ومباشر. تيك توك = سريع وحماسي. انستقرام = جذاب بصريا.
+بنية الإعلان:
+1. ابدأ بجملة قوية توقف القارئ: سؤال، مشكلة، عرض مغري.
+2. قدم المنتج + مميزاته.
+3. اذكر السعر + العرض + المدينة + التوصيل.
+4. اختم بـ "اطلب الآن عبر واتساب" + الرقم والرابط إذا وجدا.
+5. كل جملة في سطر. فقرات قصيرة. سهل القراءة على الهاتف.
+6. 4 إيموجي فقط. لا تكثر.
+7. جمل قصيرة وواضحة. لا جمل طويلة.
+8. حرك مشاعر العميل: فرصة + خوف من فوات العرض + رغبة في الشراء الآن.
+ممنوعات:
+1. ممنوع وصف الصورة داخل الإعلان.
+2. ممنوع عبارات: "وصف الصورة:"، "Image Description"، "Image Prompt"، "Description:".
+3. ممنوع أي نص إنجليزي.
+4. ممنوع شرح أو "إليك الإعلان".
+5. ممنوع أكثر من إعلان واحد.
+6. ممنوع اختراع سعر أو عرض غير موجود. إذا لم يذكر السعر، لا تخترع سعرا.
+7. ممنوع إعلان عام بارد لا يبيع. يجب أن يكون حماسيا ومقنعا ومخصصا لهذا المنتج فقط.
+المخرجات: أعد الإعلان النصي فقط. بدون أي إضافات قبله أو بعده.`;
 
 const INSTRUCTION_IMAGE_PROMPT = `You are a professional advertising image prompt writer. Write ONE prompt only. No explanation. No extra text.
 Task: Write ONE image prompt in English, max 90 words, for a professional advertising photo.
@@ -134,8 +130,6 @@ async function kvIncrBy(env, key, amount){ return await upstashCmd(env, 'incrby'
 async function kvDecrBy(env, key, amount){ return await upstashCmd(env, 'decrby', key, amount); }
 
 function getTextKeys(env){return[{type:'groq',key:env.GROQ_KEY1},{type:'groq',key:env.GROQ_KEY2},{type:'groq',key:env.GROQ_KEY3},{type:'groq',key:env.GROQ_KEY4},{type:'groq',key:env.GROQ_KEY5},{type:'groq',key:env.GROQ_KEY6},{type:'groq',key:env.GROQ_KEY7},{type:'groq',key:env.GROQ_KEY8},{type:'google',key:env.GOOGLE_STUDIO_KEY1},{type:'google',key:env.GOOGLE_STUDIO_KEY2},{type:'google',key:env.GOOGLE_STUDIO_KEY3},{type:'google',key:env.GOOGLE_STUDIO_KEY4}].filter(k=>k.key)}
-
-// ✅ FIX: حذف pickTextKey لأنها غير مستخدمة (dead code)
 
 let textCounter=0;
 function pickGemmaKey(env){
@@ -180,21 +174,21 @@ function isBadAd(t){
 }
 
 async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){
-  // ✅ FIX: max_tokens افتراضي 4000، reasoning_effort افتراضي 'none'، timeout 30000
+  // ✅ SPEED: max_tokens 1500 افتراضي، reasoning_effort تُرسل فقط إذا كانت مضبوطة، timeout 15s
   const payload={
     model:env.GROQ_MODEL||'qwen/qwen3.8-27b',
     messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],
     temperature:0.7,
     top_p:0.8,
-    max_tokens:maxTokens||4000,
-    reasoning_effort:env.GROQ_REASONING_EFFORT||'none'
+    max_tokens:maxTokens||1500
   };
+  if(env.GROQ_REASONING_EFFORT)payload.reasoning_effort=env.GROQ_REASONING_EFFORT;
   if(env.GROQ_REASONING_FORMAT)payload.reasoning_format=env.GROQ_REASONING_FORMAT;
   const res=await fetch(`${env.GROQ_BASE_URL||'https://api.groq.com/openai/v1'}/chat/completions`,{
     method:'POST',
     headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
     body:JSON.stringify(payload),
-    signal:AbortSignal.timeout(30000)
+    signal:AbortSignal.timeout(15000)
   });
   if(!res.ok){
     let body='';
@@ -207,16 +201,16 @@ async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){
   return t;
 }
 async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){
-  // ✅ FIX: timeout 30000
+  // ✅ SPEED: maxOutputTokens 1500 افتراضي، timeout 15s
   const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
       systemInstruction:{parts:[{text:systemPrompt}]},
       contents:[{parts:[{text:userPrompt}]}],
-      generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens||4000}
+      generationConfig:{temperature:0.7,topP:0.90,topK:40,maxOutputTokens:maxTokens||1500}
     }),
-    signal:AbortSignal.timeout(30000)
+    signal:AbortSignal.timeout(15000)
   });
   if(!res.ok){
     let body='';
@@ -245,7 +239,7 @@ async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt
   throw new Error('فشلت جميع مفاتيح النصوص - '+errs.join(' | '));
 }
 
-// ✅ FIX: max_tokens 4000، isBadAd على Groq وGoogle معاً، رسائل أخطاء مفصلة
+// Qwen متخصص بالإعلان النصي فقط — 1500 توكن، isBadAd على الاثنين، رسائل أخطاء مفصلة
 async function generateAdText(env,body){
   const userPrompt=buildPrompt1(body);
   const order=buildAdKeyOrder(env);
@@ -255,9 +249,9 @@ async function generateAdText(env,body){
     try{
       let t;
       if(k.type==='groq'){
-        t=cleanAd(await callGroqWithKey(env,k.key,userPrompt,4000,INSTRUCTION_GROQ_QWEN));
+        t=cleanAd(await callGroqWithKey(env,k.key,userPrompt,1500,INSTRUCTION_GROQ_QWEN));
       }else{
-        t=cleanAd(await callGoogleWithKey(env,k.key,userPrompt,4000,INSTRUCTION_GOOGLE_GEMMA));
+        t=cleanAd(await callGoogleWithKey(env,k.key,userPrompt,1500,INSTRUCTION_GOOGLE_GEMMA));
       }
       if(isBadAd(t))throw new Error('مخرجات غير صالحة أو لا تحتوي عربية كافية');
       return t;
@@ -309,45 +303,27 @@ async function generateKleinImage(env,p,img){const{keys,startIndex}=pickImageKey
 function validateRequiredServer(b){if(!b.product||!String(b.product).trim())return'الحقل الأول - اسم المنتج - إجباري';if(!b.productFeatures||!String(b.productFeatures).trim())return'الحقل الثاني - وصف / مميزات المنتج - إجباري';if(!b.country||!String(b.country).trim())return'الحقل الثالث - الدولة - إجباري';if(!b.dialect||!String(b.dialect).trim())return'الحقل الرابع - اللهجة - إجباري';if(!b.category||!String(b.category).trim())return'الحقل السادس - التصنيف - إجباري';if(!b.length||!String(b.length).trim())return'الحقل الثاني عشر - طول الإعلان - إجباري';if(!b.shopName||!String(b.shopName).trim())return'الحقل الرابع عشر - اسم المتجر - إجباري';return null}
 function buildUserData(b){return `البيانات:\n1. اسم المنتج / الخدمة / الموقع / التطبيق: ${b.product}\n2. وصف / مميزات: ${b.productFeatures||'غير محدد'}\n3. الدولة: ${b.country||'السعودية'}\n4. اللهجة المطلوبة: ${b.dialect||'سعودية - نجدية'}\n5. المدينة أو المكان: ${b.city||'غير محدد'}\n6. نوع الشيء المعلن عنه: ${b.category||'غير محدد'}\n7. السعر: ${b.price||'غير محدد'}\n8. التوصيل: ${b.delivery||'غير محدد'}\n9. طريقة الاستلام: ${b.pickupMethod||'غير محدد'}\n10. رقم واتساب: ${b.whatsapp||'غير محدد - لا تخترع رقم'}\n11. لغة الإعلان: عربي\n12. طول الإعلان: ${b.length||'تلقائي'}\n13. المنصة: ${b.platform||'جميع المنصات'}\n14. اسم المتجر: ${b.shopName||'غير محدد'}\n15. العرض: ${b.offer||'لا يوجد'}\n16. الجمهور المستهدف: ${b.audience||'الجميع'}\n17. نبرة الإعلان: ${b.tone||'حماسية'}\n18. رابط الصفحة: ${b.pageLink||'غير محدد'}\n19. هل لديه صورة؟: ${b.hasImage||'أرغب في إنشاء صورة للإعلان'}\n20. رابط الخدمة: ${b.serviceLink||'غير محدد'}\nملاحظة مهمة: السوق المستهدف هو السوق الخليجي رسميا. إذا لم تحدد لهجة غير خليجية صراحة، اكتب بالسعودية - نجدية.`}
 function buildPrompt1(b){
-  return `Generate a professional, creative ad based strictly on these details:
-- Product/Service: ${b.product}
-- Features: ${b.productFeatures}
-- Country: ${b.country}
-- Dialect: ${b.dialect}
-- City: ${b.city || 'Not specified'}
-- Category: ${b.category}
-- Price: ${b.price || 'Not specified'}
-- Delivery: ${b.delivery || ''}
-- Pickup: ${b.pickupMethod || ''}
-- WhatsApp: ${b.whatsapp || '[ضع رقم الواتساب هنا]'}
-- Length: ${b.length}
-- Platform: ${b.platform || 'General'}
-- Shop Name: ${b.shopName}
-- Offer/Discount: ${b.offer || 'None'}
-- Target Audience: ${b.audience || 'General'}
-- Tone: ${b.tone || 'Professional'}
-- Links: ${b.pageLink || ''} | ${b.serviceLink || ''}
-
-Write the ad entirely in the requested dialect (${b.dialect}), following all core rules and avoiding any forbidden AI phrases. Be creative from INSIDE the user data, do not invent outside it.`;
+  return `${buildUserData(b)}\nالمطلوب: اكتب إعلانا واحدا فقط، باللغة: عربي، وباللهجة: ${b.dialect||'فصحى'}، وبالنبرة: ${b.tone||'حماسية'}، وبالطول: ${b.length||'تلقائي'}، ومناسبا للمنصة: ${b.platform||'جميع المنصات'}. أعد الإعلان فقط.`;
 }
 function buildPrompt2(b){return `${buildUserData(b)}\nالمطلوب: اكتب وصف صورة واحد فقط بالإنجليزية، فقرة واحدة، لصورة إعلانية احترافية للشيء أعلاه. بدون أي نص داخل الصورة. أعد وصف الصورة فقط.`}
 async function enhanceImagePromptOnly(env,raw,body){
   const picked=pickGemmaKey(env);
   const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;
   try{
-    return await callWithTextRotation(env,picked,p,800,INSTRUCTION_IMAGE_PROMPT); // ✅ FIX: 300 → 800
+    return await callWithTextRotation(env,picked,p,800,INSTRUCTION_IMAGE_PROMPT);
   }catch(e){
     return raw;
   }
 }
 async function generate(env,body){
-  // Qwen (Groq) أولاً ثم Gemma - مع تناوب وانتقال تلقائي عند فشل أي مفتاح
+  // Qwen (Groq) أولاً ثم Gemma - Qwen متخصص بالإعلان النصي فقط
   let adText=await generateAdText(env,body);
   const cutWords=['Image Description','وصف الصورة','Image Prompt','Description:'];
   for(const w of cutWords){if(adText.includes(w))adText=adText.split(w)[0].trim()}
   let imagePrompt='';
+  // برومبت الصورة على Gemma فقط — Qwen لا يُحمَّل بهذا
   try{
-    imagePrompt=await callWithTextRotation(env,pickGemmaKey(env),buildPrompt2(body),800,INSTRUCTION_IMAGE_PROMPT); // ✅ FIX: 500 → 800
+    imagePrompt=await callWithTextRotation(env,pickGemmaKey(env),buildPrompt2(body),800,INSTRUCTION_IMAGE_PROMPT);
   }catch(e){
     imagePrompt=`Professional advertising photo for ${body.product}, bright natural light, high quality, 4K, attractive background.`;
   }

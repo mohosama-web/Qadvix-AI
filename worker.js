@@ -335,3 +335,4 @@ if(url.pathname==='/api/generate'&&request.method==='POST'){
 }
 return new Response('غير موجود',{status:404,headers:cors})
 }};
+                                                                                                                 

@@ -4,30 +4,246 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة تحكم - Qadvix AI</title>
 <script>const API_BASE='';const SITE_URL='';</script>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0f1226;color:#fff;font-family:system-ui,sans-serif;padding:16px}header{display:flex;justify-content:space-between;align-items:center;padding:10px 0}header b{font-size:18px}header b span{color:#a78bfa}.card{background:#1a1f3a;border:1px solid #2a2f55;border-radius:16px;padding:16px;margin-top:12px;text-align:center}.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#333;margin:10px auto;display:block}.input{width:100%;background:#0f1226;border:1px solid #333;color:#fff;padding:11px;border-radius:10px;margin:8px 0;font-size:14px}label{display:block;text-align:right;font-size:13px;font-weight:700}.bigBtn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.backBtn{background:#333!important;color:#fff!important;border:none!important;padding:10px 16px;border-radius:10px;margin-bottom:10px;cursor:pointer}.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a2f55;font-size:14px}.stat:last-child{border:none}.stat b{color:#a5b4fc}.stat span{display:flex;align-items:center;gap:8px}.ui-ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.card-ic{width:22px;height:22px;stroke:#a78bfa}</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1226;color:#fff;font-family:system-ui,sans-serif;padding:16px;line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+header b{font-size:18px}header b span{color:#a78bfa}
+.card{background:#1a1f3a;border:1px solid #2a2f55;border-radius:16px;padding:16px;margin-top:12px;text-align:center}
+.avatar{width:90px !important;height:90px !important;min-height:90px !important;max-height:90px !important;aspect-ratio:1/1 !important;border-radius:50% !important;object-fit:cover !important;background:#333;margin:10px auto;display:block !important}
+.input{width:100%;background:#0f1226;border:1px solid #333;color:#fff;padding:11px;border-radius:10px;margin:8px 0;font-size:14px}
+label{display:block;text-align:right;font-size:13px;font-weight:700}
+/* ===== أزرار احترافية زي index.html / image-studio.html بالضبط ===== */
+button, .bigBtn{padding:7px 14px !important;font-size:13px !important;border-radius:20px !important;box-shadow:none !important;transition:.2s}
+button:active, .bigBtn:active{transform:scale(.95);box-shadow:none !important}
+.bigBtn{width:100%;border:none;font-weight:800;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.backBtn{background:#333 !important;color:#fff !important;border:none !important;padding:7px 14px !important;border-radius:20px !important;margin-bottom:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a2f55;font-size:14px}
+.stat:last-child{border:none}
+.stat b{color:#a5b4fc}
+.stat span{display:flex;align-items:center;gap:8px}
+.ui-ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card-ic{width:22px;height:22px;stroke:#a78bfa}
+/* ===== بيانات ثابتة - مش خانات ===== */
+.profileRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #2a2f55;font-size:14px;text-align:right}
+.profileRow:last-child{border-bottom:none}
+.profileRow .lbl{color:#94a3b8;font-size:13px}
+.profileRow .val{font-weight:700;font-size:14px;word-break:break-all;direction:ltr;text-align:left}
+.profileRow .val.rtlVal{direction:rtl;text-align:right}
+.editBtn{background:#0f1226 !important;color:#fff !important;border:1px solid #333 !important;padding:7px 14px !important;border-radius:20px !important;font-weight:700;display:inline-flex !important;align-items:center;gap:6px;cursor:pointer;width:auto !important;margin-top:12px}
+.editBtn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.view{display:none}
+.view.active{display:block}
+/* ===== نافذة سوداء تحت - تم حفظ التعديل ===== */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);z-index:9999;background:#000;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;text-align:center;max-width:90%;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
 </head>
 <body>
-<header><b>Qadvix <span>AI</span></b><button onclick="location.href=SITE_URL+'/'" style="background:#333;color:#fff;border:none;padding:8px 14px;border-radius:20px;display:flex;align-items:center;gap:6px"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> الرئيسية</button></header>
+
+<!-- ===== الصفحة الرئيسية - حسابي ===== -->
+<div id="view-account" class="view active">
+<header><b>Qadvix <span>AI</span></b><button onclick="location.href=SITE_URL+'/'" style="background:#333;color:#fff;border:none;display:flex;align-items:center;gap:6px"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> الرئيسية</button></header>
 <button class="backBtn" onclick="location.href=SITE_URL+'/'">← رجوع</button>
-<div class="card"><h2 style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> حسابي</h2><img id="accAvatar" class="avatar" src=""><label>اسمك</label><input id="accName" class="input"><label>البريد الإلكتروني</label><input id="accEmail" class="input" readonly style="color:#94a3b8"><label>صورة الملف الشخصي</label><input type="file" id="accPic" accept="image/*" class="input"><button class="bigBtn" style="background:#22c55e;color:#fff" onclick="saveProfile()">حفظ التعديل</button></div>
-<div class="card" style="text-align:right"><h3 style="text-align:center;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14v-4M12 17V7M17 13V9"/></svg> إحصائياتك</h3><div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg> إجمالي إعلاناتك</span><b id="statAds">0</b></div><div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg> رصيد الصور</span><b id="statImages">جارٍ التحميل...</b></div><div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> المتبقي اليوم</span><b id="statQuota">10</b></div><div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> تاريخ التسجيل</span><b id="statDate">-</b></div></div>
-<div class="card"><button class="bigBtn" style="background:#7c3aed;color:#fff" onclick="location.href=SITE_URL+'/?create=1'">+ إنشاء إعلان جديد</button><button class="bigBtn" style="background:#7c3aed;color:#fff" onclick="goMyAds()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg> إعلاناتي السابقة</button><button class="bigBtn" style="background:#fef2f2!important;color:#ef4444!important;border:1px solid #ef4444" onclick="logout()"><span style="color:#ef4444">←</span> تسجيل الخروج</button></div>
+
+<div class="card">
+<h2 style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> حسابي</h2>
+<img id="accAvatar" class="avatar" src="">
+<div style="text-align:right;margin-top:8px">
+<div class="profileRow"><span class="lbl">الاسم</span><b class="val rtlVal" id="accNameText">-</b></div>
+<div class="profileRow"><span class="lbl">البريد الإلكتروني</span><b class="val" id="accEmailText">-</b></div>
+<div class="profileRow"><span class="lbl">صورة الملف الشخصي</span><span style="font-size:12px;color:#22c55e;font-weight:700">تم التعيين ✅</span></div>
+</div>
+<button class="editBtn" onclick="goToEditProfile()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل</button>
+</div>
+
+<div class="card" style="text-align:right"><h3 style="text-align:center;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14v-4M12 17V7M17 13V9"/></svg> إحصائياتك</h3>
+<div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg> إجمالي إعلاناتك</span><b id="statAds">0</b></div>
+<div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg> رصيد الصور</span><b id="statImages">جارٍ التحميل...</b></div>
+<div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> المتبقي اليوم</span><b id="statQuota">10</b></div>
+<div class="stat"><span><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> تاريخ التسجيل</span><b id="statDate">-</b></div></div>
+
+<div class="card"><button class="bigBtn" style="background:#22c55e;color:#fff" onclick="location.href=SITE_URL+'/?create=1'">+ إنشاء إعلان جديد</button><button class="bigBtn" style="background:#7c3aed;color:#fff" onclick="goMyAds()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg> إعلاناتي السابقة</button><button class="bigBtn" style="background:#fef2f2 !important;color:#ef4444 !important;border:1px solid #ef4444" onclick="logout()"><span style="color:#ef4444">←</span> تسجيل الخروج</button></div>
+</div>
+
+<!-- ===== صفحة جديدة - تعديل الملف الشخصي فقط ===== -->
+<div id="view-edit-profile" class="view">
+<header><b>Qadvix <span>AI</span></b><button onclick="backToAccount()" style="background:#333;color:#fff;border:none;display:flex;align-items:center;gap:6px"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> الرئيسية</button></header>
+<button class="backBtn" onclick="backToAccount()">← رجوع</button>
+<div class="card">
+<h2 style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل الملف الشخصي</h2>
+<img id="editAvatar" class="avatar" src="">
+<label>اسمك</label><input id="editName" class="input">
+<label>البريد الإلكتروني</label><input id="editEmail" class="input" readonly style="color:#94a3b8">
+<label>صورة الملف الشخصي</label><input type="file" id="editPic" accept="image/*" class="input">
+<button class="bigBtn" id="saveBtn" style="background:#22c55e;color:#fff" onclick="saveProfile()">حفظ التعديل</button>
+</div>
+</div>
+
+<div id="toast">تم حفظ التعديل ✅</div>
+
 <script>
 function getUserId(){const t=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';if(!t)return'guest';try{const p=JSON.parse(atob(t.split('.')[1]));return p.email||p.sub||'guest'}catch(e){return'guest'}}
 function saveToDevice(k,v){try{localStorage.setItem(`sellora_${getUserId()}_${k}`,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
 function getFromDevice(k,d){try{const v=localStorage.getItem(`sellora_${getUserId()}_${k}`);if(v==null)return d;try{return JSON.parse(v)}catch(e){return v}}catch(e){return d}}
 function getImageCredits(){try{const v=localStorage.getItem(`sellora_${getUserId()}_image_credits`);if(v!==null)return parseInt(v)||0}catch(e){}return 1}
 function setImageCredits(n){try{localStorage.setItem(`sellora_${getUserId()}_image_credits`,String(n))}catch(e){}saveToDevice('imageCredits',n);document.getElementById('statImages').textContent=n}
-let token=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';let user=null;
-async function init(){if(!token){location.href=SITE_URL+'/?login=1';return}try{const r=await fetch(API_BASE+'/api/me',{headers:{Authorization:'Bearer '+token}});const d=await r.json();if(d.user)user=d.user;else{const login=getFromDevice('login',null);if(login)user={email:login.email,name:login.name,pic:login.pic}}}catch(e){const login=getFromDevice('login',null);if(login)user={email:login.email,name:login.name,pic:login.pic}}if(!user){location.href=SITE_URL+'/?login=1';return}document.getElementById('accAvatar').src=user.pic||user.picture||('https://ui-avatars.com/api/?name='+encodeURIComponent(user.name));document.getElementById('accName').value=user.name||'';document.getElementById('accEmail').value=user.email||'';const ads=getFromDevice('ads',[]);document.getElementById('statAds').textContent=Array.isArray(ads)?ads.length:0;
-// العداد من الجهاز فقط - لا يوجد أي طلب هنا
-document.getElementById('statImages').textContent=getImageCredits();
-const today=new Date().toISOString().slice(0,10);const q=getFromDevice('quota_'+today,0);document.getElementById('statQuota').textContent=10-(typeof q==='number'?q:parseInt(q||'0'));const login2=getFromDevice('login',null);if(login2){const firstLogin=login2.firstLogin||login2.lastLogin;if(firstLogin){document.getElementById('statDate').textContent=new Date(firstLogin).toLocaleDateString('ar');if(!login2.firstLogin){login2.firstLogin=firstLogin;saveToDevice('login',login2)}}}}
-document.getElementById('accPic').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{document.getElementById('accAvatar').src=rd.result};rd.readAsDataURL(f)});
-async function saveProfile(){const name=document.getElementById('accName').value.trim();if(!name){alert('يرجى إدخال اسمك');return}const pic=document.getElementById('accAvatar').src;user.name=name;user.pic=pic;user.picture=pic;saveToDevice('profile',{name,email:user.email,pic,phone:user.phone||'',shopName:user.shopName||''});const oldLogin=getFromDevice('login',null);saveToDevice('login',{token,email:user.email,name,pic,lastLogin:Date.now(),firstLogin:(oldLogin&&oldLogin.firstLogin)||(oldLogin&&oldLogin.lastLogin)||Date.now()});try{await fetch(API_BASE+'/api/me/update',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,pic})})}catch(e){}alert('تم حفظ التعديل ✅')}
+
+// ===== حفظ البروفايل زي index.html بالضبط - في كل الأماكن =====
+function saveProfileEverywhere(user){
+  if(!user) return;
+  const profile={name:user.name||'',email:user.email||'',pic:user.pic||user.picture||'',phone:user.phone||'',shopName:user.shopName||''};
+  // 1. زي index.html - saveToDevice
+  saveToDevice('profile',profile);
+  const oldLogin=getFromDevice('login',null);
+  saveToDevice('login',{token:localStorage.getItem('token')||localStorage.getItem('sellora_token')||'',email:user.email,name:user.name,pic:profile.pic,lastLogin:Date.now(),firstLogin:(oldLogin&&oldLogin.firstLogin)||(oldLogin&&oldLogin.lastLogin)||Date.now()});
+  // 2. نسخة بالإيميل - عشان لو سجل خروج ورجع - getUserId بيبقى guest - نلقاها بالإيميل
+  try{
+    if(user.email){
+      localStorage.setItem('qadvix_profile_'+user.email,JSON.stringify(profile));
+      localStorage.setItem('qadvix_login_'+user.email,JSON.stringify({token:localStorage.getItem('token')||'',email:user.email,name:user.name,pic:profile.pic}));
+    }
+    // 3. آخر بروفايل - آخر واحد سجل دخول
+    localStorage.setItem('qadvix_last_profile',JSON.stringify(profile));
+  }catch(e){}
+}
+function getSavedProfile(email){
+  // جرب من كل الأماكن - بالترتيب
+  try{
+    const p1=getFromDevice('profile',null);
+    if(p1&&p1.pic) return p1;
+    const l1=getFromDevice('login',null);
+    if(l1&&l1.pic) return {name:l1.name,email:l1.email,pic:l1.pic};
+    if(email){
+      const p2=JSON.parse(localStorage.getItem('qadvix_profile_'+email)||'null');
+      if(p2&&p2.pic) return p2;
+    }
+    const p3=JSON.parse(localStorage.getItem('qadvix_last_profile')||'null');
+    if(p3&&p3.pic) return p3;
+  }catch(e){}
+  return null;
+}
+
+let token=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';
+let user=null;
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg||'تم حفظ التعديل ✅';
+  t.classList.add('show');
+  setTimeout(()=>{t.classList.remove('show')},2500);
+}
+function showView(id){
+  document.getElementById('view-account').classList.remove('active');
+  document.getElementById('view-edit-profile').classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goToEditProfile(){
+  // عبّي خانات التعديل من البيانات الحالية
+  document.getElementById('editAvatar').src=user.pic||user.picture||document.getElementById('accAvatar').src;
+  document.getElementById('editName').value=user.name||'';
+  document.getElementById('editEmail').value=user.email||'';
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=false; btn.textContent='حفظ التعديل';
+  showView('view-edit-profile');
+}
+function backToAccount(){
+  showView('view-account');
+  // حدّث العرض الرئيسي
+  renderProfile();
+}
+
+function renderProfile(){
+  if(!user) return;
+  const pic=user.pic||user.picture||('https://ui-avatars.com/api/?name='+encodeURIComponent(user.name||'Q'));
+  document.getElementById('accAvatar').src=pic;
+  document.getElementById('accNameText').textContent=user.name||'-';
+  document.getElementById('accEmailText').textContent=user.email||'-';
+}
+
+async function init(){
+  if(!token){location.href=SITE_URL+'/?login=1';return}
+  try{
+    const r=await fetch(API_BASE+'/api/me',{headers:{Authorization:'Bearer '+token}});
+    const d=await r.json();
+    if(d.user) user=d.user;
+  }catch(e){}
+  if(!user){
+    const login=getFromDevice('login',null);
+    if(login) user={email:login.email,name:login.name,pic:login.pic};
+  }
+  // لو السيرفر رجع بيانات بدون صورة - جيب الصورة المحفوظة زي index.html
+  const saved=getSavedProfile(user?user.email:'');
+  if(user&&saved){
+    if(!user.pic&&saved.pic) user.pic=saved.pic;
+    if(!user.picture&&saved.pic) user.picture=saved.pic;
+    if(!user.name&&saved.name) user.name=saved.name;
+  }
+  if(!user){location.href=SITE_URL+'/?login=1';return}
+  // لو جاي من صفحة التعديل - بعد الحفظ - اعرض النافذة السوداء
+  if(sessionStorage.getItem('qadvix_saved')==='1'){
+    sessionStorage.removeItem('qadvix_saved');
+    setTimeout(()=>showToast('تم حفظ التعديل ✅'),400);
+  }
+  renderProfile();
+  const ads=getFromDevice('ads',[]);
+  document.getElementById('statAds').textContent=Array.isArray(ads)?ads.length:0;
+  document.getElementById('statImages').textContent=getImageCredits();
+  const today=new Date().toISOString().slice(0,10);
+  const q=getFromDevice('quota_'+today,0);
+  document.getElementById('statQuota').textContent=10-(typeof q==='number'?q:parseInt(q||'0'));
+  const login2=getFromDevice('login',null);
+  if(login2){
+    const firstLogin=login2.firstLogin||login2.lastLogin;
+    if(firstLogin){
+      document.getElementById('statDate').textContent=new Date(firstLogin).toLocaleDateString('ar');
+      if(!login2.firstLogin){login2.firstLogin=firstLogin;saveToDevice('login',login2)}
+    }
+  }
+}
+
+document.getElementById('editPic').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{document.getElementById('editAvatar').src=rd.result};
+  rd.readAsDataURL(f);
+});
+
+async function saveProfile(){
+  const btn=document.getElementById('saveBtn');
+  const name=document.getElementById('editName').value.trim();
+  if(!name){showToast('يرجى إدخال اسمك');return}
+  const pic=document.getElementById('editAvatar').src;
+  // جاري الحفظ...
+  btn.disabled=true;
+  btn.textContent='جاري الحفظ...';
+  user.name=name; user.pic=pic; user.picture=pic;
+  // احفظ في كل الأماكن زي index.html - قبل ما ترجع
+  saveProfileEverywhere(user);
+  try{
+    await fetch(API_BASE+'/api/me/update',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,pic})});
+  }catch(e){}
+  // انتظار صغير عشان المستخدم يشوف جاري الحفظ...
+  await new Promise(r=>setTimeout(r,800));
+  // علّم إنو تم الحفظ - عشان لما نرجع نعرض النافذة السوداء
+  sessionStorage.setItem('qadvix_saved','1');
+  renderProfile();
+  backToAccount();
+  // النافذة السوداء حتظهر من init - وكمان هنا للتأكيد
+  setTimeout(()=>showToast('تم حفظ التعديل ✅'),300);
+}
+
 function goMyAds(){location.href=SITE_URL+'/?myads=1'}
-function logout(){localStorage.removeItem('sellora_token');localStorage.removeItem('token');localStorage.removeItem('tajer_token');localStorage.removeItem('jwt');location.href=SITE_URL+'/'}
+function logout(){
+  // امسح التوكن بس - ما تمسح الصورة ولا البروفايل - زي index.html
+  localStorage.removeItem('sellora_token');
+  localStorage.removeItem('token');
+  localStorage.removeItem('tajer_token');
+  localStorage.removeItem('jwt');
+  location.href=SITE_URL+'/';
+}
 init();
 </script>
 </body>
-                    </html>
+                          </html>

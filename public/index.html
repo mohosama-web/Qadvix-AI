@@ -107,16 +107,17 @@ button:active{transform:scale(.95);box-shadow:none!important}
 .ui-ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ui-ic-sm{width:16px;height:16px}
 .card-ic{width:28px;height:28px;margin:0 auto 8px;stroke:#a78bfa}
+/* ===== الفول سكرين - زي الصورة بالضبط ===== */
 #fullscreenView{position:fixed;inset:0;z-index:10000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
 #fullscreenImg{width:100%;height:100%;object-fit:contain;cursor:default}
-#fsActions{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
-.fsBtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.fsBtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fsCloseBtn{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:20px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+#fsCounter{position:absolute;top:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:16px;z-index:3}
+#fsTitle{position:absolute;top:52px;left:50%;transform:translateX(-50%);color:#fff;font-size:12px;z-index:3;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+#fsActions{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3;direction:ltr}
+.fsBtn{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.fsBtn svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fsBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,.15)}
-#fsCloseBtn{position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:18px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
-#fsCounter{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 14px;border-radius:20px;font-size:13px;z-index:3}
-#fsTitle{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:4px 12px;border-radius:20px;font-size:12px;z-index:3;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fsNav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+.fsNav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
 #fsPrev{right:12px}
 #fsNext{left:12px}
 #detailGeneratedImage{cursor:zoom-in}
@@ -280,6 +281,7 @@ button:active{transform:scale(.95);box-shadow:none!important}
 </div>
 </div>
 </div>
+<!-- ===== عارض الصور ملء الشاشة - زي الصورة بالضبط ===== -->
 <div id="fullscreenView">
   <button id="fsCloseBtn" onclick="closeFullscreen()">✕</button>
   <div id="fsCounter">1 / 1</div>
@@ -288,9 +290,11 @@ button:active{transform:scale(.95);box-shadow:none!important}
   <button class="fsNav" id="fsNext" onclick="event.stopPropagation(); navigateGallery(1)">‹</button>
   <img id="fullscreenImg" />
   <div id="fsActions" onclick="event.stopPropagation()">
-    <button class="fsBtn" onclick="downloadFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
     <button class="fsBtn" onclick="shareFullscreenImage()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
-    <button class="fsBtn" onclick="openDetailFromFullscreen()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+    <button class="fsBtn" onclick="editFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+    <button class="fsBtn" onclick="downloadFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
+    <button class="fsBtn" id="fsDislikeBtn" onclick="rateFullscreen(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
+    <button class="fsBtn" id="fsLikeBtn" onclick="rateFullscreen(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
   </div>
 </div>
 <script>
@@ -454,7 +458,7 @@ updateStickyBar();
 setInterval(updateStickyBar, 1000);
 </script>
 <script>
-// ===== معرض الصور + الرجوع الذكي الثابت =====
+// ===== معرض الصور + حفظ الصورة + تحميل بدون رفض + رجوع ثابت =====
 let _gallery = [];
 let _galleryIndex = 0;
 let _galleryTouchX = 0;
@@ -511,6 +515,8 @@ function showGallery(){
   document.getElementById('fsNext').style.display = showNav?'flex':'none';
   document.getElementById('fullscreenView').style.display='flex';
   document.body.style.overflow='hidden';
+  // احفظ الصورة في الموقع طوالي - عشان التحميل بعدين ما يترفض
+  if(item) saveImageToSite(item.src, item.ad ? item.ad.date : null);
 }
 function navigateGallery(dir){
   if(_gallery.length<=1) return;
@@ -519,76 +525,132 @@ function navigateGallery(dir){
   document.getElementById('fullscreenImg').src = item.src;
   document.getElementById('fsCounter').textContent = (_galleryIndex+1)+' / '+_gallery.length;
   document.getElementById('fsTitle').textContent = item.title||'';
+  if(item) saveImageToSite(item.src, item.ad ? item.ad.date : null);
 }
 function closeFullscreen(){
   document.getElementById('fullscreenView').style.display='none';
   document.body.style.overflow='';
-  // ما بنرجع للرئيسية - بنفضل في نفس المكان الكنا فيهو
 }
-function downloadFullscreenImage(){
-  const item = _gallery[_galleryIndex]; if(!item) return;
-  window.open(item.src,'_blank');
+function openDB(){
+  return new Promise((res, rej)=>{
+    const req = indexedDB.open('qadvix_images', 1);
+    req.onupgradeneeded = ()=>{ try{ req.result.createObjectStore('images'); }catch(e){} };
+    req.onsuccess = ()=>res(req.result);
+    req.onerror = ()=>rej(req.error);
+  });
 }
-function shareFullscreenImage(){
+async function saveImageToSite(src, adDate){
+  if(!src || src.startsWith('data:')) return src;
+  try{
+    const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(src);
+    const r = await fetch(proxyUrl);
+    if(!r.ok) return src;
+    const blob = await r.blob();
+    const db = await openDB();
+    await new Promise((res)=>{
+      try{
+        const tx = db.transaction('images','readwrite');
+        tx.objectStore('images').put(blob, 'img_' + (adDate || src));
+        tx.oncomplete = res; tx.onerror = ()=>res();
+      }catch(e){ res(); }
+    });
+    return src;
+  }catch(e){ return src; }
+}
+async function downloadFullscreenImage(){
   const item = _gallery[_galleryIndex]; if(!item) return;
-  const text = item.title + '\n' + (window.SITE_URL||'');
-  if(navigator.share){ navigator.share({title:item.title, text, url:item.src}).catch(()=>window.open(item.src,'_blank')); }
-  else window.open(item.src,'_blank');
+  const adDate = item.ad ? item.ad.date : null;
+  try{
+    const db = await openDB();
+    const savedBlob = await new Promise((res)=>{
+      try{
+        const tx = db.transaction('images','readonly');
+        const req = tx.objectStore('images').get('img_' + (adDate || item.src));
+        req.onsuccess = ()=>res(req.result); req.onerror = ()=>res(null);
+      }catch(e){ res(null); }
+    });
+    let blob = savedBlob;
+    if(!blob){
+      const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(item.src);
+      const r = await fetch(proxyUrl);
+      if(!r.ok) throw new Error('proxy');
+      blob = await r.blob();
+      try{
+        const db2 = await openDB();
+        await new Promise((res)=>{
+          try{
+            const tx = db2.transaction('images','readwrite');
+            tx.objectStore('images').put(blob, 'img_' + (adDate || item.src));
+            tx.oncomplete = res; tx.onerror = ()=>res();
+          }catch(e){ res(); }
+        });
+      }catch(e){}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'qadvix-' + (item.title || 'ad') + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }catch(e){
+    window.open(item.src, '_blank');
+  }
+}
+async function shareFullscreenImage(){
+  const item = _gallery[_galleryIndex]; if(!item) return;
+  try{
+    const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(item.src);
+    const r = await fetch(proxyUrl);
+    const blob = await r.blob();
+    const file = new File([blob], 'qadvix-ad.png', {type: blob.type || 'image/png'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({title: item.title, text: item.title, files:[file]});
+      return;
+    }
+  }catch(e){}
+  window.open(item.src, '_blank');
+}
+function rateFullscreen(val, btn){
+  const like = document.getElementById('fsLikeBtn');
+  const dislike = document.getElementById('fsDislikeBtn');
+  if(like) like.classList.remove('active');
+  if(dislike) dislike.classList.remove('active');
+  if(btn) btn.classList.add('active');
+  if(typeof rateAd === 'function') rateAd(val, btn);
+  try{ localStorage.setItem('qadvix_last_rate', String(val)); }catch(e){}
+}
+function editFullscreenImage(){
+  const item = _gallery[_galleryIndex]; if(!item) return;
+  closeFullscreen();
+  const adDate = item.ad ? item.ad.date : (window.currentAdDateForImage || window.lastCreatedAdDate);
+  if(adDate && typeof goToStudio === 'function'){ goToStudio(adDate); return; }
+  if(typeof goToStudioFromDetail === 'function') goToStudioFromDetail();
+  else window.location.href = (window.SITE_URL || '') + '/image-studio.html?adDate=' + adDate;
 }
 function openDetailFromFullscreen(){
   const item = _gallery[_galleryIndex]; if(!item) return;
   closeFullscreen();
   if(item.adIndex>=0 && typeof openAd==='function') openAd(item.adIndex);
 }
-// ===== الرجوع الذكي الثابت - بدون history.back() - ما بيطلع من الموقع =====
 function getActiveViewId(){
   const views = document.querySelectorAll('.view.active');
   if(views.length) return views[0].id;
   return '';
 }
 function goBackSmart(){
-  // 1. لو الفول سكرين مفتوح - اقفلو بس - وافضل في نفس المكان
   const fs = document.getElementById('fullscreenView');
   if(fs && fs.style.display==='flex'){ closeFullscreen(); return; }
-  // 2. لو في دراور مفتوح - اقفلو بس
   const drawer = document.getElementById('drawer');
   if(drawer && drawer.classList.contains('show')){ if(typeof toggleMenu==='function') toggleMenu(); return; }
-  // 3. لو في مودال مفتوح - اقفلو بس - ما تتحرك من مكانك
   const modals = document.querySelectorAll('.modal.show');
   if(modals.length){ modals.forEach(m=>m.classList.remove('show')); return; }
-  // 4. رجوع حسب مكانك الحالي - ثابت ومضمون
   const view = getActiveViewId();
-  if(view === 'view-ad-detail'){
-    // من التفاصيل -> الإعلانات السابقة
-    if(typeof goMyAds==='function'){ goMyAds(); return; }
-  }
-  if(view === 'view-my-ads'){
-    // من الإعلانات السابقة -> الرئيسية (Home) - ما للاندنج
-    if(typeof goHome==='function'){ goHome(); return; }
-  }
-  if(view === 'view-edit-profile'){
-    // من تعديل البروفايل -> الرئيسية
-    if(typeof goHome==='function'){ goHome(); return; }
-  }
-  if(view === 'view-create-account'){
-    // من إنشاء حساب -> اللاندنج
-    if(typeof goLanding==='function'){ goLanding(); return; }
-    if(typeof goHome==='function'){ goHome(); return; }
-  }
-  if(view === 'view-create-ad'){
-    // من إنشاء إعلان -> استخدم نفس دالة الرجوع الأصلية بتاعتو
-    if(typeof backFromCreate==='function'){ backFromCreate(); return; }
-    if(typeof goHome==='function'){ goHome(); return; }
-  }
-  if(view === 'view-home'){
-    // في الرئيسية - الرجوع ما بيعمل شي - ما بيطلع من الموقع ولا بيرجع للاندنج
-    return;
-  }
-  if(view === 'view-landing'){
-    // في اللاندنج - الرجوع ما بيعمل شي
-    return;
-  }
-  // لو ما عرفنا مكاننا - نفضل في مكاننا - ما نطلع من الموقع
+  if(view === 'view-ad-detail'){ if(typeof goMyAds==='function'){ goMyAds(); return; } }
+  if(view === 'view-my-ads'){ if(typeof goHome==='function'){ goHome(); return; } }
+  if(view === 'view-edit-profile'){ if(typeof goHome==='function'){ goHome(); return; } }
+  if(view === 'view-create-account'){ if(typeof goLanding==='function'){ goLanding(); return; } if(typeof goHome==='function'){ goHome(); return; } }
+  if(view === 'view-create-ad'){ if(typeof backFromCreate==='function'){ backFromCreate(); return; } if(typeof goHome==='function'){ goHome(); return; } }
+  if(view === 'view-home'){ return; }
+  if(view === 'view-landing'){ return; }
   return;
 }
 document.addEventListener('keydown', (e)=>{
@@ -608,14 +670,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
     }, {passive:true});
   }
 });
-// زر رجوع المتصفح / الهاتف - نفس منطق goBackSmart - ما بيطلع من الموقع
 window.addEventListener('popstate', (e)=>{
   e.preventDefault();
   goBackSmart();
-  // نرجع نثبت الهستوري عشان المستخدم ما يطلع
   try{ history.pushState(null,'',location.href); }catch(err){}
 });
-// نثبت أول حالة عشان زر رجوع الهاتف ما يطلع من الموقع
 try{ history.pushState(null,'',location.href); }catch(err){}
 </script>
 </body>

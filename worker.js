@@ -8,7 +8,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 2. إذا طلب لهجة سودانية، اكتب سوداني أصيل مثل كلام السوق: "رهيب، زابط، الحق، الليلة بس، التوصيل سريع".
 3. إذا طلب لهجة سعودية، اكتب سعودي أصيل، وإذا طلب مصرية اكتب مصري أصيل، وهكذا مع كل اللهجات.
 4. لا تكتب بالفصحى إلا إذا طلب المستخدم فصحى صراحة.
-5. لا تكتب أي كلمة إنجليزية أبدا، ولا أي حرف إنجليزي، ولا أي رقم إنجليزي داخل الإعلان. الأرقام بالعربية فقط إذا احتجت.
+5. اللغة عربية خالصة داخل الإعلان، لكن أي اسم منتج أو متجر أو ماركة أو مصطلح أجنبي أو رابط كتبه المستخدم بالإنجليزية يبقى كما هو حرفيا بأحرفه اللاتينية ولا يترجم ولا يعرب ولا يختصر. لا تضف أنت أي كلمة إنجليزية من عندك. الأرقام كلها بالأرقام الإنجليزية (0-9) فقط، ويمنع منعا باتا استخدام الأرقام العربية-الهندية (٠١٢٣٤٥٦٧٨٩) أو الفارسية (۰۱۲۳۴۵۶۷۸۹). اكتب 150 وليس ١٥٠، واكتب 24 وليس ٢٤.
 6. استخدم لغة طبيعية ومريحة، كأن تاجر حقيقي يتكلم مع عميله في السوق، وليس كأن روبوت يكتب.
 
 قواعد استخدام بيانات المستخدم - لا تتجاهل أي معلومة:
@@ -35,14 +35,14 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 3. بعد ذلك، اذكر السعر والعرض والمدينة والتوصيل.
 4. اختم الإعلان بدعوة واضحة للتواصل: "اطلب الآن عبر واتساب"، مع ذكر رقم الواتساب ورابط الصفحة إذا وجدا.
 5. قسم الإعلان إلى فقرات قصيرة، كل جملة في سطر، حتى يكون سهل القراءة على الهاتف.
-6. استخدم إيموجي بشكل معتدل ومناسب، من 4 إلى 6 إيموجي فقط في الإعلان كله، ولا تكثر منها.
+6. الإيموجي إجبارية وليست اختيارية: استخدم من 4 إلى 6 إيموجي فقط في الإعلان كله، وضعها في بداية السطور التالية: سطر السعر (مثل 🏷️ أو 💰)، سطر العرض (🎁)، سطر التوصيل (🚚)، سطر المدينة أو المكان (📍)، سطر الواتساب (📲). ممنوع الإكثار أو وضع إيموجي في كل سطر.
 7. لا تكتب جمل طويلة ومعقدة. الجمل قصيرة وواضحة.
 8. اجعل الإعلان يحرك مشاعر العميل: إحساس بالفرصة، والخوف من فوات العرض، والرغبة في الشراء الآن.
 
 ممنوعات صارمة - لا تفعلها أبدا:
 1. ممنوع تماما أن تكتب وصف الصورة داخل الإعلان.
 2. ممنوع أن تكتب عبارات مثل "وصف الصورة:" أو "Image Description" أو "Image Prompt" أو "Description:".
-3. ممنوع أن تكتب أي نص إنجليزي.
+3. ممنوع أن تضيف أي كلمة إنجليزية من عندك. الاستثناء الوحيد: أسماء المنتجات والمتاجر والماركات والمصطلحات والروابط التي كتبها المستخدم بالإنجليزية، تنسخها كما هي بأحرفها اللاتينية.
 4. ممنوع أن تكتب شرحا عن الإعلان، أو تقول "إليك الإعلان" أو "هذا هو إعلانك".
 5. ممنوع أن تكتب أكثر من إعلان واحد.
 6. ممنوع أن تخترع معلومات غير موجودة في بيانات المستخدم. إذا لم يذكر السعر، لا تخترع سعرا. إذا لم يذكر العرض، لا تخترع عرضا.
@@ -56,7 +56,7 @@ const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف. ا�
 1. اكتب باللهجة المطلوبة فقط. لا تخلط اللهجات.
 2. سوداني = سوداني أصيل: "رهيب، زابط، الحق، الليلة بس". سعودي = سعودي أصيل. مصري = مصري أصيل. وهكذا.
 3. لا فصحى إلا إذا طلب المستخدم فصحى.
-4. ممنوع أي كلمة إنجليزية أو حرف إنجليزي داخل الإعلان.
+4. اللغة عربية خالصة، لكن أسماء المنتجات والمتاجر والماركات والمصطلحات والروابط التي كتبها المستخدم بالإنجليزية تنسخ كما هي بأحرفها اللاتينية ولا تترجم. لا تضف إنجليزي من عندك. الأرقام كلها إنجليزية (0-9) فقط، وممنوع منعا باتا الأرقام العربية-الهندية أو الفارسية.
 5. لغة طبيعية مثل تاجر يتكلم مع عميله، ليست روبوتية.
 استخدم كل بيانات المستخدم - لا تتجاهل أي حقل:
 1. اذكر اسم المنتج / الخدمة / الموقع / التطبيق في أول الإعلان + نوعه: منتج، خدمة، موقع، تطبيق.
@@ -79,13 +79,13 @@ const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف. ا�
 3. اذكر السعر + العرض + المدينة + التوصيل.
 4. اختم بـ "اطلب الآن عبر واتساب" + الرقم والرابط إذا وجدا.
 5. كل جملة في سطر. فقرات قصيرة. سهل القراءة على الهاتف.
-6. 4 إيموجي فقط. لا تكثر.
+6. الإيموجي إجبارية: من 4 إلى 6 إيموجي فقط في الإعلان كله، في بداية سطر السعر (🏷️)، والعرض (🎁)، والتوصيل (🚚)، والمدينة (📍)، والواتساب (📲). ممنوع الإكثار.
 7. جمل قصيرة وواضحة. لا جمل طويلة.
 8. حرك مشاعر العميل: فرصة + خوف من فوات العرض + رغبة في الشراء الآن.
 ممنوعات:
 1. ممنوع وصف الصورة داخل الإعلان.
 2. ممنوع عبارات: "وصف الصورة:"، "Image Description"، "Image Prompt"، "Description:".
-3. ممنوع أي نص إنجليزي.
+3. ممنوع إضافة أي نص إنجليزي من عندك. الاستثناء الوحيد: أسماء وروابط المستخدم الإنجليزية تنسخ كما هي.
 4. ممنوع شرح أو "إليك الإعلان".
 5. ممنوع أكثر من إعلان واحد.
 6. ممنوع اختراع سعر أو عرض غير موجود. إذا لم يذكر السعر، لا تخترع سعرا.
@@ -134,7 +134,7 @@ async function callGroqWithKey(env,key,userPrompt,maxTokens,systemPrompt){const 
 async function callGoogleWithKey(env,key,userPrompt,maxTokens,systemPrompt){const res=await fetch(`${env.GOOGLE_STUDIO_BASE_URL||'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL||'gemma-4-31b-it'}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{temperature:1.0,topP:0.95,topK:64,maxOutputTokens:maxTokens}})}) ;if(!res.ok)throw new Error('فشل الاتصال');const d=await res.json();const parts=d.candidates?.[0]?.content?.parts||[];const t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();if(!t)throw new Error('استجابة فارغة');return t}
 async function callWithTextRotation(env,picked,userPrompt,maxTokens,systemPrompt){const{keys,startIndex}=picked;for(let i=0;i<keys.length;i++){const k=keys[(startIndex+i)%keys.length];try{if(k.type==='groq')return await callGroqWithKey(env,k.key,userPrompt,maxTokens,systemPrompt);if(k.type==='google')return await callGoogleWithKey(env,k.key,userPrompt,maxTokens,systemPrompt)}catch(e){continue}}throw new Error('فشلت جميع مفاتيح النصوص')}
 
-// ✅ NEW: cleanAd — شبكة أمان فقط، لا ترفض، فقط تنظف
+// ✅ cleanAd — شبكة أمان فقط، لا ترفض، فقط تنظف
 function cleanAd(raw){
   let t=String(raw||'');
   t=t.replace(/<think>[\s\S]*?<\/think>/gi,'');
@@ -191,7 +191,7 @@ function buildPrompt1(b){return `${buildUserData(b)}\nالمطلوب: اكتب �
 function buildPrompt2(b){return `${buildUserData(b)}\nالمطلوب: اكتب وصف صورة واحد فقط بالإنجليزية، فقرة واحدة، لصورة إعلانية احترافية للشيء أعلاه. بدون أي نص داخل الصورة. أعد وصف الصورة فقط.`}
 async function enhanceImagePromptOnly(env,raw,body){const picked=pickTextKey(env);const p=`اسم المنتج: ${body.product}\nالنوع: ${body.category}\nالمميزات: ${body.productFeatures}\nالسعر: ${body.price||''}\nالعرض: ${body.offer||''}\nالوصف الأولي للصورة: ${raw}\nأعد كتابته كوصف واحد مثالي مع [TEXT_PLACEHOLDER].`;try{return await callWithTextRotation(env,picked,p,300,INSTRUCTION_IMAGE_PROMPT)}catch(e){return raw}}
 
-// ✅ NEW: cleanAd مطبقة على الإعلان ووصف الصورة — الباقي كما هو
+// ✅ cleanAd مطبقة — الباقي كما هو
 async function generate(env,body){
   let adText='';
   try{
@@ -283,7 +283,7 @@ if(url.pathname==='/api/ads'&&request.method==='POST')return json({ok:true});
 if(url.pathname==='/api/ads/delete'&&request.method==='POST')return json({ok:true});
 if(url.pathname==='/api/feedback'&&request.method==='POST')return json({ok:true});
 
-// ✅ NEW: detail + console.error فقط — بدون أي تغيير آخر
+// ✅ detail + console.error فقط
 if(url.pathname==='/api/generate-trial'&&request.method==='POST'){
   const body=await request.json();
   const err=validateRequiredServer(body);

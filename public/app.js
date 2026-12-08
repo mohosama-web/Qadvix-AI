@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - النسخة الكاملة والمصححة نهائياً
+// Qadvix AI - app.js - النسخة النهائية الشاملة
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -678,27 +678,53 @@ function switchMyAdsTab(tab){
     renderMyImagesIndex();
   }
 }
+
+// ✅ الدالة الجديدة للحذف المباشر
+async function confirmDeleteAd(i) {
+    const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟');
+    if (!ok) return;
+    let ads = getAds();
+    if (!ads[i]) return;
+    
+    ads.splice(i, 1);
+    saveAds(ads);
+    renderMyAds(); // تحديث القائمة
+    showToast('تم حذف الإعلان بنجاح ✓');
+}
+
 function renderMyAds(){
   const list = document.getElementById('myAdsList'); if(!list) return;
   const ads = getAds(); window._myAdsCache = ads;
   if(!ads.length){ list.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px">لم تقم بإنشاء أي إعلان بعد<br>اضغط على إنشاء إعلان جديد للبدء</p>'; return; }
+  
   list.innerHTML = ads.map((a, i) => {
     const title = (a.product || 'إعلان').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const dateStr = a.date ? new Date(a.date).toLocaleDateString('ar') : '';
-    const isSel = window._selectedAds && window._selectedAds.has(i);
-    return `<div class="adItem ${isSel ? 'selected' : ''}" onclick="handleAdClick(event, ${i})">
+    
+    // ✅ إزالة زر "تحديد" وإضافة زر السلة الحمراء
+    return `<div class="adItem" onclick="handleAdClick(event, ${i})" style="cursor:pointer">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="font-size:14px">${title}</b><span style="font-size:11px;color:#94a3b8">${dateStr}</span>
       </div>
       <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;white-space:pre-wrap;max-height:60px;overflow:hidden">${(a.adText || a.text || '').substring(0,120)}...</p>
-      <div style="margin-top:8px;display:flex;gap:6px">
-        <button onclick="event.stopPropagation();openAd(${i})" style="background:#22c55e!important;padding:6px 12px!important;font-size:12px!important;border-radius:8px;border:none;color:#fff;font-weight:700">عرض</button>
-        <button onclick="event.stopPropagation();toggleSelectAd(${i})" style="background:#333!important;padding:6px 12px!important;font-size:12px!important;border-radius:8px;border:none;color:#fff;font-weight:700">تحديد</button>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;">
+        <!-- زر السلة الحمراء للحذف -->
+        <button onclick="event.stopPropagation(); confirmDeleteAd(${i})" title="حذف الإعلان" style="background:rgba(239,68,68,0.15)!important; padding:6px 12px!important; border-radius:8px; border:1px solid rgba(239,68,68,0.3)!important; color:#ef4444!important; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:0.2s;">
+            <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#ef4444;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;">
+                <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
+            </svg>
+        </button>
+        
+        <!-- زر العرض -->
+        <button onclick="event.stopPropagation();openAd(${i})" style="background:#22c55e!important;padding:6px 16px!important;font-size:12px!important;border-radius:8px;border:none;color:#fff;font-weight:700; cursor:pointer;">عرض</button>
       </div>
     </div>`;
   }).join('');
-  updateBulkBar();
+  
+  const bar = document.getElementById('bulkBar');
+  if(bar) bar.style.display = 'none';
 }
+
 function renderMyImagesIndex(){
   const elm = document.getElementById('myImagesList'); if(!elm) return;
   let ads = [];
@@ -718,6 +744,8 @@ function renderMyImagesIndex(){
   }).join('') + '</div>';
 }
 function handleAdClick(e, i){ if(window._selectMode){ toggleSelectAd(i); return; } openAd(i); }
+
+// دوال محددة القديمة (ابقينا عليها لأنها قد تحتاجها في أماكن أخرى)
 window._selectedAds = new Set(); window._selectMode = false;
 function toggleSelectAd(i){ if(window._selectedAds.has(i)) window._selectedAds.delete(i); else window._selectedAds.add(i); window._selectMode = window._selectedAds.size > 0; renderMyAds(); }
 function updateBulkBar(){
@@ -731,6 +759,7 @@ async function deleteSelectedAds(){
   let ads = getAds(); ads = ads.filter((_, i) => !window._selectedAds.has(i)); saveAds(ads);
   window._selectedAds.clear(); window._selectMode = false; renderMyAds(); showToast('تم الحذف ✓');
 }
+
 function openAd(i){
   const ads = getAds(); const ad = ads[i]; if(!ad) return;
   window._currentAdIndex = i; window.currentAdDateForImage = ad.date;
@@ -742,12 +771,15 @@ function openAd(i){
   if(genImg && imgWrap && imgEl){ imgEl.src = genImg; imgWrap.style.display = 'block'; } else if(imgWrap){ imgWrap.style.display = 'none'; }
   showView('ad-detail');
 }
+
+// دالة حذف الإعلان من صفحة التفاصيل
 async function deleteCurrentAd(){
   const i = window._currentAdIndex; if(i == null) { showToast('حدث خطأ، أعد فتح الإعلان'); return; }
   const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟'); if(!ok) return;
   let ads = getAds(); if(!ads[i]) return;
   ads.splice(i, 1); saveAds(ads); showToast('تم حذف الإعلان بنجاح ✓'); goMyAds();
 }
+
 async function editManual(){
   const detailText = document.getElementById('detailText'); if(!detailText) return;
   const current = detailText.textContent; const edited = await showPromptBox('حرّر إعلانك:', current);

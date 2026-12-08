@@ -36,6 +36,11 @@ textarea{resize:vertical;min-height:80px}
 #fullscreenView{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
 #fullscreenImg{width:100%;height:100%;object-fit:contain}
 .fsBtn{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px)}.modal.show{display:flex}
+.modalBox{background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:24px;width:100%;max-width:400px;text-align:center;position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5)}
+.modalCloseX{position:absolute!important;top:12px!important;left:12px!important;width:32px!important;height:32px!important;padding:0!important;background:rgba(255,255,255,0.1)!important;color:#fff!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.toast-msg {position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 12px 24px; border-radius: 50px; font-size: 14px; font-weight: 800; z-index: 99999; opacity: 0; transition: opacity 0.3s; pointer-events: none; box-shadow: 0 10px 25px rgba(0,0,0,0.6); text-align: center; white-space: nowrap; border: 1px solid rgba(255,255,255,0.1);}
+.toast-msg.show { opacity: 1; }
 </style>
 </head>
 <body style="visibility: hidden;" id="mainBody">
@@ -85,7 +90,6 @@ textarea{resize:vertical;min-height:80px}
   <div id="genBox"><div id="genBlur"></div><img id="genResultImg" onclick="openFullscreenWith(this.src)" /><div id="genLoading">جاري الانشاء....</div></div>
 </div>
 
-<!-- ✅ الفول سكرين (أزرار كاملة) -->
 <div id="fullscreenView">
   <button id="fsCloseBtn" onclick="closeFullscreen()" style="position:absolute;top:20px;left:20px;width:44px;height:44px;background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;z-index:3">✕</button>
   <img id="fullscreenImg" />
@@ -93,12 +97,41 @@ textarea{resize:vertical;min-height:80px}
     <button class="fsBtn" onclick="shareImage()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
     <button class="fsBtn" onclick="editFromFullscreen()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
     <button class="fsBtn" onclick="downloadImage()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
+    <button id="fs-dislike-btn" class="fsBtn" onclick="rateFullscreenImg(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
+    <button id="fs-like-btn" class="fsBtn" onclick="rateFullscreenImg(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
   </div>
 </div>
+
+<!-- نافذة الملاحظات للاستوديو -->
+<div id="feedbackBox" class="modal">
+  <div class="modalBox">
+    <button class="modalCloseX" onclick="document.getElementById('feedbackBox').style.display='none'">X</button>
+    <h3 id="feedbackTitle" style="text-align:center;margin-bottom:10px">لماذا لم تعجبك الصورة؟</h3>
+    <textarea id="feedbackText" placeholder="أكتب ملاحظتك" style="width:100%;background:#0a0f1e;color:#fff;border:1px solid #334155;border-radius:12px;padding:14px;min-height:100px;font-size:14px;font-family:'Cairo',sans-serif;margin-bottom:10px;resize:vertical"></textarea>
+    <button class="btn-primary" style="background:#22c55e" onclick="submitStudioFeedback()">إرسال الملاحظة ✅</button>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast-msg"></div>
 
 <script>
 const API_BASE = window.API_BASE || ''; const SITE_URL = window.SITE_URL || '';
 let lastImageUrl = ''; let productImageBase64 = ''; let currentAdDate = null;
+
+function showToast(msg) {
+    let toast = document.getElementById('toastMsg');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toastMsg';
+        toast.className = 'toast-msg';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 4000);
+}
+
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function getUserId(){ const token = getToken(); if(!token) return 'guest'; try{ const payload = JSON.parse(atob(token.split('.')[1])); return payload.email || payload.sub || 'guest'; }catch(e){ return 'guest'; } }
 function getCreditsKey(){ return `sellora_${getUserId()}_image_credits`; }
@@ -115,15 +148,16 @@ function previewProductImage(e){
 }
 function generatePromptOnly(){
   const product = document.getElementById('product').value.trim(); const features = document.getElementById('productFeatures').value.trim();
-  if(!product){ alert('يرجى كتابة اسم المنتج أولاً'); return; }
+  if(!product){ showToast('يرجى كتابة اسم المنتج أولاً'); return; }
   const prompt = `Professional advertising photo for ${product}, ${features || 'high quality product'}, bright natural light, clean attractive background, professional studio, 4K, high quality.`;
   document.getElementById('imagePrompt').value = prompt;
+  showToast('تم توليد وصف الصورة ✓');
 }
 async function generateImage(){
-  const token = getToken(); if(!token){ alert('يرجى تسجيل الدخول أولاً'); window.location.href = SITE_URL + '/'; return; }
-  if(getCredits() <= 0){ alert('انتهى رصيدك، يرجى تجديده'); return; }
+  const token = getToken(); if(!token){ showToast('يرجى تسجيل الدخول أولاً'); window.location.href = SITE_URL + '/'; return; }
+  if(getCredits() <= 0){ showToast('انتهى رصيدك، يرجى تجديده'); return; }
   const product = document.getElementById('product').value.trim(); let imagePrompt = document.getElementById('imagePrompt').value.trim();
-  if(!product && !imagePrompt){ alert('يرجى كتابة اسم المنتج أو وصف الصورة'); return; }
+  if(!product && !imagePrompt){ showToast('يرجى كتابة اسم المنتج أو وصف الصورة'); return; }
   if(!imagePrompt){ imagePrompt = `Professional advertising photo for ${product}, bright natural light, 4K.`; document.getElementById('imagePrompt').value = imagePrompt; }
   const overlay = document.getElementById('genOverlay'); const loading = document.getElementById('genLoading'); const img = document.getElementById('genResultImg'); const blur = document.getElementById('genBlur');
   overlay.style.display = 'flex'; loading.style.display = 'flex'; img.style.display = 'none'; img.classList.remove('show'); blur.style.display = 'block';
@@ -136,21 +170,22 @@ async function generateImage(){
     const oldImg = document.getElementById('resultImage'); if(oldImg){ oldImg.src = imageUrl; oldImg.style.display = 'block'; }
     document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none';
     setCredits(getCredits() - 1);
-  }catch(e){ alert('فشل توليد الصورة: ' + (e.message || '')); closeGenOverlay(); }
+  }catch(e){ showToast('فشل توليد الصورة: ' + (e.message || '')); closeGenOverlay(); }
 }
 function closeGenOverlay(){ document.getElementById('genOverlay').style.display = 'none'; }
 async function downloadImage(){
-  if(!lastImageUrl){ alert('يرجى إنشاء الصورة أولاً'); return; }
+  if(!lastImageUrl){ showToast('يرجى إنشاء الصورة أولاً'); return; }
   if(lastImageUrl.startsWith('data:')){ const a = document.createElement('a'); a.href = lastImageUrl; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); return; }
   try{
     const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
     const res = await fetch(proxyUrl); if(!res.ok) throw new Error('فشل التحميل');
     const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    showToast('تم تحميل الصورة بنجاح ✓');
   }catch(e){ window.open(lastImageUrl, '_blank'); }
 }
 async function shareImage(){
-  if(!lastImageUrl){ alert('يرجى إنشاء الصورة أولاً'); return; }
+  if(!lastImageUrl){ showToast('يرجى إنشاء الصورة أولاً'); return; }
   const text = 'إعلان من Qadvix AI\n' + (window.SITE_URL || '') + '/';
   if(navigator.share){
     try{
@@ -163,10 +198,37 @@ async function shareImage(){
   }
   window.open(lastImageUrl, '_blank');
 }
-function openFullscreenWith(src){ if(!src) return; document.getElementById('fullscreenImg').src = src; document.getElementById('fullscreenView').style.display = 'flex'; }
+function openFullscreenWith(src){ 
+  if(!src) return; 
+  document.getElementById('fullscreenImg').src = src; 
+  document.getElementById('fullscreenView').style.display = 'flex'; 
+  
+  const likeBtn = document.getElementById('fs-like-btn');
+  const dislikeBtn = document.getElementById('fs-dislike-btn');
+  if(likeBtn) likeBtn.style.display = 'flex';
+  if(dislikeBtn) dislikeBtn.style.display = 'flex';
+}
 function closeFullscreen(){ document.getElementById('fullscreenView').style.display = 'none'; }
 function editFromFullscreen(){ closeFullscreen(); closeGenOverlay(); document.getElementById('editCard').scrollIntoView({ behavior:'smooth' }); document.getElementById('imagePrompt').focus(); }
-function openOfferModal(){ window.location.href = SITE_URL + '/?offer=1'; }
+
+function rateFullscreenImg(v, btn) {
+  const likeBtn = document.getElementById('fs-like-btn');
+  const dislikeBtn = document.getElementById('fs-dislike-btn');
+  if(likeBtn) likeBtn.style.display = 'none';
+  if(dislikeBtn) dislikeBtn.style.display = 'none';
+  
+  showToast('تم إرسال الملاحظات ✓');
+  
+  if(v === -1) { 
+    document.getElementById('feedbackBox').style.display='flex'; 
+  }
+}
+function submitStudioFeedback() {
+  const note = document.getElementById('feedbackText').value.trim();
+  if(!note) { showToast('يرجى كتابة ملاحظتك أولاً'); return; }
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('feedbackText').value = '';
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   updateCreditsUI();
@@ -183,9 +245,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if(oldImg){ lastImageUrl = oldImg; const resImg = document.getElementById('resultImage'); if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; } document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none'; }
     }
   }catch(e){}
-  // ✅ إظهار الصفحة بعد تجهيز الحالة
-  document.body.style.visibility = 'visible';
+  document.getElementById('mainBody').style.visibility = 'visible';
 });
 </script>
 </body>
-    </html>
+</html>

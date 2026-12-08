@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - النسخة النهائية المصححة (FOUC + الأزرار + الحذف + الرجوع)
+// Qadvix AI - app.js - النسخة الكاملة والمصححة نهائياً
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -30,7 +30,6 @@ function isCustomPic(pic){
   if(pic === '' || pic === location.href) return false;
   return true;
 }
-
 function compressImage(dataUrl, maxSize = 320, quality = 0.72){
   return new Promise((resolve)=>{
     if(!dataUrl || !dataUrl.startsWith('data:image')){ resolve(dataUrl); return; }
@@ -52,7 +51,6 @@ function compressImage(dataUrl, maxSize = 320, quality = 0.72){
     img.src = dataUrl;
   });
 }
-
 function saveProfileEverywhere(user){
   if(!user) return;
   const profile = { name: user.name||'', email: user.email||'', pic: user.pic||user.picture||'', phone: user.phone||'', shopName: user.shopName||'', updatedAt: Date.now() };
@@ -118,11 +116,10 @@ function goCreateAd(){
     showView('create-ad');
     return;
   }
-  
   document.getElementById('adForm').reset();
   document.getElementById('createBtn').style.display = 'flex';
   document.getElementById('recreateBtn').style.display = 'none';
-  
+  if(typeof nextStep === 'function') nextStep(1); // إرجاع الفورم للخطوة الأولى
   showView('create-ad');
   const trialMsg = document.getElementById('trialMsg');
   if(trialMsg) trialMsg.style.display = t ? 'none' : 'block';
@@ -135,7 +132,6 @@ function getActiveViewId(){
   if(views.length) return views[0].id;
   return '';
 }
-// ✅ إصلاح دالة الرجوع لتشمل شاشات التحميل والنتيجة
 function goBackSmart(){
   const fs = document.getElementById('fullscreenView');
   if(fs && fs.style.display === 'flex'){ if(typeof closeFullscreen === 'function') closeFullscreen(); return; }
@@ -157,7 +153,6 @@ function goBackSmart(){
 }
 function goMyAds(){
   showView('my-ads');
-  renderMyAds();
   if(typeof switchMyAdsTab === 'function') switchMyAdsTab('text');
 }
 function goToAccount(){
@@ -165,7 +160,6 @@ function goToAccount(){
   if(!t){ openLoginModal(); return; }
   location.href = SITE_URL + '/dash.html';
 }
-// ✅ إصلاح زر إنشاء صورة ليعمل حتى لو تم تحديث الصفحة
 async function goToStudio(adDate){
   if(!adDate) adDate = window.currentAdDateForImage || window.lastCreatedAdDate;
   if(!adDate){
@@ -227,19 +221,12 @@ function updateDrawerUI(){
 }
 
 // ================= تسجيل الدخول =================
-function openLoginModal(){
-  const m = document.getElementById('loginModal');
-  if(m) m.classList.add('show');
-}
-function closeLoginModal(){
-  const m = document.getElementById('loginModal');
-  if(m) m.classList.remove('show');
-}
+function openLoginModal(){ const m = document.getElementById('loginModal'); if(m) m.classList.add('show'); }
+function closeLoginModal(){ const m = document.getElementById('loginModal'); if(m) m.classList.remove('show'); }
 async function onGoogleLogin(response){
   try{
     const res = await fetch(API_BASE + '/api/auth/google', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ credential: response.credential })
     });
     const data = await res.json();
@@ -251,7 +238,7 @@ async function onGoogleLogin(response){
     saveLoginData(user, data.token);
     closeLoginModal();
     
-    // ✅ إخفاء عناصر الزائر فوراً
+    // ✅ إخفاء فوري لعناصر الزائر
     document.documentElement.classList.add('is-logged-in');
     const sticky = document.getElementById('stickyBar'); if(sticky) sticky.style.display = 'none';
     const trialDone = document.getElementById('trialDoneBox'); if(trialDone) trialDone.style.display = 'none';
@@ -268,20 +255,17 @@ async function onGoogleLogin(response){
     } else {
       goHome();
       updateDrawerUI();
-      updateHomeUI();
     }
   }catch(e){ alert('فشل تسجيل الدخول - حاول مرة أخرى'); }
 }
 function previewPic(e){
-  const f = e.target.files[0];
-  if(!f) return;
+  const f = e.target.files[0]; if(!f) return;
   const rd = new FileReader();
   rd.onload = () => { const el = document.getElementById('accAvatarCreate') || document.getElementById('accAvatar'); if(el) el.src = rd.result; };
   rd.readAsDataURL(f);
 }
 function previewEditPic(e){
-  const f = e.target.files[0];
-  if(!f) return;
+  const f = e.target.files[0]; if(!f) return;
   const rd = new FileReader();
   rd.onload = () => { document.getElementById('editAvatar').src = rd.result; };
   rd.readAsDataURL(f);
@@ -314,119 +298,67 @@ async function saveProfileEdit(){
   goHome();
 }
 function logout(){
-  localStorage.removeItem('sellora_token');
-  localStorage.removeItem('token');
-  localStorage.removeItem('tajer_token');
-  localStorage.removeItem('jwt');
+  localStorage.removeItem('sellora_token'); localStorage.removeItem('token'); localStorage.removeItem('tajer_token'); localStorage.removeItem('jwt');
   document.documentElement.classList.remove('is-logged-in');
   location.reload();
 }
 
-// ================= الرئيسية و الحصة =================
+// ================= الحصة ورصيد الصور =================
 function updateHomeUI(){
-  const t = getToken();
-  const best = getBestProfile();
-  const login = getFromDevice('login', null);
-  const profile = getFromDevice('profile', null);
+  const t = getToken(); const best = getBestProfile();
+  const login = getFromDevice('login', null); const profile = getFromDevice('profile', null);
   const name = (best && best.name) || (profile && profile.name) || (login && login.name) || 'صديقي';
-  const welcome = document.getElementById('welcomeText');
-  if(welcome) welcome.textContent = 'مرحباً بك ' + name;
-  updateQuotaUI();
-  updateCreditsUI();
-  updateDrawerUI();
+  const welcome = document.getElementById('welcomeText'); if(welcome) welcome.textContent = 'مرحباً بك ' + name;
+  updateQuotaUI(); updateCreditsUI(); updateDrawerUI();
 }
 function updateQuotaUI(){
   const today = new Date().toISOString().slice(0,10);
   const used = getFromDevice('quota_' + today, 0);
   const usedNum = typeof used === 'number' ? used : parseInt(used || '0');
   const left = Math.max(0, 10 - usedNum);
-  const q = document.getElementById('quota');
-  if(q) q.textContent = 'المتبقي لك ' + left + ' إعلان اليوم';
-  const q2 = document.getElementById('quotaText');
-  if(q2) q2.textContent = 'المتبقي لك ' + left + ' إعلان';
+  const q = document.getElementById('quota'); if(q) q.textContent = 'المتبقي لك ' + left + ' إعلان اليوم';
+  const q2 = document.getElementById('quotaText'); if(q2) q2.textContent = 'المتبقي لك ' + left + ' إعلان';
   const userInfo = document.getElementById('userInfo');
-  if(userInfo){
-    const t = getToken();
-    userInfo.textContent = t ? 'مسجّل - 10 إعلانات يومياً مجاناً' : 'تجربة مجانية - لمرة واحدة فقط';
-  }
+  if(userInfo){ userInfo.textContent = getToken() ? 'مسجّل - 10 إعلانات يومياً مجاناً' : 'تجربة مجانية - لمرة واحدة فقط'; }
 }
 function incrementQuota(){
   const today = new Date().toISOString().slice(0,10);
   const used = getFromDevice('quota_' + today, 0);
   const n = (typeof used === 'number' ? used : parseInt(used || '0')) + 1;
-  saveToDevice('quota_' + today, n);
-  updateQuotaUI();
+  saveToDevice('quota_' + today, n); updateQuotaUI();
 }
-
-// ================= رصيد الصور و العرض =================
 function getCreditsKey(){ return `sellora_${getUserId()}_image_credits`; }
-function getImageCredits(){
-  try{
-    const v = localStorage.getItem(getCreditsKey());
-    if(v !== null) return parseInt(v) || 0;
-  }catch(e){}
-  const t = getToken();
-  return t ? 1 : 0;
-}
-function setImageCredits(n){
-  try{ localStorage.setItem(getCreditsKey(), String(n)); }catch(e){}
-  saveToDevice('imageCredits', n);
-  updateCreditsUI();
-}
+function getImageCredits(){ try{ const v = localStorage.getItem(getCreditsKey()); if(v !== null) return parseInt(v) || 0; }catch(e){} return getToken() ? 1 : 0; }
+function setImageCredits(n){ try{ localStorage.setItem(getCreditsKey(), String(n)); }catch(e){} saveToDevice('imageCredits', n); updateCreditsUI(); }
 function updateCreditsUI(){
   const c = getImageCredits();
-  const a = document.getElementById('imageCreditsCount');
-  if(a) a.textContent = c;
-  const b = document.getElementById('homeImageCreditsCount');
-  if(b) b.textContent = c;
-  const bar = document.getElementById('imageCreditsBar');
-  if(bar) bar.style.display = 'block';
+  const a = document.getElementById('imageCreditsCount'); if(a) a.textContent = c;
+  const b = document.getElementById('homeImageCreditsCount'); if(b) b.textContent = c;
 }
 function applyRewardFromURL(){
   try{
     const params = new URLSearchParams(location.search);
-    const r = params.get('reward');
-    if(!r) return;
+    const r = params.get('reward'); if(!r) return;
     const amount = parseInt(r) || 0;
-    if(amount > 0){
-      setImageCredits(getImageCredits() + amount);
-      alert('تمت إضافة هديتك ✅ - ' + amount + ' صور مجاناً');
-    }
-    params.delete('reward');
-    const qs = params.toString();
+    if(amount > 0){ setImageCredits(getImageCredits() + amount); alert('تمت إضافة هديتك ✅ - ' + amount + ' صور مجاناً'); }
+    params.delete('reward'); const qs = params.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }catch(e){}
 }
-// ✅ إضافة خطة بديلة إذا لم توجد النافذة
 function openOfferModal(){
-  const t = getToken();
-  if(!t){ openLoginModal(); return; }
-  const m = document.getElementById('offerModal');
-  if(m) {
-    m.classList.add('show');
-  } else {
-    window.location.href = SITE_URL + '/?offer=1';
-  }
+  const t = getToken(); if(!t){ openLoginModal(); return; }
+  const m = document.getElementById('offerModal'); if(m) m.classList.add('show'); else window.location.href = SITE_URL + '/?offer=1';
 }
-function closeOfferModal(){
-  const m = document.getElementById('offerModal');
-  if(m) m.classList.remove('show');
-}
+function closeOfferModal(){ const m = document.getElementById('offerModal'); if(m) m.classList.remove('show'); }
 async function openAdswedOffers(){
-  const token = getToken();
-  if(!token){ openLoginModal(); return; }
+  const token = getToken(); if(!token){ openLoginModal(); return; }
   let offerUrl = window.ADSWED_OFFER_URL;
-  try{
-    const res = await fetch(API_BASE + '/api/offerwall/url', { headers: { Authorization: 'Bearer ' + token } });
-    const data = await res.json();
-    if(data && data.url) offerUrl = data.url;
-  }catch(e){}
-  if(!offerUrl || offerUrl.includes('your-adswedmedia-offerwall-link')){ alert('رابط العرض غير جاهز حالياً - حاول بعد قليل'); return; }
-  window.open(offerUrl, '_blank');
-  closeOfferModal();
+  try{ const res = await fetch(API_BASE + '/api/offerwall/url', { headers: { Authorization: 'Bearer ' + token } }); const data = await res.json(); if(data && data.url) offerUrl = data.url; }catch(e){}
+  if(!offerUrl || offerUrl.includes('your-adswedmedia-offerwall-link')){ alert('رابط العرض غير جاهز حالياً'); return; }
+  window.open(offerUrl, '_blank'); closeOfferModal();
 }
 
-// ================= التحقق من الخانات =================
+// ================= التحقق وجمع البيانات =================
 function clearFieldErrors(){
   document.querySelectorAll('#adForm .field-error-msg').forEach(el => el.remove());
   document.querySelectorAll('#adForm .field-error').forEach(el => el.classList.remove('field-error'));
@@ -436,41 +368,25 @@ function showFieldError(inputEl, labelText){
   inputEl.classList.add('field-error');
   const next = inputEl.nextElementSibling;
   if(next && next.classList.contains('field-error-msg')) next.remove();
-  const msg = document.createElement('div');
-  msg.className = 'field-error-msg';
-  msg.textContent = labelText + ' مطلوب';
+  const msg = document.createElement('div'); msg.className = 'field-error-msg'; msg.textContent = labelText + ' مطلوب';
   inputEl.insertAdjacentElement('afterend', msg);
 }
 function validateRequired(){
-  clearFieldErrors();
-  let firstError = null;
+  clearFieldErrors(); let firstError = null;
   const checks = [
-    { id:'product', label:'اسم المنتج' },
-    { id:'productFeatures', label:'وصف المنتج' },
-    { id:'country', label:'الدولة' },
-    { id:'dialect', label:'اللهجة' },
-    { id:'category', label:'التصنيف' },
-    { id:'length', label:'طول الإعلان' },
-    { id:'shopName', label:'اسم المتجر' },
+    { id:'product', label:'اسم المنتج' }, { id:'productFeatures', label:'وصف المنتج' },
+    { id:'country', label:'الدولة' }, { id:'dialect', label:'اللهجة' },
+    { id:'category', label:'التصنيف' }, { id:'length', label:'طول الإعلان' }, { id:'shopName', label:'اسم المتجر' },
   ];
   for(const c of checks){
     const el = document.getElementById(c.id);
     if(!el) continue;
     const val = (el.value || '').trim();
-    if(!val){
-      showFieldError(el, c.label);
-      if(!firstError) firstError = el;
-    }
+    if(!val){ showFieldError(el, c.label); if(!firstError) firstError = el; }
   }
-  if(firstError){
-    firstError.scrollIntoView({ behavior:'smooth', block:'center' });
-    firstError.focus();
-    return false;
-  }
+  if(firstError){ firstError.scrollIntoView({ behavior:'smooth', block:'center' }); firstError.focus(); return false; }
   return true;
 }
-
-// ================= جمع بيانات الفورم =================
 function collectFormData(){
   return {
     product: document.getElementById('product')?.value.trim() || '',
@@ -498,241 +414,137 @@ function fillFormFromAd(ad){
   if(!ad) return;
   const p = ad.payload || ad;
   const set = (id, val) => { const el = document.getElementById(id); if(el && val) el.value = val; };
-  set('product', p.product);
-  set('productFeatures', p.productFeatures);
-  set('country', p.country);
-  set('dialect', p.dialect);
-  set('city', p.city);
-  set('category', p.category);
-  set('price', p.price);
-  set('delivery', p.delivery);
-  set('pickupMethod', p.pickupMethod);
-  set('whatsapp', p.whatsapp);
-  set('length', p.length);
-  set('platform', p.platform);
-  set('shopName', p.shopName);
-  set('offer', p.offer);
-  set('audience', p.audience);
-  set('tone', p.tone);
-  set('pageLink', p.pageLink);
-  set('hasImage', p.hasImage);
-  set('serviceLink', p.serviceLink);
+  set('product', p.product); set('productFeatures', p.productFeatures); set('country', p.country);
+  set('dialect', p.dialect); set('city', p.city); set('category', p.category); set('price', p.price);
+  set('delivery', p.delivery); set('pickupMethod', p.pickupMethod); set('whatsapp', p.whatsapp);
+  set('length', p.length); set('platform', p.platform); set('shopName', p.shopName); set('offer', p.offer);
+  set('audience', p.audience); set('tone', p.tone); set('pageLink', p.pageLink); set('hasImage', p.hasImage); set('serviceLink', p.serviceLink);
 }
 
-// ================= عرض النتيجة =================
+// ================= الإنشاء والعرض =================
 function displayResult(adText, imagePrompt) {
-  const adResultText = document.getElementById('adResultText');
-  if(adResultText) adResultText.textContent = adText;
-  const adTextEl = document.getElementById('adText');
-  if(adTextEl) adTextEl.value = adText;
-  const imgPromptEl = document.getElementById('imagePrompt');
-  if(imgPromptEl) imgPromptEl.value = imagePrompt || '';
-  
-  const date = Date.now();
-  window.lastCreatedAdDate = date;
-  window.currentAdDateForImage = date;
-  
+  const adResultText = document.getElementById('adResultText'); if(adResultText) adResultText.textContent = adText;
+  const adTextEl = document.getElementById('adText'); if(adTextEl) adTextEl.value = adText;
+  const imgPromptEl = document.getElementById('imagePrompt'); if(imgPromptEl) imgPromptEl.value = imagePrompt || '';
+  const date = Date.now(); window.lastCreatedAdDate = date; window.currentAdDateForImage = date;
   const data = collectFormData();
-  const newAd = { product: data.product, date, adText, text: adText, imagePrompt, payload: { ...data, generatedImage:'' } };
-  saveAd(newAd);
-  
+  saveAd({ product: data.product, date, adText, text: adText, imagePrompt, payload: { ...data, generatedImage:'' } });
   showView('result');
 }
-
-// ================= إنشاء الإعلان الجديد =================
 let isGenerating = false;
 async function submitCreate(e){
-  if(e) e.preventDefault();
-  if(isGenerating) return;
-  if(!validateRequired()) return;
-  const data = collectFormData();
-  const token = getToken();
-  const isGuest = !token;
-  if(isGuest && localStorage.getItem('sellora_trial_used') === '1'){
-    const box = document.getElementById('trialDoneBox');
-    if(box) box.style.display = 'block';
-    return;
-  }
+  if(e) e.preventDefault(); if(isGenerating) return; if(!validateRequired()) return;
+  const data = collectFormData(); const token = getToken(); const isGuest = !token;
+  if(isGuest && localStorage.getItem('sellora_trial_used') === '1'){ document.getElementById('trialDoneBox').style.display = 'block'; return; }
   if(!isGuest){
-    const today = new Date().toISOString().slice(0,10);
-    const used = getFromDevice('quota_' + today, 0);
+    const today = new Date().toISOString().slice(0,10); const used = getFromDevice('quota_' + today, 0);
     const usedNum = typeof used === 'number' ? used : parseInt(used || '0');
     if(usedNum >= 10){ alert('وصلت إلى الحد اليومي - 10 إعلانات - حاول غداً'); return; }
   }
-  isGenerating = true;
-  
-  showView('loading');
-  
+  isGenerating = true; showView('loading');
   try{ if(typeof showSocialBarForce === 'function') showSocialBarForce('توليد إعلان'); }catch(e){}
   try{
     const endpoint = isGuest ? '/api/generate-trial' : '/api/generate';
     const res = await fetch(API_BASE + endpoint, {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) },
+      method:'POST', headers:{ 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) },
       body: JSON.stringify({ ...data, userId: getUserId() })
     });
-    const d = await res.json();
-    if(d.error) throw new Error(d.error);
-    
-    const adText = d.adText || d.ad || d.text || d.result || '';
-    const imagePrompt = d.imagePrompt || d.prompt || '';
+    const d = await res.json(); if(d.error) throw new Error(d.error);
+    const adText = d.adText || d.ad || d.text || d.result || ''; const imagePrompt = d.imagePrompt || d.prompt || '';
     if(!adText) throw new Error('لم يتم توليد إعلان - حاول مرة أخرى');
-    
-    if(!isGuest) incrementQuota();
-    else localStorage.setItem('sellora_trial_used', '1');
-    
+    if(!isGuest) incrementQuota(); else localStorage.setItem('sellora_trial_used', '1');
     displayResult(adText, imagePrompt);
-    
-  }catch(err){
-    showView('create-ad');
-    alert('فشل توليد الإعلان: ' + (err.message || ''));
-  }finally{
-    isGenerating = false;
-  }
+  }catch(err){ showView('create-ad'); alert('فشل توليد الإعلان: ' + (err.message || '')); }
+  finally{ isGenerating = false; }
 }
 
-// ================= إعادة الصياغة =================
+// ================= إعادة الصياغة وتعديل AI =================
 function openRegenerateForm() {
-  const ads = getAds();
-  const ad = ads[window._currentAdIndex];
-  if(!ad) return;
-  
+  const ads = getAds(); const ad = ads[window._currentAdIndex]; if(!ad) return;
   fillFormFromAd(ad);
-  
   document.getElementById('createBtn').style.display = 'none';
   document.getElementById('recreateBtn').style.display = 'block';
-  
+  if(typeof nextStep === 'function') nextStep(1);
   showView('create-ad');
 }
-
 async function submitRecreate(){
   if(!validateRequired()) return;
-  const data = collectFormData();
-  const token = getToken();
-  const isGuest = !token;
-  if(isGuest && localStorage.getItem('sellora_trial_used') === '1'){
-    const box = document.getElementById('trialDoneBox');
-    if(box) box.style.display = 'block';
-    return;
-  }
+  const data = collectFormData(); const token = getToken(); const isGuest = !token;
   if(!isGuest){
-    const today = new Date().toISOString().slice(0,10);
-    const used = getFromDevice('quota_' + today, 0);
+    const today = new Date().toISOString().slice(0,10); const used = getFromDevice('quota_' + today, 0);
     const usedNum = typeof used === 'number' ? used : parseInt(used || '0');
-    if(usedNum >= 10){ alert('وصلت إلى الحد اليومي - 10 إعلانات - حاول غداً'); return; }
+    if(usedNum >= 10){ alert('وصلت إلى الحد اليومي'); return; }
   }
-  if(isGenerating) return;
-  isGenerating = true;
-  
-  showView('loading');
-  
+  if(isGenerating) return; isGenerating = true; showView('loading');
   try{
     const res = await fetch(API_BASE + '/api/generate', {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) },
+      method:'POST', headers:{ 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) },
       body: JSON.stringify({ ...data, recreate: true, userId: getUserId() })
     });
-    const d = await res.json();
-    if(d.error) throw new Error(d.error);
-    
+    const d = await res.json(); if(d.error) throw new Error(d.error);
     const adText = d.adText || d.ad || d.text || d.result || '';
-    if(!adText) throw new Error('لم يتم التوليد');
-    
-    if(!isGuest) incrementQuota();
-    else localStorage.setItem('sellora_trial_used', '1');
-    
+    if(!isGuest) incrementQuota(); else localStorage.setItem('sellora_trial_used', '1');
     displayResult(adText, d.imagePrompt || '');
-    
-  }catch(e){ 
-    showView('create-ad');
-    alert('فشل: ' + (e.message || '')); 
-  }
-  finally{
-    isGenerating = false;
-  }
+  }catch(e){ showView('create-ad'); alert('فشل: ' + (e.message || '')); }
+  finally{ isGenerating = false; }
 }
-
-// ================= التعديل بالذكاء الاصطناعي =================
 function openAIEditModal() {
-  const ads = getAds();
-  const ad = ads[window._currentAdIndex];
-  if(!ad) return;
-  
+  const ads = getAds(); const ad = ads[window._currentAdIndex]; if(!ad) return;
   window._currentAdTextForEdit = ad.adText || ad.text;
   window._currentAdDialectForEdit = ad.payload ? ad.payload.dialect : 'نفس اللهجة';
-  
   document.getElementById('aiEditPrompt').value = '';
   document.getElementById('aiEditModal').classList.add('show');
 }
-
-function closeAIEditModal() {
-  document.getElementById('aiEditModal').classList.remove('show');
-}
-
+function closeAIEditModal() { document.getElementById('aiEditModal').classList.remove('show'); }
 async function submitAIEdit() {
   const prompt = document.getElementById('aiEditPrompt').value.trim();
   if(!prompt) { alert('يرجى كتابة التعديل المطلوب أولاً'); return; }
-  
-  const token = getToken();
-  if(!token) { alert('يجب تسجيل الدخول أولاً'); return; }
-  
-  closeAIEditModal();
-  showView('loading');
-  
+  const token = getToken(); if(!token) { alert('يجب تسجيل الدخول أولاً'); return; }
+  closeAIEditModal(); showView('loading');
   try {
     const res = await fetch(API_BASE + '/api/edit-ad', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ 
-        originalAd: window._currentAdTextForEdit, 
-        editPrompt: prompt, 
-        dialect: window._currentAdDialectForEdit 
-      })
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ originalAd: window._currentAdTextForEdit, editPrompt: prompt, dialect: window._currentAdDialectForEdit })
     });
-    const data = await res.json();
-    if(data.error) throw new Error(data.error);
-    
-    const adResultText = document.getElementById('adResultText');
-    if(adResultText) adResultText.textContent = data.adText;
-    
+    const data = await res.json(); if(data.error) throw new Error(data.error);
+    const adResultText = document.getElementById('adResultText'); if(adResultText) adResultText.textContent = data.adText;
     showView('result');
-    
-  } catch(e) {
-    showView('ad-detail');
-    alert('فشل التعديل: ' + (e.message || ''));
-  }
+  } catch(e) { showView('ad-detail'); alert('فشل التعديل: ' + (e.message || '')); }
 }
 
-// ================= حفظ و عرض الإعلانات =================
-function getAds(){
-  const ads = getFromDevice('ads', []);
-  if(Array.isArray(ads)) return ads;
-  return [];
-}
+// ================= سجل الإعلانات والتبويبات =================
+function getAds(){ const ads = getFromDevice('ads', []); return Array.isArray(ads) ? ads : []; }
 function saveAds(ads){ saveToDevice('ads', ads); }
-function saveAd(ad){
-  const ads = getAds();
-  ads.unshift(ad);
-  saveAds(ads.slice(0, 100));
-  window._myAdsCache = ads;
+function saveAd(ad){ const ads = getAds(); ads.unshift(ad); saveAds(ads.slice(0, 100)); window._myAdsCache = ads; }
+
+// ✅ تبويبات الصور والنصوص
+let _myAdsTabIndex = 'text';
+function switchMyAdsTab(tab){
+  _myAdsTabIndex = tab;
+  const t1 = document.getElementById('tabTextAds'); const t2 = document.getElementById('tabImageAds');
+  const list = document.getElementById('myAdsList'); const imgs = document.getElementById('myImagesList');
+  if(!t1 || !t2) return;
+  if(tab === 'text'){
+    t1.classList.add('active'); t2.classList.remove('active');
+    if(list) list.style.display = 'block'; if(imgs) imgs.style.display = 'none';
+    renderMyAds();
+  } else {
+    t2.classList.add('active'); t1.classList.remove('active');
+    if(list) list.style.display = 'none'; if(imgs) imgs.style.display = 'block';
+    renderMyImagesIndex();
+  }
 }
 function renderMyAds(){
-  const list = document.getElementById('myAdsList');
-  if(!list) return;
-  const ads = getAds();
-  window._myAdsCache = ads;
-  if(!ads.length){
-    list.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px">لم تقم بإنشاء أي إعلان بعد<br>اضغط على إنشاء إعلان جديد للبدء</p>';
-    return;
-  }
+  const list = document.getElementById('myAdsList'); if(!list) return;
+  const ads = getAds(); window._myAdsCache = ads;
+  if(!ads.length){ list.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px">لم تقم بإنشاء أي إعلان بعد<br>اضغط على إنشاء إعلان جديد للبدء</p>'; return; }
   list.innerHTML = ads.map((a, i) => {
     const title = (a.product || 'إعلان').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const dateStr = a.date ? new Date(a.date).toLocaleDateString('ar') : '';
     const isSel = window._selectedAds && window._selectedAds.has(i);
     return `<div class="adItem ${isSel ? 'selected' : ''}" onclick="handleAdClick(event, ${i})">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:14px">${title}</b>
-        <span style="font-size:11px;color:#94a3b8">${dateStr}</span>
+        <b style="font-size:14px">${title}</b><span style="font-size:11px;color:#94a3b8">${dateStr}</span>
       </div>
       <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;white-space:pre-wrap;max-height:60px;overflow:hidden">${(a.adText || a.text || '').substring(0,120)}...</p>
       <div style="margin-top:8px;display:flex;gap:6px">
@@ -743,237 +555,140 @@ function renderMyAds(){
   }).join('');
   updateBulkBar();
 }
-function handleAdClick(e, i){
-  if(window._selectMode){ toggleSelectAd(i); return; }
-  openAd(i);
+function renderMyImagesIndex(){
+  const elm = document.getElementById('myImagesList'); if(!elm) return;
+  let ads = [];
+  try{
+    const uid = getUserId(); const raw = localStorage.getItem('sellora_' + uid + '_ads');
+    if(raw) ads = JSON.parse(raw) || [];
+    if(window._myAdsCache && window._myAdsCache.length) ads = window._myAdsCache;
+    if(typeof getAds === 'function'){ const g = getAds(); if(g && g.length) ads = g; }
+  }catch(e){}
+  const withImages = (ads || []).filter(a => (a.payload && a.payload.generatedImage) || a.generatedImage);
+  if(!withImages.length){ elm.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px">لم تقم بإنشاء أي صورة بعد<br>أنشئ إعلاناً، ثم اضغط على إنشاء صورة للإعلان</p>'; return; }
+  elm.innerHTML = '<div class="myImagesGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + withImages.map((a) => {
+    const img = (a.payload && a.payload.generatedImage) || a.generatedImage;
+    const name = String(a.product || 'إعلان').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const idx = (ads || []).indexOf(a);
+    return '<div><img src="' + img + '" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;cursor:zoom-in" onclick="event.stopPropagation(); openGalleryFromMyImages(' + idx + ')"><p style="text-align:center;font-size:12.5px;font-weight:700;margin-top:6px;color:#fff" onclick="openAd(' + idx + ')">' + name + '</p></div>';
+  }).join('') + '</div>';
 }
-window._selectedAds = new Set();
-window._selectMode = false;
-function toggleSelectAd(i){
-  if(window._selectedAds.has(i)) window._selectedAds.delete(i);
-  else window._selectedAds.add(i);
-  window._selectMode = window._selectedAds.size > 0;
-  renderMyAds();
-}
+function handleAdClick(e, i){ if(window._selectMode){ toggleSelectAd(i); return; } openAd(i); }
+window._selectedAds = new Set(); window._selectMode = false;
+function toggleSelectAd(i){ if(window._selectedAds.has(i)) window._selectedAds.delete(i); else window._selectedAds.add(i); window._selectMode = window._selectedAds.size > 0; renderMyAds(); }
 function updateBulkBar(){
-  const bar = document.getElementById('bulkBar');
-  const count = document.getElementById('selectedCount');
-  if(!bar) return;
-  if(window._selectedAds.size > 0){
-    bar.style.display = 'flex';
-    if(count) count.textContent = window._selectedAds.size + ' محدد';
-  } else { bar.style.display = 'none'; }
+  const bar = document.getElementById('bulkBar'); const count = document.getElementById('selectedCount'); if(!bar) return;
+  if(window._selectedAds.size > 0){ bar.style.display = 'flex'; if(count) count.textContent = window._selectedAds.size + ' محدد'; }
+  else { bar.style.display = 'none'; }
 }
 async function deleteSelectedAds(){
   if(!window._selectedAds.size) return;
-  const ok = await showConfirmBox('حذف الإعلانات المحددة؟');
-  if(!ok) return;
-  let ads = getAds();
-  ads = ads.filter((_, i) => !window._selectedAds.has(i));
-  saveAds(ads);
-  window._selectedAds.clear();
-  window._selectMode = false;
-  renderMyAds();
-  alert('تم الحذف ✅');
+  const ok = await showConfirmBox('حذف الإعلانات المحددة؟'); if(!ok) return;
+  let ads = getAds(); ads = ads.filter((_, i) => !window._selectedAds.has(i)); saveAds(ads);
+  window._selectedAds.clear(); window._selectMode = false; renderMyAds(); alert('تم الحذف ✅');
 }
 function openAd(i){
-  const ads = getAds();
-  const ad = ads[i];
-  if(!ad) return;
-  window._currentAdIndex = i;
-  window.currentAdDateForImage = ad.date;
-  const title = document.getElementById('detailTitle');
-  if(title) title.textContent = ad.product || 'إعلان';
-  const detailText = document.getElementById('detailText');
-  if(detailText) detailText.textContent = ad.adText || ad.text || '';
-  const detailPrompt = document.getElementById('detailImagePrompt');
-  if(detailPrompt) detailPrompt.textContent = ad.imagePrompt || (ad.payload && ad.payload.imagePrompt) || '';
-  const imgWrap = document.getElementById('detailGeneratedImageWrap');
-  const imgEl = document.getElementById('detailGeneratedImage');
+  const ads = getAds(); const ad = ads[i]; if(!ad) return;
+  window._currentAdIndex = i; window.currentAdDateForImage = ad.date;
+  const title = document.getElementById('detailTitle'); if(title) title.textContent = ad.product || 'إعلان';
+  const detailText = document.getElementById('detailText'); if(detailText) detailText.textContent = ad.adText || ad.text || '';
+  const detailPrompt = document.getElementById('detailImagePrompt'); if(detailPrompt) detailPrompt.textContent = ad.imagePrompt || (ad.payload && ad.payload.imagePrompt) || '';
+  const imgWrap = document.getElementById('detailGeneratedImageWrap'); const imgEl = document.getElementById('detailGeneratedImage');
   const genImg = (ad.payload && ad.payload.generatedImage) || ad.generatedImage;
-  if(genImg && imgWrap && imgEl){ imgEl.src = genImg; imgWrap.style.display = 'block'; }
-  else if(imgWrap){ imgWrap.style.display = 'none'; }
+  if(genImg && imgWrap && imgEl){ imgEl.src = genImg; imgWrap.style.display = 'block'; } else if(imgWrap){ imgWrap.style.display = 'none'; }
   showView('ad-detail');
 }
-// ✅ إصلاح دالة حذف الإعلان
 async function deleteCurrentAd(){
-  const i = window._currentAdIndex;
-  if(i == null) { alert('حدث خطأ، يرجى إعادة فتح الإعلان والمحاولة مرة أخرى'); return; }
-  const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟');
-  if(!ok) return;
-  let ads = getAds();
-  if(!ads[i]) return;
-  ads.splice(i, 1);
-  saveAds(ads);
-  alert('تم حذف الإعلان بنجاح ✅');
-  goMyAds();
+  const i = window._currentAdIndex; if(i == null) { alert('حدث خطأ، أعد فتح الإعلان'); return; }
+  const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟'); if(!ok) return;
+  let ads = getAds(); if(!ads[i]) return;
+  ads.splice(i, 1); saveAds(ads); alert('تم حذف الإعلان بنجاح ✅'); goMyAds();
 }
 async function editManual(){
-  const detailText = document.getElementById('detailText');
-  if(!detailText) return;
-  const current = detailText.textContent;
-  const edited = await showPromptBox('حرّر إعلانك:', current);
+  const detailText = document.getElementById('detailText'); if(!detailText) return;
+  const current = detailText.textContent; const edited = await showPromptBox('حرّر إعلانك:', current);
   if(edited !== null && edited.trim()){
-    detailText.textContent = edited.trim();
-    let ads = getAds();
-    const i = window._currentAdIndex;
+    detailText.textContent = edited.trim(); let ads = getAds(); const i = window._currentAdIndex;
     if(ads[i]){ ads[i].adText = edited.trim(); ads[i].text = edited.trim(); saveAds(ads); }
     alert('تم التعديل ✅');
   }
 }
 
-// ================= نسخ و مشاركة و تقييم =================
+// ================= النسخ والتقييم =================
 function copyText(id, btn){
-  const el = document.getElementById(id);
-  const txt = el ? (el.innerText || el.textContent || el.value || '') : '';
+  const el = document.getElementById(id); const txt = el ? (el.innerText || el.textContent || el.value || '') : '';
   if(!txt){ alert('لا يوجد نص للنسخ'); return; }
-  try{ navigator.clipboard.writeText(txt); }catch(e){
-    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-  }
+  try{ navigator.clipboard.writeText(txt); }catch(e){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   if(btn){ const old = btn.innerHTML; btn.classList.add('copied'); btn.innerHTML = 'تم ✅'; setTimeout(()=>{ btn.innerHTML = old; btn.classList.remove('copied'); }, 1500); }
   else alert('تم نسخ الإعلان ✅');
 }
 function shareText(id, btn){
-  const el = document.getElementById(id);
-  const txt = el ? (el.innerText || el.textContent || el.value || '') : '';
+  const el = document.getElementById(id); const txt = el ? (el.innerText || el.textContent || el.value || '') : '';
   const full = txt + '\n\n— تم إنشاؤه عبر Qadvix AI\n' + (SITE_URL || location.origin) + '/';
-  if(navigator.share){
-    navigator.share({ title:'إعلان من Qadvix AI', text: full }).catch(()=>{});
-    return;
-  }
+  if(navigator.share){ navigator.share({ title:'إعلان من Qadvix AI', text: full }).catch(()=>{}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank');
 }
 function shareDetailAd(btn){
-  const txtEl = document.getElementById('detailText');
-  const txt = txtEl ? (txtEl.innerText || txtEl.textContent || '') : '';
+  const txtEl = document.getElementById('detailText'); const txt = txtEl ? (txtEl.innerText || txtEl.textContent || '') : '';
   const full = txt + '\n\n— تم إنشاؤه عبر Qadvix AI\n' + (SITE_URL || location.origin) + '/';
   if(navigator.share){ navigator.share({ title:'إعلان من Qadvix AI', text: full }).catch(()=>{}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank');
 }
 function copySiteLink(btn){
-  const txtEl = document.getElementById('detailText');
-  const txt = txtEl ? (txtEl.innerText || txtEl.textContent || '') : '';
-  const link = (SITE_URL || location.origin) + '/';
-  const full = txt ? (txt + '\n\n' + link) : link;
-  try{ navigator.clipboard.writeText(full); }catch(e){
-    const ta = document.createElement('textarea'); ta.value = full; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-  }
+  const txtEl = document.getElementById('detailText'); const txt = txtEl ? (txtEl.innerText || txtEl.textContent || '') : '';
+  const link = (SITE_URL || location.origin) + '/'; const full = txt ? (txt + '\n\n' + link) : link;
+  try{ navigator.clipboard.writeText(full); }catch(e){ const ta = document.createElement('textarea'); ta.value = full; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   if(btn){ const old = btn.innerHTML; btn.innerHTML = 'تم النسخ ✅'; btn.classList.add('copied'); setTimeout(()=>{ btn.innerHTML = old; btn.classList.remove('copied'); }, 1500); }
   else alert('تم نسخ الإعلان ✅');
 }
 function rateAd(v, btn){
-  document.querySelectorAll('.rateBtn').forEach(b => b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  if(v === 1){
-    try{
-      fetch(API_BASE + '/api/feedback', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + getToken() }, body: JSON.stringify({ type:'ad_like', product: document.getElementById('product')?.value || '', ad: document.getElementById('adResultText')?.textContent || document.getElementById('detailText')?.textContent || '' }) }).catch(()=>{});
-    }catch(e){}
-  } else {
-    openFeedback();
-  }
+  document.querySelectorAll('.rateBtn').forEach(b => b.classList.remove('active')); if(btn) btn.classList.add('active');
+  if(v === 1){ try{ fetch(API_BASE + '/api/feedback', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + getToken() }, body: JSON.stringify({ type:'ad_like', product: document.getElementById('product')?.value || '', ad: document.getElementById('adResultText')?.textContent || document.getElementById('detailText')?.textContent || '' }) }).catch(()=>{}); }catch(e){} }
+  else { openFeedback(); }
 }
 function openFeedback(){ const m = document.getElementById('feedbackBox'); if(m) m.classList.add('show'); }
 function closeFeedback(){ const m = document.getElementById('feedbackBox'); if(m) m.classList.remove('show'); }
 function submitFeedback(){
   const note = document.getElementById('feedbackText')?.value.trim() || '';
   if(!note){ alert('يرجى كتابة ملاحظتك أولاً'); return; }
-  const ad = document.getElementById('adResultText')?.textContent || document.getElementById('detailText')?.textContent || '';
-  const product = document.getElementById('product')?.value || '';
-  const body = `ملاحظة جديدة من Qadvix AI\n\nالمنتج: ${product}\n\nلماذا لم يعجبك الإعلان:\n${note}\n\nنص الإعلان:\n${ad}\n\nالتاريخ: ${new Date().toLocaleString()}`;
-  try{
-    fetch(API_BASE + '/api/feedback', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + getToken() }, body: JSON.stringify({ note, ad, product, type:'ad_dislike' }) }).catch(()=>{});
-  }catch(e){}
+  const ad = document.getElementById('adResultText')?.textContent || document.getElementById('detailText')?.textContent || ''; const product = document.getElementById('product')?.value || '';
+  const body = `ملاحظة جديدة من Qadvix AI\n\nالمنتج: ${product}\n\nملاحظة:\n${note}\n\nنص الإعلان:\n${ad}\n\nالتاريخ: ${new Date().toLocaleString()}`;
+  try{ fetch(API_BASE + '/api/feedback', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + getToken() }, body: JSON.stringify({ note, ad, product, type:'ad_dislike' }) }).catch(()=>{}); }catch(e){}
   window.open(`mailto:mohelnaji0@gmail.com?subject=${encodeURIComponent('ملاحظة - إعلان لم يعجب العميل - Qadvix AI')}&body=${encodeURIComponent(body)}`, '_blank');
-  closeFeedback();
-  const fb = document.getElementById('feedbackText');
-  if(fb) fb.value = '';
+  closeFeedback(); const fb = document.getElementById('feedbackText'); if(fb) fb.value = '';
 }
 
-// ================= Bauval =================
+// ================= Bauval والتنبيهات =================
 function showSocialBarForce(label){
-  try{
-    if(document.getElementById('bauval-script')) return;
-    const s = document.createElement('script');
-    s.id = 'bauval-script';
-    s.src = 'https://bauval.org/script.js';
-    s.async = true;
-    document.head.appendChild(s);
-  }catch(e){}
+  try{ if(document.getElementById('bauval-script')) return; const s = document.createElement('script'); s.id = 'bauval-script'; s.src = 'https://bauval.org/script.js'; s.async = true; document.head.appendChild(s); }catch(e){}
 }
-
-// ✅ إصلاح دالة التنبيه (لتعمل حتى لو لم توجد النافذة المخصصة)
 window.showConfirmBox = function(msg){
   return new Promise(function(resolve){
     var box = document.getElementById('customConfirmBox');
     if(!box) { if(confirm(msg)) resolve(true); else resolve(false); return; }
     document.getElementById('customConfirmText').textContent = msg;
-    document.getElementById('customPromptInput').style.display = 'none';
-    box.style.display = 'flex';
+    document.getElementById('customPromptInput').style.display = 'none'; box.style.display = 'flex';
     document.getElementById('customConfirmYes').onclick = function(){ box.style.display='none'; resolve(true); };
     document.getElementById('customConfirmNo').onclick = function(){ box.style.display='none'; resolve(false); };
   });
 };
 
-// ================= تهيئة =================
+// ================= تهيئة النظام =================
 document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('adForm');
-  if(form) form.addEventListener('submit', submitCreate);
-  const heroInput = document.getElementById('heroProduct');
-  if(heroInput){
-    heroInput.addEventListener('input', () => {
-      const p = document.getElementById('product');
-      if(p) p.value = heroInput.value;
-    });
-  }
-  document.querySelectorAll('.modal').forEach(m => {
-    m.addEventListener('click', (e) => {
-      if(e.target === m){
-        if(m.id === 'loginModal') closeLoginModal();
-        if(m.id === 'feedbackBox') closeFeedback();
-        if(m.id === 'offerModal') closeOfferModal();
-        if(m.id === 'aiEditModal') closeAIEditModal();
-      }
-    });
-  });
-  document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape'){
-      const fs = document.getElementById('fullscreenView');
-      if(fs && fs.style.display === 'flex') return;
-      toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal(); closeAIEditModal();
-    }
-  });
-  document.querySelectorAll('#adForm input, #adForm select, #adForm textarea').forEach(el => {
-    el.addEventListener('input', () => {
-      el.classList.remove('field-error');
-      const next = el.nextElementSibling;
-      if(next && next.classList.contains('field-error-msg')) next.remove();
-    });
-  });
-  applyRewardFromURL();
-  updateDrawerUI();
-  updateCreditsUI();
-  updateHomeUI();
-  const t = getToken();
-  const params = new URLSearchParams(location.search);
+  const form = document.getElementById('adForm'); if(form) form.addEventListener('submit', submitCreate);
+  const heroInput = document.getElementById('heroProduct'); if(heroInput){ heroInput.addEventListener('input', () => { const p = document.getElementById('product'); if(p) p.value = heroInput.value; }); }
+  document.querySelectorAll('.modal').forEach(m => { m.addEventListener('click', (e) => { if(e.target === m){ if(m.id === 'loginModal') closeLoginModal(); if(m.id === 'feedbackBox') closeFeedback(); if(m.id === 'offerModal') closeOfferModal(); if(m.id === 'aiEditModal') closeAIEditModal(); } }); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ const fs = document.getElementById('fullscreenView'); if(fs && fs.style.display === 'flex') return; toggleMenuOff(); closeLoginModal(); closeFeedback(); closeOfferModal(); closeAIEditModal(); } });
+  document.querySelectorAll('#adForm input, #adForm select, #adForm textarea').forEach(el => { el.addEventListener('input', () => { el.classList.remove('field-error'); const next = el.nextElementSibling; if(next && next.classList.contains('field-error-msg')) next.remove(); }); });
+  applyRewardFromURL(); updateDrawerUI(); updateCreditsUI(); updateHomeUI();
+  const t = getToken(); const params = new URLSearchParams(location.search);
   if(params.has('create') && t){ setTimeout(()=> goCreateAd(), 400); }
   if(params.has('myads') && t){ setTimeout(()=> goMyAds(), 400); }
   if(params.has('offer') && t){ setTimeout(()=> openOfferModal(), 400); }
   const _hasAction = params.has('create') || params.has('myads') || params.has('offer') || params.has('login') || params.has('account');
-  if(t && !_hasAction){
-    const _savedLogin = getFromDevice('login', null);
-    const _savedProfile = getFromDevice('profile', null);
-    if(_savedLogin || _savedProfile){
-      showView('home');
-      updateHomeUI();
-    }
-  }
+  if(t && !_hasAction){ const _savedLogin = getFromDevice('login', null); const _savedProfile = getFromDevice('profile', null); if(_savedLogin || _savedProfile){ showView('home'); updateHomeUI(); } }
   
   // ✅ إظهار الصفحة بعد تجهيز الحالة (لمنع وميض صفحة الزائر)
-  const mainBody = document.getElementById('mainBody');
-  if (mainBody) mainBody.style.visibility = 'visible';
+  const mainBody = document.getElementById('mainBody'); if (mainBody) mainBody.style.visibility = 'visible';
 });
-
-window.addEventListener('load', () => {
-  updateCreditsUI();
-  setTimeout(()=>{ if(typeof showSocialBarForce === 'function') showSocialBarForce('دخول الموقع - بعد 3 ثواني'); }, 3000);
-});
+window.addEventListener('load', () => { updateCreditsUI(); setTimeout(()=>{ if(typeof showSocialBarForce === 'function') showSocialBarForce('دخول الموقع - بعد 3 ثواني'); }, 3000); });

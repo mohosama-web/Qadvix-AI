@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - كامل - نسخة مصححة - ضغط الصورة + حفظ ثابت
+// Qadvix AI - app.js - النسخة النهائية المصححة (FOUC + الأزرار + الحذف + الرجوع)
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -119,7 +119,6 @@ function goCreateAd(){
     return;
   }
   
-  // تصفير الفورم وإظهار زر التوليد فقط
   document.getElementById('adForm').reset();
   document.getElementById('createBtn').style.display = 'flex';
   document.getElementById('recreateBtn').style.display = 'none';
@@ -131,6 +130,31 @@ function goCreateAd(){
 }
 function showForm(){ goCreateAd(); }
 function backFromCreate(){ goHome(); }
+function getActiveViewId(){
+  const views = document.querySelectorAll('.view.active');
+  if(views.length) return views[0].id;
+  return '';
+}
+// ✅ إصلاح دالة الرجوع لتشمل شاشات التحميل والنتيجة
+function goBackSmart(){
+  const fs = document.getElementById('fullscreenView');
+  if(fs && fs.style.display === 'flex'){ if(typeof closeFullscreen === 'function') closeFullscreen(); return; }
+  const drawer = document.getElementById('drawer');
+  if(drawer && drawer.classList.contains('show')){ toggleMenuOff(); return; }
+  const modals = document.querySelectorAll('.modal.show');
+  if(modals.length){ modals.forEach(m => m.classList.remove('show')); return; }
+  const view = getActiveViewId();
+  if(view === 'view-ad-detail'){ goMyAds(); return; }
+  if(view === 'view-my-ads'){ goHome(); return; }
+  if(view === 'view-edit-profile'){ goHome(); return; }
+  if(view === 'view-create-account'){ goLanding(); return; }
+  if(view === 'view-create-ad'){ backFromCreate(); return; }
+  if(view === 'view-loading'){ goHome(); return; } 
+  if(view === 'view-result'){ goHome(); return; } 
+  if(view === 'view-home'){ return; }
+  if(view === 'view-landing'){ return; }
+  return;
+}
 function goMyAds(){
   showView('my-ads');
   renderMyAds();
@@ -141,6 +165,19 @@ function goToAccount(){
   if(!t){ openLoginModal(); return; }
   location.href = SITE_URL + '/dash.html';
 }
+// ✅ إصلاح زر إنشاء صورة ليعمل حتى لو تم تحديث الصفحة
+async function goToStudio(adDate){
+  if(!adDate) adDate = window.currentAdDateForImage || window.lastCreatedAdDate;
+  if(!adDate){
+    const ads = getAds();
+    if(ads && ads.length > 0) adDate = ads[0].date; 
+  }
+  if(!adDate){ alert('يرجى إنشاء الإعلان أولاً'); return; }
+  if(getImageCredits() <= 0){ openOfferModal(); return; }
+  window.location.href = SITE_URL + `/image-studio.html?adDate=${adDate}`;
+}
+function goToStudioFromResult(){ goToStudio(window.lastCreatedAdDate || window.currentAdDateForImage); }
+function goToStudioFromDetail(){ goToStudio(window.currentAdDateForImage); }
 
 // ================= القائمة الجانبية =================
 function toggleMenu(){
@@ -213,6 +250,14 @@ async function onGoogleLogin(response){
     const isNewUser = !existingBeforeSave || !existingBeforeSave.name;
     saveLoginData(user, data.token);
     closeLoginModal();
+    
+    // ✅ إخفاء عناصر الزائر فوراً
+    document.documentElement.classList.add('is-logged-in');
+    const sticky = document.getElementById('stickyBar'); if(sticky) sticky.style.display = 'none';
+    const trialDone = document.getElementById('trialDoneBox'); if(trialDone) trialDone.style.display = 'none';
+    const trialMsg = document.getElementById('trialMsg'); if(trialMsg) trialMsg.style.display = 'none';
+    const loginTop = document.getElementById('loginBtnTop'); if(loginTop) loginTop.style.display = 'none';
+
     if(isNewUser){
       document.getElementById('accName').value = user.name || '';
       document.getElementById('accEmail').value = user.email || '';
@@ -273,6 +318,7 @@ function logout(){
   localStorage.removeItem('token');
   localStorage.removeItem('tajer_token');
   localStorage.removeItem('jwt');
+  document.documentElement.classList.remove('is-logged-in');
   location.reload();
 }
 
@@ -351,11 +397,16 @@ function applyRewardFromURL(){
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }catch(e){}
 }
+// ✅ إضافة خطة بديلة إذا لم توجد النافذة
 function openOfferModal(){
   const t = getToken();
   if(!t){ openLoginModal(); return; }
   const m = document.getElementById('offerModal');
-  if(m) m.classList.add('show');
+  if(m) {
+    m.classList.add('show');
+  } else {
+    window.location.href = SITE_URL + '/?offer=1';
+  }
 }
 function closeOfferModal(){
   const m = document.getElementById('offerModal');
@@ -481,7 +532,6 @@ function displayResult(adText, imagePrompt) {
   window.lastCreatedAdDate = date;
   window.currentAdDateForImage = date;
   
-  // حفظ الإعلان في السجل
   const data = collectFormData();
   const newAd = { product: data.product, date, adText, text: adText, imagePrompt, payload: { ...data, generatedImage:'' } };
   saveAd(newAd);
@@ -511,7 +561,6 @@ async function submitCreate(e){
   }
   isGenerating = true;
   
-  // إظهار شاشة التحميل وإخفاء الفورم
   showView('loading');
   
   try{ if(typeof showSocialBarForce === 'function') showSocialBarForce('توليد إعلان'); }catch(e){}
@@ -535,7 +584,7 @@ async function submitCreate(e){
     displayResult(adText, imagePrompt);
     
   }catch(err){
-    showView('create-ad'); // العودة للفورم عند الخطأ
+    showView('create-ad');
     alert('فشل توليد الإعلان: ' + (err.message || ''));
   }finally{
     isGenerating = false;
@@ -550,7 +599,6 @@ function openRegenerateForm() {
   
   fillFormFromAd(ad);
   
-  // إخفاء زر التوليد وإظهار زر إعادة الإنشاء
   document.getElementById('createBtn').style.display = 'none';
   document.getElementById('recreateBtn').style.display = 'block';
   
@@ -576,7 +624,6 @@ async function submitRecreate(){
   if(isGenerating) return;
   isGenerating = true;
   
-  // إظهار شاشة التحميل
   showView('loading');
   
   try{
@@ -645,7 +692,6 @@ async function submitAIEdit() {
     const data = await res.json();
     if(data.error) throw new Error(data.error);
     
-    // عرض الإعلان المعدل
     const adResultText = document.getElementById('adResultText');
     if(adResultText) adResultText.textContent = data.adText;
     
@@ -749,14 +795,17 @@ function openAd(i){
   else if(imgWrap){ imgWrap.style.display = 'none'; }
   showView('ad-detail');
 }
+// ✅ إصلاح دالة حذف الإعلان
 async function deleteCurrentAd(){
   const i = window._currentAdIndex;
-  if(i == null) return;
-  const ok = await showConfirmBox('حذف هذا الإعلان؟');
+  if(i == null) { alert('حدث خطأ، يرجى إعادة فتح الإعلان والمحاولة مرة أخرى'); return; }
+  const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟');
   if(!ok) return;
   let ads = getAds();
+  if(!ads[i]) return;
   ads.splice(i, 1);
   saveAds(ads);
+  alert('تم حذف الإعلان بنجاح ✅');
   goMyAds();
 }
 async function editManual(){
@@ -852,6 +901,19 @@ function showSocialBarForce(label){
   }catch(e){}
 }
 
+// ✅ إصلاح دالة التنبيه (لتعمل حتى لو لم توجد النافذة المخصصة)
+window.showConfirmBox = function(msg){
+  return new Promise(function(resolve){
+    var box = document.getElementById('customConfirmBox');
+    if(!box) { if(confirm(msg)) resolve(true); else resolve(false); return; }
+    document.getElementById('customConfirmText').textContent = msg;
+    document.getElementById('customPromptInput').style.display = 'none';
+    box.style.display = 'flex';
+    document.getElementById('customConfirmYes').onclick = function(){ box.style.display='none'; resolve(true); };
+    document.getElementById('customConfirmNo').onclick = function(){ box.style.display='none'; resolve(false); };
+  });
+};
+
 // ================= تهيئة =================
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('adForm');
@@ -905,7 +967,12 @@ document.addEventListener('DOMContentLoaded', () => {
       updateHomeUI();
     }
   }
+  
+  // ✅ إظهار الصفحة بعد تجهيز الحالة (لمنع وميض صفحة الزائر)
+  const mainBody = document.getElementById('mainBody');
+  if (mainBody) mainBody.style.visibility = 'visible';
 });
+
 window.addEventListener('load', () => {
   updateCreditsUI();
   setTimeout(()=>{ if(typeof showSocialBarForce === 'function') showSocialBarForce('دخول الموقع - بعد 3 ثواني'); }, 3000);

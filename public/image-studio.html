@@ -7,42 +7,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{
-    font-family:'Cairo',sans-serif;background-color:#050505;color:#fff;min-height:100vh;line-height:1.5;padding-bottom:20px;
-    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-}
+body{font-family:'Cairo',sans-serif;background-color:#050505;color:#fff;min-height:100vh;line-height:1.5;padding-bottom:20px;background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);background-size: 40px 40px;}
 .top{position:sticky;top:0;z-index:10;background:rgba(5,5,5,0.8);backdrop-filter:blur(12px);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05)}
 .top b{font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}
-
-/* تخطيط العمودين */
 .wrap{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
-@media(min-width: 900px) {
-    .wrap { grid-template-columns: 1fr 1fr; }
-    .right-col { position: sticky; top: 80px; } /* يثبت النتيجة أثناء التمرير */
-}
-
+@media(min-width: 900px) { .wrap { grid-template-columns: 1fr 1fr; } .right-col { position: sticky; top: 80px; } }
 .card{background:rgba(26,31,58,0.4);border:1px solid rgba(255,255,255,0.05);border-radius:20px;padding:24px;margin-bottom:16px;backdrop-filter:blur(10px)}
 .card h3{margin-bottom:15px;font-size:18px;font-weight:800;color:#e2e8f0}
-.card p{color:#94a3b8;font-size:14px;line-height:1.7;margin-bottom:15px}
 label{font-size:14px;color:#e2e8f0;display:block;margin:12px 0 6px;font-weight:700}
 input,textarea,select{width:100%;background:#0a0f1e;border:1px solid #334155;border-radius:10px;color:#fff;padding:12px 14px;font-family:'Cairo',sans-serif;font-size:14px;transition:.2s}
 input:focus,textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.2)}
 textarea{resize:vertical;min-height:80px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.row{grid-template-columns:1fr}}
-
-/* الأزرار */
 .btn-primary{width:100%;background:#22c55e;color:#fff;border:none;padding:16px;border-radius:12px;font-weight:800;font-size:16px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:15px}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(34,197,94,0.4)}
 .btn-secondary{width:100%;background:rgba(255,255,255,0.05);color:#fff;border:1px solid rgba(255,255,255,0.1);padding:16px;border-radius:12px;font-weight:800;font-size:16px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:10px}
 .btn-secondary:hover{background:rgba(255,255,255,0.1)}
-.btn-blue{background:linear-gradient(90deg, #2563eb, #3b82f6);box-shadow:0 4px 15px rgba(37,99,235,0.3)}
-
-/* الصور */
 .preview{width:100%;border-radius:16px;border:1px dashed #334155;display:none;min-height:250px;object-fit:cover;background:#0a0f1e;cursor:zoom-in;margin-top:15px}
-
-/* شاشة التحميل */
 #genOverlay{position:fixed;inset:0;z-index:9999;background:rgba(5,5,5,0.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(10px)}
 #genBox{width:100%;max-width:420px;aspect-ratio:1/1;border-radius:20px;overflow:hidden;position:relative;background:#1a2340;border:1px solid rgba(255,255,255,0.1)}
 #genBlur{position:absolute;inset:0;background:linear-gradient(135deg,#1e3a8a,#7c3aed,#06b6d4);filter:blur(30px);transform:scale(1.2);animation:pulseBlur 2s infinite}
@@ -51,12 +33,12 @@ textarea{resize:vertical;min-height:80px}
 #genResultImg.show{display:block!important;animation:unblur .8s ease forwards}
 @keyframes unblur{from{filter:blur(25px);opacity:.3}to{filter:blur(0);opacity:1}}
 #genLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800;z-index:2}
-
-/* شريط التنبيه */
-.credits{position:fixed;bottom:16px;left:16px;right:16px;max-width:400px;margin:auto;background:rgba(30,41,59,0.9);border:1px solid #f59e0b;border-radius:16px;padding:20px;text-align:center;display:none;z-index:20;backdrop-filter:blur(10px)}
+#fullscreenView{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+#fullscreenImg{width:100%;height:100%;object-fit:contain}
+.fsBtn{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 </style>
 </head>
-<body>
+<body style="visibility: hidden;" id="mainBody">
 <div class="top">
   <button class="btn-secondary" style="width:auto; margin:0; padding:8px 16px; border-radius:20px" onclick="goBack()">← رجوع</button>
   <b>استوديو الصور</b>
@@ -64,41 +46,20 @@ textarea{resize:vertical;min-height:80px}
 </div>
 
 <div class="wrap">
-  <!-- العمود الأيمن: الفورم (يظهر أولاً في الجوال) -->
   <div class="right-col">
-    <div class="card">
-      <h3>رصيدك: <span id="creditsCount" style="color:#fbbf24">...</span> صورة</h3>
-      <p>تستهلك كل صورة 1 من رصيدك. انتهى رصيدك؟ أكمل مهمة واحصل على 10 مجاناً.</p>
-    </div>
-
+    <div class="card"><h3>رصيدك: <span id="creditsCount" style="color:#fbbf24">...</span> صورة</h3></div>
     <div class="card" id="editCard">
       <h3>بيانات الإعلان</h3>
-      <div class="row">
-        <div>
-          <label>اسم المنتج</label>
-          <input id="product" placeholder="مثال: عطر عود">
-        </div>
-        <div>
-          <label>التصنيف</label>
-          <input id="category" placeholder="مثال: عطور">
-        </div>
-      </div>
-      <label>وصف المنتج</label>
-      <textarea id="productFeatures" placeholder="مثال: ثبات 24 ساعة..."></textarea>
-      <div class="row">
-        <div><label>السعر</label><input id="price" placeholder="15000"></div>
-        <div><label>العرض</label><input id="offer" placeholder="خصم 20%"></div>
-      </div>
+      <div class="row"><div><label>اسم المنتج</label><input id="product" placeholder="مثال: عطر عود"></div><div><label>التصنيف</label><input id="category" placeholder="مثال: عطور"></div></div>
+      <label>وصف المنتج</label><textarea id="productFeatures" placeholder="مثال: ثبات 24 ساعة..."></textarea>
+      <div class="row"><div><label>السعر</label><input id="price" placeholder="15000"></div><div><label>العرض</label><input id="offer" placeholder="خصم 20%"></div></div>
     </div>
-
     <div class="card">
       <h3>صورة المنتج (اختياري)</h3>
-      <p>إذا كان لديك صورة حقيقية - ارفعها - وسنحافظ عليها.</p>
       <input type="file" id="productImageInput" accept="image/*" onchange="previewProductImage(event)" style="display:none">
       <label for="productImageInput" class="btn-secondary" style="cursor:pointer">اختر صورة من جهازك</label>
       <img id="productImagePreview" class="preview" style="min-height:150px" onclick="openFullscreenWith(this.src)">
     </div>
-
     <div class="card">
       <h3>وصف المشهد الإعلاني</h3>
       <label>اكتب وصف الصورة - أو دع الذكاء الاصطناعي يكتبه لك</label>
@@ -107,114 +68,124 @@ textarea{resize:vertical;min-height:80px}
     </div>
   </div>
 
-  <!-- العمود الأيسر: النتيجة -->
   <div class="left-col">
     <div class="card" style="text-align:center">
       <h3>النتيجة</h3>
       <img id="resultImage" class="preview" onclick="openFullscreenWith(this.src)">
       <p id="noImageText" style="padding:40px 0">لم يتم توليد أي صورة بعد</p>
-      <button class="btn-primary btn-blue" id="generateBtn" onclick="generateImage()">توليد الصورة - 1 رصيد</button>
+      <button class="btn-primary" id="generateBtn" onclick="generateImage()">توليد الصورة - 1 رصيد</button>
       <button class="btn-secondary" id="downloadBtn" onclick="downloadImage()" style="display:none">تحميل الصورة</button>
       <button class="btn-secondary" id="shareBtn" onclick="shareImage()" style="display:none">مشاركة الصورة</button>
     </div>
   </div>
 </div>
 
-<div id="creditsBox" class="credits">
-  <div style="color:#fbbf24;font-weight:800;font-size:18px">انتهى رصيد الصور</div>
-  <button class="btn-primary" style="background:linear-gradient(135deg, #f59e0b, #fbbf24);color:#000" onclick="openOfferModal()">🎁 احصل على 10 صور</button>
-</div>
-
-<!-- شاشة التحميل -->
 <div id="genOverlay">
   <button class="btn-secondary" style="position:absolute;top:20px;right:20px;width:auto" onclick="closeGenOverlay()">← رجوع</button>
-  <div id="genBox">
-    <div id="genBlur"></div>
-    <img id="genResultImg" onclick="openFullscreenWith(this.src)" />
-    <div id="genLoading">جاري الانشاء....</div>
+  <div id="genBox"><div id="genBlur"></div><img id="genResultImg" onclick="openFullscreenWith(this.src)" /><div id="genLoading">جاري الانشاء....</div></div>
+</div>
+
+<!-- ✅ الفول سكرين (أزرار كاملة) -->
+<div id="fullscreenView">
+  <button id="fsCloseBtn" onclick="closeFullscreen()" style="position:absolute;top:20px;left:20px;width:44px;height:44px;background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;z-index:3">✕</button>
+  <img id="fullscreenImg" />
+  <div id="fsActions" onclick="event.stopPropagation()" style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3;direction:ltr">
+    <button class="fsBtn" onclick="shareImage()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
+    <button class="fsBtn" onclick="editFromFullscreen()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+    <button class="fsBtn" onclick="downloadImage()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
   </div>
 </div>
 
-<!-- الفول سكرين -->
-<div id="fullscreenView" style="position:fixed;inset:0;z-index:10000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center">
-  <button id="fsCloseBtn" onclick="closeFullscreen()" style="position:absolute;top:20px;left:20px;width:44px;height:44px;background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;z-index:3">✕</button>
-  <img id="fullscreenImg" style="width:100%;height:100%;object-fit:contain" />
-</div>
-
 <script>
-// (نفس السكربتات الأصلية الخاصة بك هنا - لضمان عمل الرفع والتوليد والتحميل)
-const API_BASE = window.API_BASE || '';
-const SITE_URL = window.SITE_URL || '';
-let lastImageUrl = '';
-let productImageBase64 = '';
-let currentAdDate = null;
-
+const API_BASE = window.API_BASE || ''; const SITE_URL = window.SITE_URL || '';
+let lastImageUrl = ''; let productImageBase64 = ''; let currentAdDate = null;
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function getUserId(){ const token = getToken(); if(!token) return 'guest'; try{ const payload = JSON.parse(atob(token.split('.')[1])); return payload.email || payload.sub || 'guest'; }catch(e){ return 'guest'; } }
 function getCreditsKey(){ return `sellora_${getUserId()}_image_credits`; }
 function getCredits(){ try{ const v = localStorage.getItem(getCreditsKey()); if(v !== null) return parseInt(v) || 0; }catch(e){} return getToken() ? 1 : 0; }
 function setCredits(n){ try{ localStorage.setItem(getCreditsKey(), String(n)); }catch(e){} updateCreditsUI(); }
 function updateCreditsUI(){ const el = document.getElementById('creditsCount'); if(el) el.textContent = getCredits(); }
-
-function goBack(){ if(document.getElementById('fullscreenView').style.display === 'flex'){ closeFullscreen(); return; } if(document.getElementById('genOverlay').style.display === 'flex'){ closeGenOverlay(); return; } window.history.back(); }
+function goBack(){ window.location.href = SITE_URL + '/?myads=1'; }
 function goHome(){ window.location.href = SITE_URL + '/'; }
-
 function previewProductImage(e){
   const f = e.target.files[0]; if(!f) return;
   const rd = new FileReader();
   rd.onload = () => { productImageBase64 = rd.result; const prev = document.getElementById('productImagePreview'); prev.src = rd.result; prev.style.display = 'block'; };
   rd.readAsDataURL(f);
 }
-
 function generatePromptOnly(){
-  const product = document.getElementById('product').value.trim();
-  const features = document.getElementById('productFeatures').value.trim();
+  const product = document.getElementById('product').value.trim(); const features = document.getElementById('productFeatures').value.trim();
   if(!product){ alert('يرجى كتابة اسم المنتج أولاً'); return; }
   const prompt = `Professional advertising photo for ${product}, ${features || 'high quality product'}, bright natural light, clean attractive background, professional studio, 4K, high quality.`;
   document.getElementById('imagePrompt').value = prompt;
 }
-
 async function generateImage(){
   const token = getToken(); if(!token){ alert('يرجى تسجيل الدخول أولاً'); window.location.href = SITE_URL + '/'; return; }
-  if(getCredits() <= 0){ document.getElementById('creditsBox').style.display = 'block'; return; }
-  const product = document.getElementById('product').value.trim();
-  let imagePrompt = document.getElementById('imagePrompt').value.trim();
+  if(getCredits() <= 0){ alert('انتهى رصيدك، يرجى تجديده'); return; }
+  const product = document.getElementById('product').value.trim(); let imagePrompt = document.getElementById('imagePrompt').value.trim();
   if(!product && !imagePrompt){ alert('يرجى كتابة اسم المنتج أو وصف الصورة'); return; }
   if(!imagePrompt){ imagePrompt = `Professional advertising photo for ${product}, bright natural light, 4K.`; document.getElementById('imagePrompt').value = imagePrompt; }
-  
-  const overlay = document.getElementById('genOverlay');
-  const loading = document.getElementById('genLoading');
-  const img = document.getElementById('genResultImg');
-  const blur = document.getElementById('genBlur');
-  
+  const overlay = document.getElementById('genOverlay'); const loading = document.getElementById('genLoading'); const img = document.getElementById('genResultImg'); const blur = document.getElementById('genBlur');
   overlay.style.display = 'flex'; loading.style.display = 'flex'; img.style.display = 'none'; img.classList.remove('show'); blur.style.display = 'block';
-  
   try{
-    const payload = {
-      product, category: document.getElementById('category').value.trim(), productFeatures: document.getElementById('productFeatures').value.trim(),
-      price: document.getElementById('price').value.trim(), offer: document.getElementById('offer').value.trim(), imagePrompt,
-      productImageUrl: productImageBase64 || null, mode: productImageBase64 ? 'upload' : 'auto'
-    };
+    const payload = { product, category: document.getElementById('category').value.trim(), productFeatures: document.getElementById('productFeatures').value.trim(), price: document.getElementById('price').value.trim(), offer: document.getElementById('offer').value.trim(), imagePrompt, productImageUrl: productImageBase64 || null, mode: productImageBase64 ? 'upload' : 'auto' };
     const res = await fetch(API_BASE + '/api/generate-image', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token }, body: JSON.stringify(payload) });
     const d = await res.json(); if(d.error) throw new Error(d.error);
     const imageUrl = d.imageUrl || d.image || d.url; if(!imageUrl) throw new Error('لم تصل أي صورة');
-    
     lastImageUrl = imageUrl; blur.style.display = 'none'; loading.style.display = 'none'; img.src = imageUrl; img.classList.add('show');
-    
     const oldImg = document.getElementById('resultImage'); if(oldImg){ oldImg.src = imageUrl; oldImg.style.display = 'block'; }
     document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none';
     setCredits(getCredits() - 1);
   }catch(e){ alert('فشل توليد الصورة: ' + (e.message || '')); closeGenOverlay(); }
 }
-
 function closeGenOverlay(){ document.getElementById('genOverlay').style.display = 'none'; }
-async function downloadImage(){ if(!lastImageUrl) return; window.open(lastImageUrl, '_blank'); }
-async function shareImage(){ if(!lastImageUrl) return; window.open(lastImageUrl, '_blank'); }
+async function downloadImage(){
+  if(!lastImageUrl){ alert('يرجى إنشاء الصورة أولاً'); return; }
+  if(lastImageUrl.startsWith('data:')){ const a = document.createElement('a'); a.href = lastImageUrl; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); return; }
+  try{
+    const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
+    const res = await fetch(proxyUrl); if(!res.ok) throw new Error('فشل التحميل');
+    const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }catch(e){ window.open(lastImageUrl, '_blank'); }
+}
+async function shareImage(){
+  if(!lastImageUrl){ alert('يرجى إنشاء الصورة أولاً'); return; }
+  const text = 'إعلان من Qadvix AI\n' + (window.SITE_URL || '') + '/';
+  if(navigator.share){
+    try{
+      let blob; if(lastImageUrl.startsWith('data:')){ const r = await fetch(lastImageUrl); blob = await r.blob(); } 
+      else { const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl); const res = await fetch(proxyUrl); blob = await res.blob(); }
+      const file = new File([blob], 'qadvix-ad.png', { type: blob.type || 'image/png' });
+      if(navigator.canShare && !navigator.canShare({files:[file]})) throw new Error('cant share');
+      await navigator.share({ title:'إعلان من Qadvix AI', text, files:[file] }); return;
+    }catch(e){}
+  }
+  window.open(lastImageUrl, '_blank');
+}
 function openFullscreenWith(src){ if(!src) return; document.getElementById('fullscreenImg').src = src; document.getElementById('fullscreenView').style.display = 'flex'; }
 function closeFullscreen(){ document.getElementById('fullscreenView').style.display = 'none'; }
+function editFromFullscreen(){ closeFullscreen(); closeGenOverlay(); document.getElementById('editCard').scrollIntoView({ behavior:'smooth' }); document.getElementById('imagePrompt').focus(); }
 function openOfferModal(){ window.location.href = SITE_URL + '/?offer=1'; }
 
-document.addEventListener('DOMContentLoaded', () => { updateCreditsUI(); });
+document.addEventListener('DOMContentLoaded', async () => {
+  updateCreditsUI();
+  const params = new URLSearchParams(location.search); const adDate = params.get('adDate'); if(adDate) currentAdDate = parseInt(adDate);
+  try{
+    const key = `sellora_${getUserId()}_ads`; const ads = JSON.parse(localStorage.getItem(key) || '[]'); const ad = ads.find(a => String(a.date) === String(adDate));
+    if(ad){
+      const p = ad.payload || ad;
+      if(p.product) document.getElementById('product').value = p.product; if(p.category) document.getElementById('category').value = p.category;
+      if(p.productFeatures) document.getElementById('productFeatures').value = p.productFeatures; if(p.price) document.getElementById('price').value = p.price;
+      if(p.offer) document.getElementById('offer').value = p.offer; if(ad.imagePrompt) document.getElementById('imagePrompt').value = ad.imagePrompt;
+      if(p.imagePrompt) document.getElementById('imagePrompt').value = p.imagePrompt;
+      const oldImg = (p.generatedImage || ad.generatedImage);
+      if(oldImg){ lastImageUrl = oldImg; const resImg = document.getElementById('resultImage'); if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; } document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none'; }
+    }
+  }catch(e){}
+  // ✅ إظهار الصفحة بعد تجهيز الحالة
+  document.body.style.visibility = 'visible';
+});
 </script>
 </body>
-  </html>
+    </html>

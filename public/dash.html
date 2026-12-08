@@ -34,8 +34,8 @@ label{display:block;text-align:right;font-size:14px;font-weight:700;margin-botto
 .profileRow:last-child{border-bottom:none}
 .profileRow .lbl{color:#94a3b8}.profileRow .val{font-weight:700;word-break:break-all}
 .view{display:none}.view.active{display:block}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#22c55e;color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
-#toast.show{opacity:1}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#1e293b;color:#fff;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s;box-shadow:0 10px 25px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,0.1);white-space:nowrap;}
+#toast.show{opacity:1;}
 </style>
 </head>
 <body style="visibility: hidden;" id="mainBody">
@@ -92,7 +92,7 @@ label{display:block;text-align:right;font-size:14px;font-weight:700;margin-botto
 </div>
 </div>
 
-<div id="toast">تم حفظ التعديل ✅</div>
+<div id="toast">تم حفظ التعديل بنجاح ✓</div>
 
 <script>
 function getUserId(){const t=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';if(!t)return'guest';try{const p=JSON.parse(atob(t.split('.')[1]));return p.email||p.sub||'guest'}catch(e){return'guest'}}
@@ -103,6 +103,14 @@ function isCustomPic(pic){if(!pic||typeof pic!=='string')return false;if(pic.sta
 function compressImage(dataUrl){return new Promise((resolve)=>{if(!dataUrl||!dataUrl.startsWith('data:image')){resolve(dataUrl);return}const img=new Image();img.onload=()=>{let w=img.width,h=img.height;const r=Math.min(320/w,320/h,1);w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);try{resolve(c.toDataURL('image/jpeg',0.72))}catch(e){resolve(dataUrl)}};img.src=dataUrl})}
 function saveProfileEverywhere(user){if(!user)return;const profile={name:user.name||'',email:user.email||'',pic:user.pic||user.picture||'',updatedAt:Date.now()};saveToDevice('profile',profile);saveToDevice('login',{token:localStorage.getItem('token')||'',email:user.email,name:user.name,pic:profile.pic});localStorage.setItem('qadvix_profile_current',JSON.stringify(profile))}
 function getBestProfile(){try{const c1=JSON.parse(localStorage.getItem('qadvix_profile_current')||'null');if(c1)return c1;const c2=getFromDevice('profile',null);if(c2)return c2;}catch(e){}return null}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
 
 let token=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';
 let user=null;
@@ -143,7 +151,6 @@ async function init(){
   document.getElementById('quotaTextPct').textContent = left + '/10';
   document.getElementById('quotaCircle').setAttribute('stroke-dasharray', pct + ', 100');
   
-  // ✅ إظهار الصفحة
   document.getElementById('mainBody').style.visibility = 'visible';
 }
 
@@ -157,7 +164,7 @@ document.getElementById('editPic').addEventListener('change',async e=>{
 async function saveProfile(){
   const btn=document.getElementById('saveBtn');
   const name=document.getElementById('editName').value.trim();
-  if(!name){alert('يرجى إدخال اسمك');return}
+  if(!name){ showToast('يرجى إدخال اسمك'); return; }
   let pic=document.getElementById('editAvatar').src;
   pic=await compressImage(pic);
   btn.disabled=true; btn.textContent='جاري الحفظ...';
@@ -166,7 +173,7 @@ async function saveProfile(){
   try{await fetch(API_BASE+'/api/me/update',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,pic})});}catch(e){}
   await new Promise(r=>setTimeout(r,800));
   renderProfile(); backToAccount();
-  const toast=document.getElementById('toast');toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3000);
+  showToast('تم حفظ التعديل بنجاح ✓');
   btn.disabled=false;btn.textContent='حفظ التعديل';
 }
 function goMyAds(){location.href=SITE_URL+'/?myads=1'}
@@ -174,4 +181,4 @@ function logout(){localStorage.removeItem('sellora_token');localStorage.removeIt
 init();
 </script>
 </body>
-</html>
+      </html>

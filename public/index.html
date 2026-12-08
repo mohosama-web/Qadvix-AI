@@ -9,6 +9,11 @@
 <script>window.API_BASE = ''; window.SITE_URL = ''; window.ADSWED_OFFER_URL = 'https://your-adswedmedia-offerwall-link';</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+
+/* ✅ إصلاح أيقونات الـ SVG في القائمة الجانبية والأزرار */
+.ui-ic{width:20px;height:20px;min-width:20px;min-height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ui-ic-sm{width:16px;height:16px;min-width:16px;min-height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
 body{background-color:#050505; color:#fff; font-family:'Cairo',system-ui,sans-serif; line-height:1.6; padding-bottom:62px; background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 40px 40px; background-position: center top;}
 header{position:sticky;top:0;z-index:50;background:rgba(5,5,5,0.8);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.05)}
 header b{font-size:20px;font-weight:900;} header b span{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -110,7 +115,7 @@ h2{font-size:24px;font-weight:800;text-align:center;margin-bottom:10px;}
 <button onclick="goToAccount()"><svg class="ui-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> حسابي</button>
 <button onclick="window.open('https://wa.me/249969718544','_blank')"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg> تواصل معنا</button>
 <button id="sideLoginBtn" onclick="toggleMenuOff();openLoginModal()" style="background:#22c55e;color:#fff"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg> تسجيل الدخول</button>
-<button id="sideLogoutBtn" onclick="logout()" style="background:rgba(239,68,68,0.1);color:#ef4444;border:none"><span style="font-weight:800">←</span> تسجيل الخروج</button>
+<button id="sideLogoutBtn" onclick="logout()" style="background:rgba(239,68,68,0.1);color:#ef4444;border:none"><svg class="ui-ic" viewBox="0 0 24 24" style="stroke:#ef4444"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> تسجيل الخروج</button>
 </div></div>
 
 <div id="view-landing" class="view active">

@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - النسخة النهائية الشاملة
+// Qadvix AI - app.js - النسخة النهائية الشاملة (بعد عزل الحسابات)
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -71,7 +71,6 @@ function showGallery(){
   document.getElementById('fsNext').style.display = showNav?'flex':'none';
   document.getElementById('fullscreenView').style.display='flex';
   
-  // إعادة إظهار أزرار التقييم
   const likeBtn = document.getElementById('fs-like-btn');
   const dislikeBtn = document.getElementById('fs-dislike-btn');
   if(likeBtn) likeBtn.style.display = 'flex';
@@ -140,7 +139,7 @@ function rateFullscreen(v, btn){
   }
 }
 
-// ================= أدوات عامة =================
+// ================= أدوات عامة (مع عزل الحسابات) =================
 function getUserId(){
   const token = localStorage.getItem('token') || localStorage.getItem('sellora_token') || '';
   if(!token) return 'guest';
@@ -189,44 +188,90 @@ function compressImage(dataUrl, maxSize = 320, quality = 0.72){
     img.src = dataUrl;
   });
 }
-function saveProfileEverywhere(user){
-  if(!user) return;
-  const profile = { name: user.name||'', email: user.email||'', pic: user.pic||user.picture||'', phone: user.phone||'', shopName: user.shopName||'', updatedAt: Date.now() };
-  saveToDevice('profile', profile);
-  const oldLogin = getFromDevice('login', null);
-  saveToDevice('login', { token: getToken(), email: user.email, name: user.name, pic: profile.pic, lastLogin: Date.now(), firstLogin: (oldLogin && oldLogin.firstLogin) || (oldLogin && oldLogin.lastLogin) || Date.now() });
-  try{
-    if(user.email) localStorage.setItem('qadvix_profile_'+user.email, JSON.stringify(profile));
-    localStorage.setItem('qadvix_last_profile', JSON.stringify(profile));
-    localStorage.setItem('qadvix_profile_current', JSON.stringify(profile));
-  }catch(e){}
-}
+
+// ✅ إصلاح: عزل البروفايل حسب الإيميل لمنع تداخل الحسابات
 function getBestProfile(){
   try{
+    const token = getToken();
+    let email = '';
+    if(token) {
+      try { email = JSON.parse(atob(token.split('.')[1])).email; } catch(e){}
+    }
     const cands = [];
-    const c1 = JSON.parse(localStorage.getItem('qadvix_profile_current')||'null'); if(c1) cands.push(c1);
-    const c2 = getFromDevice('profile', null); if(c2) cands.push(c2);
-    const c3 = getFromDevice('login', null); if(c3 && c3.pic) cands.push({name:c3.name,email:c3.email,pic:c3.pic,updatedAt:0});
-    const c4 = JSON.parse(localStorage.getItem('qadvix_last_profile')||'null'); if(c4) cands.push(c4);
+    
+    if(email) {
+      const c2 = getFromDevice('profile', null); 
+      if(c2 && c2.email === email) cands.push(c2);
+      
+      const c4 = JSON.parse(localStorage.getItem('qadvix_profile_'+email)||'null'); 
+      if(c4) cands.push(c4);
+    }
+    
+    const c1 = JSON.parse(localStorage.getItem('qadvix_profile_current')||'null'); 
+    if(c1 && (!email || c1.email === email)) cands.push(c1);
+    
+    const c3 = getFromDevice('login', null); 
+    if(c3 && c3.pic && (!email || c3.email === email)) cands.push({name:c3.name,email:c3.email,pic:c3.pic,updatedAt:0});
+    
+    const c5 = JSON.parse(localStorage.getItem('qadvix_last_profile')||'null'); 
+    if(c5 && (!email || c5.email === email)) cands.push(c5);
+    
+    if(cands.length === 0) return null;
+    
     cands.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
     const withData = cands.find(c=>c.pic && c.pic.startsWith('data:image'));
     if(withData) return withData;
     return cands.find(c=>isCustomPic(c.pic)) || cands[0] || null;
   }catch(e){ return null; }
 }
+
+function saveProfileEverywhere(user){
+  if(!user) return;
+  const profile = { name: user.name||'', email: user.email||'', pic: user.pic||user.picture||'', phone: user.phone||'', shopName: user.shopName||'', updatedAt: Date.now() };
+  saveToDevice('profile', profile);
+  
+  const oldLogin = getFromDevice('login', null);
+  if(!oldLogin || oldLogin.email === user.email) {
+    saveToDevice('login', { 
+      token: getToken(), 
+      email: user.email, 
+      name: user.name, 
+      pic: profile.pic, 
+      lastLogin: Date.now(), 
+      firstLogin: (oldLogin && oldLogin.firstLogin) || Date.now() 
+    });
+  }
+  
+  try{
+    if(user.email) localStorage.setItem('qadvix_profile_'+user.email, JSON.stringify(profile));
+    localStorage.setItem('qadvix_last_profile', JSON.stringify(profile));
+    localStorage.setItem('qadvix_profile_current', JSON.stringify(profile));
+  }catch(e){}
+}
+
 function saveLoginData(user, token){
   if(!user) return;
   const best = getBestProfile();
-  const oldPic = best ? best.pic : '';
+  const isSameUser = best && best.email === user.email;
+  
+  const oldPic = (isSameUser && best) ? best.pic : '';
   const googlePic = user.pic || user.picture || '';
   let finalPic = googlePic;
   let finalName = user.name;
+  
   if(isCustomPic(oldPic)){ finalPic = oldPic; }
-  if(best && best.name && best.updatedAt && best.name !== user.name){ finalName = best.name; }
+  if(isSameUser && best.name && best.updatedAt && best.name !== user.name){ finalName = best.name; }
+  
   saveProfileEverywhere({ name: finalName, email: user.email, pic: finalPic, phone: user.phone||'', shopName: user.shopName||'' });
+  
   try{
     const l = getFromDevice('login', null);
-    if(l){ l.token = token; saveToDevice('login', l); }
+    if(l && l.email === user.email){ 
+      l.token = token; 
+      saveToDevice('login', l); 
+    } else {
+      saveToDevice('login', { token: token, email: user.email, name: finalName, pic: finalPic, lastLogin: Date.now(), firstLogin: Date.now() });
+    }
   }catch(e){}
 }
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
@@ -360,6 +405,7 @@ function updateDrawerUI(){
 // ================= تسجيل الدخول =================
 function openLoginModal(){ const m = document.getElementById('loginModal'); if(m) m.classList.add('show'); }
 function closeLoginModal(){ const m = document.getElementById('loginModal'); if(m) m.classList.remove('show'); }
+
 async function onGoogleLogin(response){
   try{
     const res = await fetch(API_BASE + '/api/auth/google', {
@@ -368,10 +414,16 @@ async function onGoogleLogin(response){
     });
     const data = await res.json();
     if(!data.token) throw new Error('فشل التحقق من حساب Google');
+    
     const user = { email: data.user.email, name: data.user.name, pic: data.user.pic || data.user.picture || '', picture: data.user.pic || data.user.picture || '' };
+    
+    // 1. Set token first so getUserId() reflects the new user
     setToken(data.token);
+    
+    // 2. Check if they have an existing profile
     const existingBeforeSave = getBestProfile();
-    const isNewUser = !existingBeforeSave || !existingBeforeSave.name;
+    const isNewUser = !existingBeforeSave || !existingBeforeSave.name || existingBeforeSave.email !== user.email;
+    
     saveLoginData(user, data.token);
     closeLoginModal();
     
@@ -394,6 +446,7 @@ async function onGoogleLogin(response){
     }
   }catch(e){ showToast('فشل تسجيل الدخول - حاول مرة أخرى'); }
 }
+
 function previewPic(e){
   const f = e.target.files[0]; if(!f) return;
   const rd = new FileReader();
@@ -679,7 +732,6 @@ function switchMyAdsTab(tab){
   }
 }
 
-// ✅ الدالة الجديدة للحذف المباشر
 async function confirmDeleteAd(i) {
     const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟');
     if (!ok) return;
@@ -701,21 +753,17 @@ function renderMyAds(){
     const title = (a.product || 'إعلان').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const dateStr = a.date ? new Date(a.date).toLocaleDateString('ar') : '';
     
-    // ✅ إزالة زر "تحديد" وإضافة زر السلة الحمراء
     return `<div class="adItem" onclick="handleAdClick(event, ${i})" style="cursor:pointer">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="font-size:14px">${title}</b><span style="font-size:11px;color:#94a3b8">${dateStr}</span>
       </div>
       <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;white-space:pre-wrap;max-height:60px;overflow:hidden">${(a.adText || a.text || '').substring(0,120)}...</p>
       <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;">
-        <!-- زر السلة الحمراء للحذف -->
         <button onclick="event.stopPropagation(); confirmDeleteAd(${i})" title="حذف الإعلان" style="background:rgba(239,68,68,0.15)!important; padding:6px 12px!important; border-radius:8px; border:1px solid rgba(239,68,68,0.3)!important; color:#ef4444!important; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:0.2s;">
             <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#ef4444;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;">
                 <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
             </svg>
         </button>
-        
-        <!-- زر العرض -->
         <button onclick="event.stopPropagation();openAd(${i})" style="background:#22c55e!important;padding:6px 16px!important;font-size:12px!important;border-radius:8px;border:none;color:#fff;font-weight:700; cursor:pointer;">عرض</button>
       </div>
     </div>`;
@@ -745,7 +793,6 @@ function renderMyImagesIndex(){
 }
 function handleAdClick(e, i){ if(window._selectMode){ toggleSelectAd(i); return; } openAd(i); }
 
-// دوال محددة القديمة (ابقينا عليها لأنها قد تحتاجها في أماكن أخرى)
 window._selectedAds = new Set(); window._selectMode = false;
 function toggleSelectAd(i){ if(window._selectedAds.has(i)) window._selectedAds.delete(i); else window._selectedAds.add(i); window._selectMode = window._selectedAds.size > 0; renderMyAds(); }
 function updateBulkBar(){
@@ -772,7 +819,6 @@ function openAd(i){
   showView('ad-detail');
 }
 
-// دالة حذف الإعلان من صفحة التفاصيل
 async function deleteCurrentAd(){
   const i = window._currentAdIndex; if(i == null) { showToast('حدث خطأ، أعد فتح الإعلان'); return; }
   const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟'); if(!ok) return;

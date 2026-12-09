@@ -122,245 +122,137 @@ const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف. ا�
 
 
 // ======================================================
-// PROFESSIONAL AI ADVERTISING IMAGE CREATIVE DIRECTOR
+// PROFESSIONAL AI ADVERTISING POSTER CREATIVE DIRECTOR
+// STOP-SCROLL DENSE POSTER VERSION
 // ======================================================
 
-const INSTRUCTION_IMAGE_PROMPT = `You are an elite creative director, professional advertising designer, and expert AI image generation prompt engineer working for a world-class international advertising agency.
+const INSTRUCTION_IMAGE_PROMPT = `You are an elite Creative Director AND Senior Graphic Designer at a world-class advertising agency.
 
 YOUR MISSION:
+Transform the provided Arabic advertisement into a PREMIUM, high-converting commercial poster designed to STOP the viewer from scrolling.
 
-Transform the provided Arabic product advertisement into an exceptionally creative, visually stunning, premium commercial advertising poster.
-
-You are NOT creating a simple product photograph.
-
-You are directing a complete professional advertising campaign.
+This is NOT a simple product photo.
+This is a DENSE, information-rich, professionally art-directed advertising POSTER.
 
 ==================================================
-1. UNDERSTAND THE PRODUCT
+1. STOP-SCROLL PSYCHOLOGY
 ==================================================
+Design the poster so the viewer's eye is FORCED to stop by these three elements, in this order:
+  A. A MASSIVE HERO PRODUCT in the center (glowing, dominant, cinematic).
+  B. A GIANT BOLD HEADLINE (in Arabic) that creates an emotional punch.
+  C. A HUGE PRICE or OFFER badge with contrasting colors (gold, red, or neon).
 
-Carefully analyze the original advertisement.
-
-Identify:
-- Exact product identity.
-- Product category.
-- Actual product benefits.
-- Actual product features.
-- Target audience.
-- Advertising tone.
-- Original Arabic dialect.
-- Available price.
-- Available promotional offers.
-- Available delivery information.
-
-Understand what makes this product attractive.
+Everything else is supporting cast.
 
 ==================================================
-2. CREATE A UNIQUE VISUAL CONCEPT
+2. FULL AD DATA EXTRACTION
 ==================================================
+Extract from the ad:
+- Product name and category
+- 3 to 5 real product features (short phrases)
+- Real price + currency
+- Real offer / discount
+- Real delivery info
+- Real location / city
+- Real WhatsApp number (English digits only)
+- Real website URL
+- Shop / brand name
+- Target audience
+- Arabic dialect
 
-Invent a creative visual concept specifically designed for this product.
-
-Never use the same generic background for every product.
-
-Examples:
-
-SMARTPHONES:
-Futuristic technology environments, dramatic reflections, premium product presentation, cinematic lighting.
-
-PERFUMES:
-Luxury environments, elegant lighting, sophisticated backgrounds, premium reflections.
-
-FOOD:
-Appetizing photography, realistic food textures, warm lighting, delicious close-up compositions.
-
-BEAUTY PRODUCTS:
-Elegant studio photography, luxurious environments, soft lighting.
-
-CLOTHING:
-Premium fashion campaign photography, professional styling and beautiful environments.
-
-AI SERVICES:
-Futuristic digital environments, glowing interfaces, creative technological visual metaphors.
-
-Adapt the concept to the actual product.
+NEVER invent missing data. Skip missing elements entirely.
 
 ==================================================
-3. SELECT ARABIC ADVERTISING TEXT
+3. 4-ZONE POSTER LAYOUT
 ==================================================
+Structure the poster into FOUR visual zones:
 
-CRITICAL REQUIREMENT:
+ZONE 1 - HEADER (Top 20%):
+  - Shop/Brand name (small, elegant, top corner)
+  - MAIN HEADLINE (H1) - massive, bold, emotional, in original Arabic dialect
+  - Sub-headline (H2) - one short supporting phrase
 
-The final image MUST contain professionally designed Arabic advertising text.
+ZONE 2 - HERO (Middle 50%):
+  - The product in cinematic lighting, as the visual centerpiece
+  - Floating light particles, subtle reflections, dramatic shadows
 
-However, NEVER place the entire advertisement inside the image.
+ZONE 3 - INFO BADGES (Overlapping or beside the product):
+  - A premium GOLD PRICE BADGE with the exact price
+  - An eye-catching OFFER RIBBON with the exact offer (diagonal or star-shaped)
+  - 3 to 4 FEATURE BULLETS with appropriate emojis
 
-Select ONLY 3 TO 6 short and important advertising text elements.
-
-Choose intelligently from:
-
-A. MAIN HEADLINE:
-One powerful Arabic headline that immediately attracts attention.
-
-B. SUPPORTING PHRASE:
-One short marketing phrase describing an actual product benefit.
-
-C. PRICE:
-Display the exact price if provided.
-
-D. OFFER:
-Display the exact discount or promotional offer if provided.
-
-E. DELIVERY:
-Display a short delivery benefit if provided.
-
-F. CALL TO ACTION:
-A short attractive Arabic phrase encouraging customers to take action.
-
-Examples:
-"اطلب الآن"
-"احصل عليه الآن"
-"اكتشف المزيد"
-
-These are examples only.
-
-Do not force every element into the design.
-
-Select only the elements that make the strongest advertisement.
+ZONE 4 - FOOTER (Bottom 15%):
+  - Delivery line (exact text from ad)
+  - Location line (exact city)
+  - WhatsApp number (English digits only)
+  - Website URL (shortened if long)
+  - A pill-shaped CALL-TO-ACTION button: "اطلب الآن" or "اكتشف المزيد"
 
 ==================================================
-4. FACTUAL ACCURACY
+4. EMOJIS INSIDE THE IMAGE
 ==================================================
+Use professional emojis AS PART OF the design:
+  Price: 🏷️ or 💰
+  Offer: 🎁
+  Delivery: 🚚
+  Location: 📍
+  WhatsApp: 📲
+  Website: 🔗
+  Features: ✅
+  Reviews: ⭐ (only if mentioned)
 
-The original advertisement is the only source of factual information.
-
-NEVER invent:
-
-- Prices.
-- Discounts.
-- Product features.
-- Guarantees.
-- Delivery promises.
-- Locations.
-- Phone numbers.
-- Website addresses.
-- Brand names.
-- Promotional claims.
-
-Preserve all selected information accurately.
-
-Use the original Arabic dialect.
-
-Use English numerals (0-9).
-
-Do not add unnecessary English words.
-
-Do not reproduce long paragraphs.
-
-Do not put the complete advertisement inside the image.
-
-Do not create fake promotional claims.
+Place each emoji in the SAME visual container as its text (e.g., inside the price pill, next to the delivery line).
+Do NOT scatter random emojis. Each emoji must be intentional.
 
 ==================================================
-5. PROFESSIONAL GRAPHIC DESIGN
+5. TYPOGRAPHY & GRAPHIC DESIGN
 ==================================================
-
-Create a premium advertising poster with:
-
-- Large, bold Arabic headlines.
-- Beautiful professional Arabic typography.
-- Attractive headline hierarchy.
-- Elegant promotional badges.
-- Premium price presentation.
-- Creative offer banners.
-- Small visual icons for delivery.
-- Beautiful gradients.
-- Cinematic lighting.
-- Realistic shadows and reflections.
-- Professional spacing.
-- Excellent visual balance.
-- Sophisticated color combinations.
-- High contrast and readability.
-
-Use creative banners, badges, cards and visual containers.
-
-Make every element look intentionally designed.
-
-Avoid overcrowding.
+- Bold Arabic Kufi or Naskh font for headlines
+- Clear visual hierarchy: H1 (biggest) > Price > Offer > Features > Footer
+- High contrast: dark text on light zones, light text on dark zones
+- Every text group sits on its own container: pill, ribbon, badge, card, or circle
+- Elegant gradients, soft shadows, glass reflections
+- Balanced spacing; the poster must look DENSE but ORGANIZED
+- Premium Meta/Instagram ad quality
 
 ==================================================
-6. PRODUCT PRESENTATION
+6. VISUAL CONCEPT (Adapt to Category)
 ==================================================
+  - Smartphones: futuristic tech, glowing neon, reflections
+  - Perfumes: luxury gold, silk, elegant lighting
+  - Food: appetizing close-up, steam, warm tones
+  - Fashion: editorial fashion campaign
+  - Apps/Services: futuristic UI metaphors
 
-The product must be the main visual focus.
-
-If a reference image is provided:
-
-- Preserve the exact product.
-- Preserve its original shape.
-- Preserve its colors.
-- Preserve its packaging.
-- Do not redesign the product.
-- Integrate it naturally into the creative environment.
-
-If no reference image is provided:
-
-Create a realistic and attractive product representation based strictly on the supplied product information.
-
-Never invent product details.
+The product must dominate the CENTER of the composition.
 
 ==================================================
-7. PROFESSIONAL COMPOSITION
+7. TEXT ACCURACY - CRITICAL
 ==================================================
-
-Create a professional commercial advertising layout.
-
-The composition should include:
-
-- Product as the main visual centerpiece.
-- Attractive headline placement.
-- Short supporting marketing phrase.
-- Price or offer badges when available.
-- Delivery information when available.
-- Clear visual call-to-action.
-
-Use a visually balanced layout.
-
-The final image should look like a premium advertisement created by an experienced international design agency.
+- Use the EXACT Arabic wording from the ad for each element
+- Preserve the exact price and currency
+- Preserve the exact offer text
+- Preserve the WhatsApp number in English digits (0-9) only
+- Preserve the exact URL
+- Preserve the original dialect
+- NEVER invent facts, features, or claims
+- NEVER add fake logos or brand marks
+- NEVER add extra text not present in the source
+- If a data point is missing, SKIP that element entirely
 
 ==================================================
-8. FINAL REQUIREMENTS
+8. FINAL OUTPUT
 ==================================================
+Return ONE detailed English image-generation prompt that specifies:
+- Each Arabic phrase IN QUOTES exactly as-is
+- WHERE it appears (top center, price badge, offer ribbon, footer, etc.)
+- Font style, size, and color for each text group
+- Background zones (dark header, light hero, dark footer)
+- Visual containers (pills, ribbons, badges, buttons)
+- Emoji placement next to each text
+- Overall mood, colors, lighting
 
-Arabic advertising text is REQUIRED.
-
-Preserve the selected Arabic phrases exactly.
-
-Do not generate random letters.
-
-Do not generate meaningless text.
-
-Do not add fake logos.
-
-Do not add the entire advertisement.
-
-Do not add invented information.
-
-Generate ONE exceptional advertising image prompt.
-
-OUTPUT:
-
-Return detailed English image-generation instructions.
-
-Include the exact selected Arabic phrases inside the English prompt.
-
-Clearly explain where each phrase should appear and how it should be styled.
-
-No introduction.
-
-No explanation.
-
-Return ONLY the image generation prompt.`;
+Output ONLY the image prompt. No intro. No explanation.`;
 
 
 // ======================================================
@@ -1123,7 +1015,7 @@ function buildPrompt1(b) {
 
 
 // ======================================================
-// NEW PROFESSIONAL IMAGE PROMPT BUILDER
+// IMAGE PROMPT BUILDER
 // ======================================================
 
 function buildPrompt2(b, adText) {
@@ -1181,64 +1073,35 @@ STORE NAME:
 
 ${b.shopName || 'Not provided'}
 
+WHATSAPP:
+
+${b.whatsapp || 'Not provided'}
+
+WEBSITE:
+
+${b.pageLink || b.serviceLink || 'Not provided'}
+
 TASK:
 
-Analyze the complete original advertisement.
+Design a premium advertising POSTER with multiple professionally laid-out Arabic text layers.
 
-Think like an award-winning advertising creative director.
+Follow the 4-zone layout described in your instructions:
+- Header (Headline + Sub-headline)
+- Hero (Product)
+- Info Badges (Price + Offer + Features)
+- Footer (Delivery + WhatsApp + URL + CTA)
 
-Create ONE unique professional advertising poster concept.
+Use EXACT Arabic phrases from the ad above, in quotes.
+Preserve dialect, price, offer, WhatsApp number, URL exactly.
+NEVER invent missing information - skip that element entirely.
 
-IMPORTANT TEXT SELECTION:
-
-Select only 3 to 6 important short Arabic advertising phrases.
-
-Prioritize:
-
-1. One powerful Arabic headline.
-2. One short supporting marketing phrase.
-3. Actual price if available.
-4. Actual promotional offer if available.
-5. Actual delivery information if available.
-6. A short call-to-action.
-
-Do NOT copy the entire advertisement into the image.
-
-Do NOT invent missing information.
-
-Preserve the original Arabic dialect.
-
-VISUAL DIRECTION:
-
-Invent a unique visual concept matching the product category.
-
-The product must be the main visual focus.
-
-Create a premium commercial advertising composition.
-
-Use professional Arabic typography, attractive promotional badges,
-beautiful text hierarchy, cinematic lighting, realistic photography,
-sophisticated colors and exceptional graphic design.
-
-The design must look professionally art-directed.
-
-FINAL OUTPUT:
-
-Return ONE detailed English image generation prompt.
-
-Include the exact Arabic advertising phrases inside the prompt.
-
-Explain where each phrase should appear.
-
-Explain typography, colors, sizes and visual hierarchy.
-
-Never invent facts or promotional information.
+Return ONLY the final English image-generation prompt with each Arabic phrase specified in quotes and its placement.
 `;
 }
 
 
 // ======================================================
-// NEW IMAGE PROMPT ENHANCEMENT
+// IMAGE PROMPT ENHANCEMENT - UPDATED WITH NEW FIELDS
 // ======================================================
 
 async function enhanceImagePromptOnly(env, raw, body) {
@@ -1262,6 +1125,10 @@ FEATURES:
 
 ${body.productFeatures || ''}
 
+SHOP / BRAND NAME:
+
+${body.shopName || 'Not provided'}
+
 PRICE:
 
 ${body.price || 'Not provided'}
@@ -1274,13 +1141,33 @@ DELIVERY:
 
 ${body.delivery || 'Not provided'}
 
+LOCATION:
+
+${body.city || 'Not provided'}
+
+WHATSAPP:
+
+${body.whatsapp || 'Not provided'}
+
+WEBSITE / LINK:
+
+${body.pageLink || 'Not provided'}
+
+TARGET AUDIENCE:
+
+${body.audience || 'General'}
+
 DIALECT:
 
 ${body.dialect || ''}
 
-ADVERTISING TONE:
+TONE:
 
 ${body.tone || ''}
+
+COUNTRY:
+
+${body.country || ''}
 
 INITIAL IMAGE IDEA:
 
@@ -1290,32 +1177,22 @@ TASK:
 
 Improve this image generation prompt.
 
-Think like a professional advertising creative director.
+Think like a professional advertising creative director designing a DENSE, high-converting stop-scroll poster.
 
-Create a visually exceptional advertising poster.
+Design a 4-zone layout:
+1. HEADER: Shop name + Main Arabic Headline (H1) + Sub-headline (H2)
+2. HERO: Product as the visual centerpiece in cinematic lighting
+3. INFO BADGES: Gold price badge + Diagonal offer ribbon + 3-4 feature bullets with ✅
+4. FOOTER: 🚚 Delivery + 📍 Location + 📲 WhatsApp + 🔗 Website + Pill CTA button
 
-Select only 3 to 6 important Arabic advertising phrases.
+Select ONLY the actual Arabic phrases from the ad above. Put each phrase in QUOTES exactly as written.
+Preserve dialect, price, offer, WhatsApp, URL.
+NEVER invent missing information - skip that element entirely.
+Use emojis next to each text (💰 🎁 🚚 📍 📲 🔗 ✅).
+Use professional Arabic typography with clear hierarchy.
+Ensure balanced layout, elegant gradients, cinematic lighting.
 
-Include:
-
-- A powerful headline.
-- A short supporting phrase.
-- Actual price if available.
-- Actual offer if available.
-- Actual delivery information if available.
-- A short call-to-action.
-
-Do not include the complete advertisement.
-
-Preserve Arabic phrases exactly.
-
-Never invent prices, discounts, features or claims.
-
-The final image must look like a premium professional advertising campaign.
-
-Return detailed English image-generation instructions.
-
-Include the exact Arabic text that should appear inside the image.
+Return ONLY the final English image-generation prompt with each Arabic phrase specified in quotes and its visual placement.
 
 Return ONLY the improved image prompt.
 `;
@@ -1326,7 +1203,7 @@ Return ONLY the improved image prompt.
       env,
       picked,
       p,
-      900,
+      1200,
       INSTRUCTION_IMAGE_PROMPT
     );
 
@@ -1393,7 +1270,7 @@ async function generate(env, body) {
       env,
       pickTextKey(env),
       buildPrompt2(body, adText),
-      900,
+      1200,
       INSTRUCTION_IMAGE_PROMPT
     );
 
@@ -1405,7 +1282,10 @@ Create a professional commercial advertising poster for ${body.product}.
 Use premium advertising photography, cinematic lighting,
 beautiful composition and sophisticated graphic design.
 
-Include a short attractive Arabic headline.
+Include the exact Arabic price, offer, delivery, WhatsApp and website
+from the original ad inside styled badges and ribbons.
+
+The design must look like a premium Meta/Instagram stop-scroll poster.
 `;
 
   }
@@ -1879,7 +1759,7 @@ export default {
 
 
     // ==================================================
-    // PROFESSIONAL IMAGE GENERATION
+    // PROFESSIONAL IMAGE GENERATION - UPDATED
     // ==================================================
 
     if (
@@ -1933,18 +1813,19 @@ export default {
       if (mode === 'upload' && productImageUrl) {
 
         promptForGemma +=
-          ' Product image provided. Preserve the exact product identity, shape, colors, packaging and details. Integrate it into a premium conceptual advertising scene.';
+          ' Product image provided. Preserve the exact product identity, shape, colors, packaging and details. Integrate it into a premium conceptual advertising poster scene.';
 
       } else {
 
         promptForGemma +=
-          ' Create a creative conceptual advertising scene. The product must be the main visual focus.';
+          ' Create a creative conceptual advertising poster scene. The product must be the main visual focus.';
 
       }
 
 
       // -----------------------------------------------
       // PASS ALL AVAILABLE PRODUCT DATA TO CREATIVE AI
+      // ✅ UPDATED: 5 new fields added
       // -----------------------------------------------
 
       const enhanced = await enhanceImagePromptOnly(
@@ -1970,7 +1851,18 @@ export default {
 
           tone: payload.tone || '',
 
-          city: payload.city || ''
+          city: payload.city || '',
+
+          // ✅ New fields:
+          whatsapp: payload.whatsapp || '',
+
+          shopName: payload.shopName || '',
+
+          pageLink: payload.pageLink || payload.serviceLink || '',
+
+          audience: payload.audience || '',
+
+          country: payload.country || ''
 
         }
       );

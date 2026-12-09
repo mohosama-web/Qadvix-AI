@@ -9,8 +9,6 @@
 <script>window.API_BASE = ''; window.SITE_URL = ''; window.ADSWED_OFFER_URL = 'https://your-adswedmedia-offerwall-link';</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-/* ✅ إصلاح أيقونات الـ SVG */
 .ui-ic{width:20px;height:20px;min-width:20px;min-height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .ui-ic-sm{width:16px;height:16px;min-width:16px;min-height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
@@ -52,7 +50,6 @@ h2{font-size:24px;font-weight:800;text-align:center;margin-bottom:10px;}
 .backBtn{background:transparent!important;color:#94a3b8!important;border:none!important;padding:10px 0!important;font-size:14px!important;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:15px;transition:.2s}
 .backBtn:hover{color:#fff!important}
 
-/* ✅ تصميم حقول الفورم ورسائل الخطأ */
 .formWrap{background:rgba(26,31,58,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:24px;backdrop-filter:blur(10px)}
 .formWrap h3{font-size:20px;text-align:center;margin-bottom:5px;font-weight:800}
 .formWrap .trial{font-size:13px;text-align:center;color:#34d399;margin-bottom:20px;background:rgba(52,211,153,0.1);padding:6px;border-radius:8px;display:inline-block;width:100%}
@@ -258,6 +255,17 @@ h2{font-size:24px;font-weight:800;text-align:center;margin-bottom:10px;}
   <button class="btn-secondary" style="background:rgba(239,68,68,0.1);color:#ef4444;border-color:rgba(239,68,68,0.2)" onclick="deleteCurrentAd()">حذف الإعلان</button>
 </section></div>
 
+<!-- ✅ صفحة التعديل اليدوي الجديدة -->
+<div id="view-edit-ad-manual" class="view"><section>
+  <button class="backBtn" onclick="goBackSmart()">← رجوع</button>
+  <h2 style="text-align:right; margin-bottom:15px;">تعديل يدوي للإعلان</h2>
+  <div class="formWrap">
+    <p class="sub" style="text-align:right; margin-bottom:15px;">يمكنك تعديل النص، إضافة جمل، أو حذف ما لا يعجبك.</p>
+    <textarea id="manualAdText" style="width:100%; min-height:400px; background:#0a0f1e; border:1px solid #334155; color:#fff; padding:16px; border-radius:12px; font-size:16px; line-height:1.8; resize:vertical; font-family:'Cairo',sans-serif; outline:none; transition:.2s;" onfocus="this.style.borderColor='#3b82f6'; this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.2)'" onblur="this.style.borderColor='#334155'; this.style.boxShadow='none'"></textarea>
+    <button class="btn-primary" style="margin-top:20px;" onclick="saveManualEdit()">حفظ التعديل ✅</button>
+  </div>
+</section></div>
+
 <div id="trialDoneBox" style="display:none;text-align:center;padding:20px;background:rgba(239,68,68,0.1);margin:16px;border-radius:16px"><b style="color:#ef4444">انتهت تجربتك</b><button class="btn-primary" onclick="openLoginModal()">تسجيل الدخول</button></div>
 <div id="loginModal" class="modal"><div class="modalBox"><button class="modalCloseX" onclick="closeLoginModal()">X</button><h3>مرحباً بك</h3><div id="g_id_onload" data-client_id="254455095373-bk4t0da31h36uboqbu0022g22e8snfe3.apps.googleusercontent.com" data-callback="onGoogleLogin" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_blue" data-text="signin_with" data-size="large" style="display:flex;justify-content:center"></div></div></div>
 <div id="feedbackBox" class="modal"><div class="modalBox"><button class="modalCloseX" onclick="closeFeedback()">X</button><h3 id="feedbackTitle" style="margin-bottom:10px">لماذا لم يعجبك الإعلان؟</h3><textarea id="feedbackText" placeholder="أكتب ملاحظتك" style="width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:10px;font-family:'Cairo',sans-serif"></textarea><button class="btn-primary" onclick="submitFeedback()">إرسال</button></div></div>
@@ -326,7 +334,7 @@ function validateStep(stepNum) {
 }
 
 function nextStep(step) {
-    if (!validateStep(currentStep)) return; // منع الانتقال إذا كان هناك خطأ
+    if (!validateStep(currentStep)) return;
     
     currentStep = step;
     document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
@@ -353,7 +361,6 @@ function handleFormBack() {
     } 
 }
 
-// زر التوليد النهائي - يفحص كل الخطوات قبل الإرسال
 function submitAdFinal() {
     const v1 = validateStep(1);
     const v2 = validateStep(2);
@@ -361,12 +368,11 @@ function submitAdFinal() {
     
     if (v1 && v2 && v4) {
         if (typeof submitCreate === 'function') {
-            submitCreate(); // استدعاء دالة التوليد من app.js
+            submitCreate(); 
         } else {
             document.getElementById('adForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
         }
     } else {
-        // الرجوع للخطوة التي بها الخطأ
         if (!v1) {
             currentStep = 1;
             document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));

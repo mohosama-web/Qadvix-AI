@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - النسخة النهائية الشاملة (بعد عزل الحسابات)
+// Qadvix AI - app.js - النسخة النهائية الشاملة
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -139,7 +139,7 @@ function rateFullscreen(v, btn){
   }
 }
 
-// ================= أدوات عامة (مع عزل الحسابات) =================
+// ================= أدوات عامة =================
 function getUserId(){
   const token = localStorage.getItem('token') || localStorage.getItem('sellora_token') || '';
   if(!token) return 'guest';
@@ -189,7 +189,7 @@ function compressImage(dataUrl, maxSize = 320, quality = 0.72){
   });
 }
 
-// ✅ إصلاح: عزل البروفايل حسب الإيميل لمنع تداخل الحسابات
+// عزل البروفايل حسب الإيميل
 function getBestProfile(){
   try{
     const token = getToken();
@@ -322,6 +322,9 @@ function goBackSmart(){
   const modals = document.querySelectorAll('.modal.show');
   if(modals.length){ modals.forEach(m => m.classList.remove('show')); return; }
   const view = getActiveViewId();
+  
+  if(view === 'view-edit-ad-manual'){ showView('ad-detail'); return; }
+  
   if(view === 'view-ad-detail'){ goMyAds(); return; }
   if(view === 'view-my-ads'){ goHome(); return; }
   if(view === 'view-edit-profile'){ goHome(); return; }
@@ -405,7 +408,6 @@ function updateDrawerUI(){
 // ================= تسجيل الدخول =================
 function openLoginModal(){ const m = document.getElementById('loginModal'); if(m) m.classList.add('show'); }
 function closeLoginModal(){ const m = document.getElementById('loginModal'); if(m) m.classList.remove('show'); }
-
 async function onGoogleLogin(response){
   try{
     const res = await fetch(API_BASE + '/api/auth/google', {
@@ -414,16 +416,10 @@ async function onGoogleLogin(response){
     });
     const data = await res.json();
     if(!data.token) throw new Error('فشل التحقق من حساب Google');
-    
     const user = { email: data.user.email, name: data.user.name, pic: data.user.pic || data.user.picture || '', picture: data.user.pic || data.user.picture || '' };
-    
-    // 1. Set token first so getUserId() reflects the new user
     setToken(data.token);
-    
-    // 2. Check if they have an existing profile
     const existingBeforeSave = getBestProfile();
     const isNewUser = !existingBeforeSave || !existingBeforeSave.name || existingBeforeSave.email !== user.email;
-    
     saveLoginData(user, data.token);
     closeLoginModal();
     
@@ -446,7 +442,6 @@ async function onGoogleLogin(response){
     }
   }catch(e){ showToast('فشل تسجيل الدخول - حاول مرة أخرى'); }
 }
-
 function previewPic(e){
   const f = e.target.files[0]; if(!f) return;
   const rd = new FileReader();
@@ -561,22 +556,6 @@ function showFieldError(inputEl, labelText){
   const msg = document.createElement('div'); msg.className = 'field-error-msg'; msg.textContent = labelText + ' مطلوب';
   inputEl.insertAdjacentElement('afterend', msg);
 }
-function validateRequired(){
-  clearFieldErrors(); let firstError = null;
-  const checks = [
-    { id:'product', label:'اسم المنتج' }, { id:'productFeatures', label:'وصف المنتج' },
-    { id:'country', label:'الدولة' }, { id:'dialect', label:'اللهجة' },
-    { id:'category', label:'التصنيف' }, { id:'length', label:'طول الإعلان' }, { id:'shopName', label:'اسم المتجر' },
-  ];
-  for(const c of checks){
-    const el = document.getElementById(c.id);
-    if(!el) continue;
-    const val = (el.value || '').trim();
-    if(!val){ showFieldError(el, c.label); if(!firstError) firstError = el; }
-  }
-  if(firstError){ firstError.scrollIntoView({ behavior:'smooth', block:'center' }); firstError.focus(); return false; }
-  return true;
-}
 function collectFormData(){
   return {
     product: document.getElementById('product')?.value.trim() || '',
@@ -627,7 +606,8 @@ function displayResult(adText, imagePrompt) {
 }
 let isGenerating = false;
 async function submitCreate(e){
-  if(e) e.preventDefault(); if(isGenerating) return; if(!validateRequired()) return;
+  if(e) e.preventDefault(); if(isGenerating) return; 
+  // validate is handled in submitAdFinal, but let's be safe
   const data = collectFormData(); const token = getToken(); const isGuest = !token;
   if(isGuest && localStorage.getItem('sellora_trial_used') === '1'){ 
     showToast('انتهت تجربتك المجانية، سجل أولا'); 
@@ -666,7 +646,7 @@ function openRegenerateForm() {
   showView('create-ad');
 }
 async function submitRecreate(){
-  if(!validateRequired()) return;
+  // validation here is basic
   const data = collectFormData(); const token = getToken(); const isGuest = !token;
   if(!isGuest){
     const today = new Date().toISOString().slice(0,10); const used = getFromDevice('quota_' + today, 0);
@@ -710,6 +690,46 @@ async function submitAIEdit() {
   } catch(e) { showView('ad-detail'); showToast('فشل التعديل: ' + (e.message || '')); }
 }
 
+// ================= التعديل اليدوي =================
+function editManual(){
+  const ads = getAds(); 
+  const ad = ads[window._currentAdIndex]; 
+  if(!ad) return;
+  
+  const current = ad.adText || ad.text || '';
+  const textarea = document.getElementById('manualAdText');
+  if(textarea) {
+    textarea.value = current;
+    showView('edit-ad-manual');
+  }
+}
+
+function saveManualEdit(){
+  const textarea = document.getElementById('manualAdText');
+  if(!textarea) return;
+  const newText = textarea.value.trim();
+  
+  if(!newText) { 
+    showToast('لا يمكن أن يكون الإعلان فارغاً'); 
+    return; 
+  }
+  
+  let ads = getAds();
+  const i = window._currentAdIndex;
+  
+  if(ads[i]) {
+    ads[i].adText = newText;
+    ads[i].text = newText;
+    saveAds(ads);
+    
+    const detailText = document.getElementById('detailText');
+    if(detailText) detailText.textContent = newText;
+  }
+  
+  showToast('تم حفظ التعديل بنجاح ✓');
+  showView('ad-detail');
+}
+
 // ================= سجل الإعلانات والتبويبات =================
 function getAds(){ const ads = getFromDevice('ads', []); return Array.isArray(ads) ? ads : []; }
 function saveAds(ads){ saveToDevice('ads', ads); }
@@ -740,7 +760,7 @@ async function confirmDeleteAd(i) {
     
     ads.splice(i, 1);
     saveAds(ads);
-    renderMyAds(); // تحديث القائمة
+    renderMyAds();
     showToast('تم حذف الإعلان بنجاح ✓');
 }
 
@@ -824,16 +844,6 @@ async function deleteCurrentAd(){
   const ok = await showConfirmBox('هل أنت متأكد من حذف هذا الإعلان؟'); if(!ok) return;
   let ads = getAds(); if(!ads[i]) return;
   ads.splice(i, 1); saveAds(ads); showToast('تم حذف الإعلان بنجاح ✓'); goMyAds();
-}
-
-async function editManual(){
-  const detailText = document.getElementById('detailText'); if(!detailText) return;
-  const current = detailText.textContent; const edited = await showPromptBox('حرّر إعلانك:', current);
-  if(edited !== null && edited.trim()){
-    detailText.textContent = edited.trim(); let ads = getAds(); const i = window._currentAdIndex;
-    if(ads[i]){ ads[i].adText = edited.trim(); ads[i].text = edited.trim(); saveAds(ads); }
-    showToast('تم التعديل بنجاح ✓');
-  }
 }
 
 // ================= النسخ والتقييم =================

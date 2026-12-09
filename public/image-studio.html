@@ -98,11 +98,10 @@ textarea{resize:vertical;min-height:80px}
     <button class="fsBtn" onclick="editFromFullscreen()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
     <button class="fsBtn" onclick="downloadImage()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
     <button id="fs-dislike-btn" class="fsBtn" onclick="rateFullscreenImg(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
-    <button id="fs-like-btn" class="fsBtn" onclick="rateFullscreenImg(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+    <button id="fs-like-btn" class="fsBtn" onclick="rateFullscreenImg(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h-3"/></svg></button>
   </div>
 </div>
 
-<!-- نافذة الملاحظات للاستوديو -->
 <div id="feedbackBox" class="modal">
   <div class="modalBox">
     <button class="modalCloseX" onclick="document.getElementById('feedbackBox').style.display='none'">X</button>
@@ -170,9 +169,77 @@ async function generateImage(){
     const oldImg = document.getElementById('resultImage'); if(oldImg){ oldImg.src = imageUrl; oldImg.style.display = 'block'; }
     document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none';
     setCredits(getCredits() - 1);
+
+    // ✅ حفظ الصورة مع الإعلان - زي النص بالضبط - في جهاز المستخدم
+    try{
+      const savedImg = await saveImageWithAd(imageUrl);
+      if(savedImg){
+        lastImageUrl = savedImg;
+        const resImg = document.getElementById('resultImage');
+        if(resImg) resImg.src = savedImg;
+        img.src = savedImg;
+        showToast('تم حفظ الصورة في إعلاناتك ✓');
+      }
+    }catch(e){}
+
   }catch(e){ showToast('فشل توليد الصورة: ' + (e.message || '')); closeGenOverlay(); }
 }
 function closeGenOverlay(){ document.getElementById('genOverlay').style.display = 'none'; }
+
+// ✅ حفظ الصورة في نفس مكان حفظ النص - localStorage - في جهاز المستخدم
+async function saveImageWithAd(imageUrl){
+  try{
+    let blob;
+    if(imageUrl.startsWith('data:')){
+      const r = await fetch(imageUrl); blob = await r.blob();
+    } else {
+      const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(imageUrl);
+      const res = await fetch(proxyUrl);
+      if(!res.ok) return null;
+      blob = await res.blob();
+    }
+    const dataUrl = await new Promise((resolve)=>{
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const im = new Image();
+        im.onload = ()=>{
+          let w = im.width, h = im.height;
+          const max = 700;
+          if(w > max || h > max){
+            const r = Math.min(max / w, max / h);
+            w = Math.round(w * r); h = Math.round(h * r);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(im, 0, 0, w, h);
+          try{ resolve(c.toDataURL('image/jpeg', 0.72)); }catch(e){ resolve(reader.result); }
+        };
+        im.onerror = ()=> resolve(reader.result);
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(blob);
+    });
+    const key = `sellora_${getUserId()}_ads`;
+    const ads = JSON.parse(localStorage.getItem(key) || '[]');
+    const idx = ads.findIndex(a => String(a.date) === String(currentAdDate));
+    if(idx !== -1){
+      if(!ads[idx].payload) ads[idx].payload = {};
+      ads[idx].payload.generatedImage = dataUrl;
+      ads[idx].generatedImage = dataUrl;
+      localStorage.setItem(key, JSON.stringify(ads));
+      return dataUrl;
+    }
+    if(ads.length){
+      if(!ads[0].payload) ads[0].payload = {};
+      ads[0].payload.generatedImage = dataUrl;
+      ads[0].generatedImage = dataUrl;
+      localStorage.setItem(key, JSON.stringify(ads));
+      return dataUrl;
+    }
+    return null;
+  }catch(e){ return null; }
+}
+
 async function downloadImage(){
   if(!lastImageUrl){ showToast('يرجى إنشاء الصورة أولاً'); return; }
   if(lastImageUrl.startsWith('data:')){ const a = document.createElement('a'); a.href = lastImageUrl; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); return; }
@@ -202,7 +269,6 @@ function openFullscreenWith(src){
   if(!src) return; 
   document.getElementById('fullscreenImg').src = src; 
   document.getElementById('fullscreenView').style.display = 'flex'; 
-  
   const likeBtn = document.getElementById('fs-like-btn');
   const dislikeBtn = document.getElementById('fs-dislike-btn');
   if(likeBtn) likeBtn.style.display = 'flex';
@@ -210,15 +276,12 @@ function openFullscreenWith(src){
 }
 function closeFullscreen(){ document.getElementById('fullscreenView').style.display = 'none'; }
 function editFromFullscreen(){ closeFullscreen(); closeGenOverlay(); document.getElementById('editCard').scrollIntoView({ behavior:'smooth' }); document.getElementById('imagePrompt').focus(); }
-
 function rateFullscreenImg(v, btn) {
   const likeBtn = document.getElementById('fs-like-btn');
   const dislikeBtn = document.getElementById('fs-dislike-btn');
   if(likeBtn) likeBtn.style.display = 'none';
   if(dislikeBtn) dislikeBtn.style.display = 'none';
-  
   showToast('تم إرسال الملاحظات ✓');
-  
   if(v === -1) { 
     document.getElementById('feedbackBox').style.display='flex'; 
   }
@@ -229,7 +292,6 @@ function submitStudioFeedback() {
   document.getElementById('feedbackBox').style.display = 'none';
   document.getElementById('feedbackText').value = '';
 }
-
 document.addEventListener('DOMContentLoaded', async () => {
   updateCreditsUI();
   const params = new URLSearchParams(location.search); const adDate = params.get('adDate'); if(adDate) currentAdDate = parseInt(adDate);

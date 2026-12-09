@@ -98,7 +98,7 @@ textarea{resize:vertical;min-height:80px}
     <button class="fsBtn" onclick="editFromFullscreen()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
     <button class="fsBtn" onclick="downloadImage()"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
     <button id="fs-dislike-btn" class="fsBtn" onclick="rateFullscreenImg(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
-    <button id="fs-like-btn" class="fsBtn" onclick="rateFullscreenImg(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h-3"/></svg></button>
+    <button id="fs-like-btn" class="fsBtn" onclick="rateFullscreenImg(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
   </div>
 </div>
 
@@ -152,6 +152,7 @@ function generatePromptOnly(){
   document.getElementById('imagePrompt').value = prompt;
   showToast('تم توليد وصف الصورة ✓');
 }
+
 async function generateImage(){
   const token = getToken(); if(!token){ showToast('يرجى تسجيل الدخول أولاً'); window.location.href = SITE_URL + '/'; return; }
   if(getCredits() <= 0){ showToast('انتهى رصيدك، يرجى تجديده'); return; }
@@ -161,7 +162,32 @@ async function generateImage(){
   const overlay = document.getElementById('genOverlay'); const loading = document.getElementById('genLoading'); const img = document.getElementById('genResultImg'); const blur = document.getElementById('genBlur');
   overlay.style.display = 'flex'; loading.style.display = 'flex'; img.style.display = 'none'; img.classList.remove('show'); blur.style.display = 'block';
   try{
-    const payload = { product, category: document.getElementById('category').value.trim(), productFeatures: document.getElementById('productFeatures').value.trim(), price: document.getElementById('price').value.trim(), offer: document.getElementById('offer').value.trim(), imagePrompt, productImageUrl: productImageBase64 || null, mode: productImageBase64 ? 'upload' : 'auto' };
+    // استرجاع حقول الإعلان الأصلي لإرسالها للـ AI
+    const adKey = `sellora_${getUserId()}_ads`;
+    const allAds = JSON.parse(localStorage.getItem(adKey) || '[]');
+    const originalAd = allAds.find(a => String(a.date) === String(currentAdDate)) || {};
+
+    const payload = { 
+      product, 
+      category: document.getElementById('category').value.trim(), 
+      productFeatures: document.getElementById('productFeatures').value.trim(), 
+      price: document.getElementById('price').value.trim(), 
+      offer: document.getElementById('offer').value.trim(), 
+      imagePrompt, 
+      productImageUrl: productImageBase64 || null, 
+      mode: productImageBase64 ? 'upload' : 'auto',
+      adText: originalAd.adText || originalAd.text || '',
+      delivery: originalAd.payload?.delivery || '',
+      city: originalAd.payload?.city || '',
+      whatsapp: originalAd.payload?.whatsapp || '',
+      shopName: originalAd.payload?.shopName || '',
+      pageLink: originalAd.payload?.pageLink || '',
+      serviceLink: originalAd.payload?.serviceLink || '',
+      audience: originalAd.payload?.audience || '',
+      dialect: originalAd.payload?.dialect || '',
+      tone: originalAd.payload?.tone || '',
+      country: originalAd.payload?.country || ''
+    };
     const res = await fetch(API_BASE + '/api/generate-image', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token }, body: JSON.stringify(payload) });
     const d = await res.json(); if(d.error) throw new Error(d.error);
     const imageUrl = d.imageUrl || d.image || d.url; if(!imageUrl) throw new Error('لم تصل أي صورة');
@@ -170,79 +196,82 @@ async function generateImage(){
     document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none';
     setCredits(getCredits() - 1);
 
-    // ✅ حفظ الصورة مع الإعلان - زي النص بالضبط - في جهاز المستخدم
-    try{
-      const savedImg = await saveImageWithAd(imageUrl);
-      if(savedImg){
-        lastImageUrl = savedImg;
-        const resImg = document.getElementById('resultImage');
-        if(resImg) resImg.src = savedImg;
-        img.src = savedImg;
-        showToast('تم حفظ الصورة في إعلاناتك ✓');
-      }
-    }catch(e){}
-
-  }catch(e){ showToast('فشل توليد الصورة: ' + (e.message || '')); closeGenOverlay(); }
+    // حفظ الصورة مع الإعلان
+    const savedImg = saveImageWithAd(imageUrl);
+    if(savedImg){
+      lastImageUrl = savedImg;
+      const resImg = document.getElementById('resultImage');
+      if(resImg) resImg.src = savedImg;
+      img.src = savedImg;
+      showToast('✅ تم حفظ الصورة في إعلاناتك');
+    } else {
+      showToast('⚠️ تم التوليد لكن لم تُحفظ - افتح Console (F12)');
+    }
+  }catch(e){ 
+    showToast('فشل توليد الصورة: ' + (e.message || '')); 
+    closeGenOverlay(); 
+  }
 }
+
 function closeGenOverlay(){ document.getElementById('genOverlay').style.display = 'none'; }
 
-// ✅ حفظ الصورة في نفس مكان حفظ النص - localStorage - في جهاز المستخدم
-async function saveImageWithAd(imageUrl){
-  try{
-    let blob;
-    if(imageUrl.startsWith('data:')){
-      const r = await fetch(imageUrl); blob = await r.blob();
-    } else {
-      const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(imageUrl);
-      const res = await fetch(proxyUrl);
-      if(!res.ok) return null;
-      blob = await res.blob();
-    }
-    const dataUrl = await new Promise((resolve)=>{
-      const reader = new FileReader();
-      reader.onload = ()=>{
-        const im = new Image();
-        im.onload = ()=>{
-          let w = im.width, h = im.height;
-          const max = 700;
-          if(w > max || h > max){
-            const r = Math.min(max / w, max / h);
-            w = Math.round(w * r); h = Math.round(h * r);
-          }
-          const c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(im, 0, 0, w, h);
-          try{ resolve(c.toDataURL('image/jpeg', 0.72)); }catch(e){ resolve(reader.result); }
-        };
-        im.onerror = ()=> resolve(reader.result);
-        im.src = reader.result;
-      };
-      reader.readAsDataURL(blob);
-    });
+function saveImageWithAd(imageUrl){
+  console.log('[saveImageWithAd] Start with URL:', imageUrl ? imageUrl.substring(0, 80) : 'null');
+  try {
     const key = `sellora_${getUserId()}_ads`;
-    const ads = JSON.parse(localStorage.getItem(key) || '[]');
-    const idx = ads.findIndex(a => String(a.date) === String(currentAdDate));
-    if(idx !== -1){
-      if(!ads[idx].payload) ads[idx].payload = {};
-      ads[idx].payload.generatedImage = dataUrl;
-      ads[idx].generatedImage = dataUrl;
-      localStorage.setItem(key, JSON.stringify(ads));
-      return dataUrl;
+    const raw = localStorage.getItem(key);
+    const ads = JSON.parse(raw || '[]');
+    
+    console.log('[saveImageWithAd] Ads count:', ads.length);
+    console.log('[saveImageWithAd] currentAdDate:', currentAdDate);
+    
+    let targetIdx = -1;
+    if(currentAdDate){
+      targetIdx = ads.findIndex(a => String(a.date) === String(currentAdDate));
     }
-    if(ads.length){
-      if(!ads[0].payload) ads[0].payload = {};
-      ads[0].payload.generatedImage = dataUrl;
-      ads[0].generatedImage = dataUrl;
-      localStorage.setItem(key, JSON.stringify(ads));
-      return dataUrl;
+    if(targetIdx === -1 && ads.length > 0){
+      targetIdx = 0;
+      console.warn('[saveImageWithAd] Fallback to ad index 0');
+    }
+    if(targetIdx === -1){
+      console.error('[saveImageWithAd] No ads available');
+      return null;
+    }
+    
+    if(!ads[targetIdx].payload) ads[targetIdx].payload = {};
+    ads[targetIdx].payload.generatedImage = imageUrl;
+    ads[targetIdx].generatedImage = imageUrl;
+    
+    const serialized = JSON.stringify(ads);
+    console.log('[saveImageWithAd] Size to save:', serialized.length, 'bytes');
+    
+    localStorage.setItem(key, serialized);
+    window._myAdsCache = ads;
+    console.log('[saveImageWithAd] ✅ Saved successfully');
+    return imageUrl;
+    
+  } catch(e) {
+    console.error('[saveImageWithAd] ❌ Error:', e.name, e.message);
+    if(e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED'){
+      showToast('⚠️ مساحة التخزين ممتلئة - احذف بعض الإعلانات القديمة');
+    } else {
+      showToast('⚠️ فشل حفظ الصورة: ' + e.message);
     }
     return null;
-  }catch(e){ return null; }
+  }
 }
 
 async function downloadImage(){
   if(!lastImageUrl){ showToast('يرجى إنشاء الصورة أولاً'); return; }
-  if(lastImageUrl.startsWith('data:')){ const a = document.createElement('a'); a.href = lastImageUrl; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); return; }
+  if(lastImageUrl.startsWith('data:')){ 
+    const a = document.createElement('a'); 
+    a.href = lastImageUrl; 
+    a.download = 'qadvix-ad.png'; 
+    document.body.appendChild(a); 
+    a.click(); 
+    a.remove(); 
+    return; 
+  }
   try{
     const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
     const res = await fetch(proxyUrl); if(!res.ok) throw new Error('فشل التحميل');
@@ -251,6 +280,7 @@ async function downloadImage(){
     showToast('تم تحميل الصورة بنجاح ✓');
   }catch(e){ window.open(lastImageUrl, '_blank'); }
 }
+
 async function shareImage(){
   if(!lastImageUrl){ showToast('يرجى إنشاء الصورة أولاً'); return; }
   const text = 'إعلان من Qadvix AI\n' + (window.SITE_URL || '') + '/';
@@ -265,6 +295,7 @@ async function shareImage(){
   }
   window.open(lastImageUrl, '_blank');
 }
+
 function openFullscreenWith(src){ 
   if(!src) return; 
   document.getElementById('fullscreenImg').src = src; 
@@ -292,19 +323,40 @@ function submitStudioFeedback() {
   document.getElementById('feedbackBox').style.display = 'none';
   document.getElementById('feedbackText').value = '';
 }
+
 document.addEventListener('DOMContentLoaded', async () => {
   updateCreditsUI();
-  const params = new URLSearchParams(location.search); const adDate = params.get('adDate'); if(adDate) currentAdDate = parseInt(adDate);
+  const params = new URLSearchParams(location.search); 
+  const adDate = params.get('adDate'); 
+  if(adDate && adDate !== 'undefined' && adDate !== 'null') {
+    currentAdDate = parseInt(adDate);
+    console.log('[studio] currentAdDate from URL:', currentAdDate);
+  } else {
+    console.warn('[studio] No valid adDate in URL - will use fallback');
+  }
+  
   try{
-    const key = `sellora_${getUserId()}_ads`; const ads = JSON.parse(localStorage.getItem(key) || '[]'); const ad = ads.find(a => String(a.date) === String(adDate));
+    const key = `sellora_${getUserId()}_ads`; 
+    const ads = JSON.parse(localStorage.getItem(key) || '[]'); 
+    const ad = ads.find(a => String(a.date) === String(adDate));
     if(ad){
       const p = ad.payload || ad;
-      if(p.product) document.getElementById('product').value = p.product; if(p.category) document.getElementById('category').value = p.category;
-      if(p.productFeatures) document.getElementById('productFeatures').value = p.productFeatures; if(p.price) document.getElementById('price').value = p.price;
-      if(p.offer) document.getElementById('offer').value = p.offer; if(ad.imagePrompt) document.getElementById('imagePrompt').value = ad.imagePrompt;
+      if(p.product) document.getElementById('product').value = p.product; 
+      if(p.category) document.getElementById('category').value = p.category;
+      if(p.productFeatures) document.getElementById('productFeatures').value = p.productFeatures; 
+      if(p.price) document.getElementById('price').value = p.price;
+      if(p.offer) document.getElementById('offer').value = p.offer; 
+      if(ad.imagePrompt) document.getElementById('imagePrompt').value = ad.imagePrompt;
       if(p.imagePrompt) document.getElementById('imagePrompt').value = p.imagePrompt;
       const oldImg = (p.generatedImage || ad.generatedImage);
-      if(oldImg){ lastImageUrl = oldImg; const resImg = document.getElementById('resultImage'); if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; } document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none'; }
+      if(oldImg){ 
+        lastImageUrl = oldImg; 
+        const resImg = document.getElementById('resultImage'); 
+        if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; } 
+        document.getElementById('downloadBtn').style.display = 'flex'; 
+        document.getElementById('shareBtn').style.display = 'flex'; 
+        document.getElementById('noImageText').style.display = 'none'; 
+      }
     }
   }catch(e){}
   document.getElementById('mainBody').style.visibility = 'visible';

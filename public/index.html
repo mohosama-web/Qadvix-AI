@@ -6,405 +6,975 @@
 <title>Qadvix AI - صمم إعلانك بالذكاء الاصطناعي</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
-<script>window.API_BASE = ''; window.SITE_URL = ''; window.ADSWED_OFFER_URL = 'https://your-adswedmedia-offerwall-link';</script>
+<script>
+window.API_BASE = '';
+window.SITE_URL = '';
+window.ADSWED_OFFER_URL = 'https://your-adswedmedia-offerwall-link';
+</script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 .ui-ic{width:20px;height:20px;min-width:20px;min-height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .ui-ic-sm{width:16px;height:16px;min-width:16px;min-height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
-body{background-color:#050505; color:#fff; font-family:'Cairo',system-ui,sans-serif; line-height:1.6; padding-bottom:62px; background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 40px 40px; background-position: center top;}
-header{position:sticky;top:0;z-index:50;background:rgba(5,5,5,0.8);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.05)}
-header b{font-size:20px;font-weight:900;} header b span{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body{
+background-color:#050505;
+color:#fff;
+font-family:'Cairo',system-ui,sans-serif;
+line-height:1.6;
+padding-bottom:62px;
+background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+background-size:40px 40px;
+background-position:center top
+}
+
+header{position:sticky;top:0;z-index:50;background:rgba(5,5,5,.8);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+header b{font-size:20px;font-weight:900}
+header b span{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 #loginBtnTop{background:#fff;color:#000;border:none;padding:8px 18px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;transition:.2s}
 #loginBtnTop:hover{background:#e2e8f0}
-#menuBtnTop{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.1);padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer}
-.avatar{width:34px !important;height:34px !important;border-radius:50% !important;object-fit:cover !important;background:#1e293b;flex-shrink:0;border:1px solid rgba(255,255,255,0.2)}
-#headerAvatar{width:34px !important;height:34px !important;aspect-ratio:1/1 !important}
-.avatarBig, #accAvatar, #editAvatar{width:90px !important;height:90px !important;aspect-ratio:1/1 !important;object-fit:cover !important;border-radius:50% !important;background:#1e293b;margin:15px auto;display:block !important;border:2px solid #334155}
-#drawerAvatar{width:60px !important;height:60px !important;aspect-ratio:1/1 !important;object-fit:cover !important;border-radius:50% !important}
-.hero-new {padding: 60px 20px 40px;text-align: center;display: flex;flex-direction: column;align-items: center;justify-content: center;min-height: 75vh;}
-.live-badge {display: inline-flex;align-items: center;gap: 8px;background: rgba(16, 185, 129, 0.1);border: 1px solid rgba(16, 185, 129, 0.2);padding: 6px 16px;border-radius: 50px;font-size: 13px;color: #34d399;font-weight: 700;margin-bottom: 24px;}
-.live-badge .dot {width: 8px;height: 8px;background: #34d399;border-radius: 50%;box-shadow: 0 0 10px #34d399;animation: pulse 2s infinite;}
-@keyframes pulse {0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }}
-.hero-new h1 {font-size: 44px;font-weight: 900;line-height: 1.3;margin-bottom: 20px;letter-spacing: -1px;}
-.gradient-text {background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);-webkit-background-clip: text;-webkit-text-fill-color: transparent;background-clip: text;}
-.hero-sub {font-size: 16px;color: #94a3b8;max-width: 650px;margin: 0 auto 40px;line-height: 1.8;font-weight: 400;}
-.hero-action-box {width: 100%;max-width: 520px;background: rgba(26, 31, 58, 0.5);border: 1px solid rgba(255, 255, 255, 0.1);padding: 10px;border-radius: 16px;display: flex;flex-direction: column;gap: 10px;backdrop-filter: blur(10px);box-shadow: 0 20px 40px rgba(0,0,0,0.4);}
-.hero-action-box input {width: 100%;background: transparent;border: none;color: #fff;padding: 16px;font-size: 16px;font-family: 'Cairo', sans-serif;outline: none;text-align: center;}
-.hero-action-box input::placeholder {color: #64748b;}
-.hero-btn-primary {width: 100%;background: linear-gradient(90deg, #2563eb, #3b82f6);color: #fff;border: none;padding: 16px;border-radius: 12px;font-size: 18px;font-weight: 800;font-family: 'Cairo', sans-serif;cursor: pointer;transition: 0.3s;display: flex;align-items: center;justify-content: center;gap: 10px;}
-.hero-btn-primary:hover {transform: translateY(-2px);box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);}
-.hero-tags {display: flex;gap: 12px;margin-top: 30px;flex-wrap: wrap;justify-content: center;}
-.hero-tags span {font-size: 14px;font-weight: 700;background: rgba(255, 255, 255, 0.05);border: 1px solid rgba(255,255,255,0.05);padding: 6px 14px;border-radius: 8px;}
+#menuBtnTop{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.1);padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer}
+.avatar{width:34px!important;height:34px!important;border-radius:50%!important;object-fit:cover!important;background:#1e293b;flex-shrink:0;border:1px solid rgba(255,255,255,.2)}
+#headerAvatar{width:34px!important;height:34px!important;aspect-ratio:1/1!important}
+.avatarBig,#accAvatar,#editAvatar{width:90px!important;height:90px!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important;background:#1e293b;margin:15px auto;display:block!important;border:2px solid #334155}
+#drawerAvatar{width:60px!important;height:60px!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important}
+
+.hero-new{padding:60px 20px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:75vh}
+.live-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);padding:6px 16px;border-radius:50px;font-size:13px;color:#34d399;font-weight:700;margin-bottom:24px}
+.live-badge .dot{width:8px;height:8px;background:#34d399;border-radius:50%;box-shadow:0 0 10px #34d399;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.hero-new h1{font-size:44px;font-weight:900;line-height:1.3;margin-bottom:20px;letter-spacing:-1px}
+.gradient-text{background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:#94a3b8;max-width:650px;margin:0 auto 40px;line-height:1.8;font-weight:400}
+.hero-action-box{width:100%;max-width:520px;background:rgba(26,31,58,.5);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(10px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.hero-action-box input{width:100%;background:transparent;border:none;color:#fff;padding:16px;font-size:16px;font-family:'Cairo',sans-serif;outline:none;text-align:center}
+.hero-action-box input::placeholder{color:#64748b}
+.hero-btn-primary{width:100%;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff;border:none;padding:16px;border-radius:12px;font-size:18px;font-weight:800;font-family:'Cairo',sans-serif;cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center;gap:10px}
+.hero-btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(37,99,235,.5)}
+.hero-tags{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+.hero-tags span{font-size:14px;font-weight:700;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.05);padding:6px 14px;border-radius:8px}
+
 section{padding:40px 20px;max-width:800px;margin:0 auto}
-h2{font-size:24px;font-weight:800;text-align:center;margin-bottom:10px;}
+h2{font-size:24px;font-weight:800;text-align:center;margin-bottom:10px}
 .sub{font-size:15px;color:#94a3b8;text-align:center;margin-bottom:30px;line-height:1.8}
-.card{background:rgba(26,31,58,0.4);border:1px solid rgba(255,255,255,0.05);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;backdrop-filter:blur(10px);transition:.3s}
-.card:hover{background:rgba(26,31,58,0.6);border-color:rgba(255,255,255,0.1)}
-.card b{font-size:18px;display:block;margin-bottom:8px;font-weight:800}.card p{font-size:14px;color:#cbd5e1;line-height:1.7}
+.card{background:rgba(26,31,58,.4);border:1px solid rgba(255,255,255,.05);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;backdrop-filter:blur(10px);transition:.3s}
+.card:hover{background:rgba(26,31,58,.6);border-color:rgba(255,255,255,.1)}
+.card b{font-size:18px;display:block;margin-bottom:8px;font-weight:800}
+.card p{font-size:14px;color:#cbd5e1;line-height:1.7}
 .card-ic{width:32px;height:32px;margin:0 auto 12px;stroke:#60a5fa}
-.btn-primary{width:100%;background:#22c55e;color:#fff;border:none;padding:16px;border-radius:12px;font-weight:800;font-size:16px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 4px 15px rgba(34,197,94,0.3)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(34,197,94,0.5)}
-.btn-secondary{width:100%;background:rgba(255,255,255,0.05);color:#fff;border:1px solid rgba(255,255,255,0.1);padding:16px;border-radius:12px;font-weight:800;font-size:16px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:10px}
-.btn-secondary:hover{background:rgba(255,255,255,0.1)}
+
+.btn-primary{width:100%;background:#22c55e;color:#fff;border:none;padding:16px;border-radius:12px;font-weight:800;font-size:16px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 4px 15px rgba(34,197,94,.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(34,197,94,.5)}
+.btn-secondary{width:100%;background:rgba(255,255,255,.05);color:#fff;border:1px solid rgba(255,255,255,.1);padding:16px;border-radius:12px;font-weight:800;font-size:16px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:10px}
+.btn-secondary:hover{background:rgba(255,255,255,.1)}
 .backBtn{background:transparent!important;color:#94a3b8!important;border:none!important;padding:10px 0!important;font-size:14px!important;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:15px;transition:.2s}
 .backBtn:hover{color:#fff!important}
 
-.formWrap{background:rgba(26,31,58,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:24px;backdrop-filter:blur(10px)}
+.formWrap{background:rgba(26,31,58,.6);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:24px;backdrop-filter:blur(10px)}
 .formWrap h3{font-size:20px;text-align:center;margin-bottom:5px;font-weight:800}
-.formWrap .trial{font-size:13px;text-align:center;color:#34d399;margin-bottom:20px;background:rgba(52,211,153,0.1);padding:6px;border-radius:8px;display:inline-block;width:100%}
+.formWrap .trial{font-size:13px;text-align:center;color:#34d399;margin-bottom:20px;background:rgba(52,211,153,.1);padding:6px;border-radius:8px;display:inline-block;width:100%}
 #adForm{display:flex;flex-direction:column;gap:12px}
-.step-indicator {display:flex;gap:6px;margin-bottom:20px;justify-content:center}
-.step-dot {width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);transition:.3s}
-.step-dot.active {background:#3b82f6;width:24px;border-radius:4px}
-.form-step {display:none;flex-direction:column;gap:12px;animation:fadeIn .3s}
-.form-step.active {display:flex}
-@keyframes fadeIn {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.step-indicator{display:flex;gap:6px;margin-bottom:20px;justify-content:center}
+.step-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:.3s}
+.step-dot.active{background:#3b82f6;width:24px;border-radius:4px}
+.form-step{display:none;flex-direction:column;gap:12px;animation:fadeIn .3s}
+.form-step.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 #adForm label{font-size:14px;font-weight:700;display:block;color:#e2e8f0;margin-bottom:4px}
 #adForm input,#adForm select,#adForm textarea{width:100%;background:#0a0f1e;border:1px solid #334155;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;font-family:'Cairo',sans-serif;transition:.2s}
-#adForm input:focus,#adForm select:focus,#adForm textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.2)}
+#adForm input:focus,#adForm select:focus,#adForm textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
 #adForm textarea{min-height:80px;resize:vertical}
-.step-btns {display:flex;gap:10px;margin-top:10px}
+.step-btns{display:flex;gap:10px;margin-top:10px}
 .input{width:100%;background:#0a0f1e;border:1px solid #334155;color:#fff;padding:14px;border-radius:10px;margin:8px 0;font-size:14px;font-family:'Cairo',sans-serif}
 .input:focus{outline:none;border-color:#3b82f6}
 
-/* ✅ رسائل الخطأ */
 .field-error-msg{color:#ef4444!important;font-size:12.5px!important;font-weight:700!important;margin:4px 0 8px!important;text-align:right!important}
 #adForm input.field-error,#adForm select.field-error,#adForm textarea.field-error{border:2px solid #ef4444!important;background:rgba(239,68,68,.1)!important}
 
-#drawer{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);backdrop-filter:blur(5px)}#drawer.show{display:block}
-#drawerBox{width:80%;max-width:320px;height:100%;background:#0a0f1e;padding:20px;overflow:auto;position:absolute;left:0;top:0;direction:rtl;border-right:1px solid rgba(255,255,255,0.05)}
-#drawerBox button{width:100%;text-align:right;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);color:#fff;padding:14px;border-radius:12px;margin-bottom:10px;font-size:15px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.2s}
-#drawerBox button:hover{background:rgba(255,255,255,0.08)}
-.drawerCloseX{position:absolute!important;top:12px!important;left:12px!important;width:36px!important;height:36px!important;padding:0!important;background:rgba(255,255,255,0.1)!important;border-radius:50%!important;font-size:16px!important;display:flex;align-items:center;justify-content:center}
-.view{display:none}.view.active{display:block;animation:fadeIn .3s ease}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px)}.modal.show{display:flex}
-.modalBox{background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:24px;width:100%;max-width:400px;text-align:center;position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5)}
-.modalBox button{width:100%;padding:14px;border:none;border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;margin-top:10px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer}
-.modalCloseX{position:absolute!important;top:12px!important;left:12px!important;width:32px!important;height:32px!important;padding:0!important;background:rgba(255,255,255,0.1)!important;color:#fff!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#drawer{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);backdrop-filter:blur(5px)}
+#drawer.show{display:block}
+#drawerBox{width:80%;max-width:320px;height:100%;background:#0a0f1e;padding:20px;overflow:auto;position:absolute;left:0;top:0;direction:rtl;border-right:1px solid rgba(255,255,255,.05)}
+#drawerBox button{width:100%;text-align:right;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);color:#fff;padding:14px;border-radius:12px;margin-bottom:10px;font-size:15px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.2s}
+#drawerBox button:hover{background:rgba(255,255,255,.08)}
+.drawerCloseX{position:absolute!important;top:12px!important;left:12px!important;width:36px!important;height:36px!important;padding:0!important;background:rgba(255,255,255,.1)!important;border-radius:50%!important;font-size:16px!important;display:flex;align-items:center;justify-content:center}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .3s ease}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px)}
+.modal.show{display:flex}
+.modalBox{background:#0f172a;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px;width:100%;max-width:400px;text-align:center;position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,.5)}
+.modalBox button{width:100%;padding:14px;border:none;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;margin-top:10px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer}
+.modalCloseX{position:absolute!important;top:12px!important;left:12px!important;width:32px!important;height:32px!important;padding:0!important;background:rgba(255,255,255,.1)!important;color:#fff!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
 #view-loading{text-align:center;padding-top:120px}
-.spinner{width:60px;height:60px;border:5px solid rgba(255,255,255,0.1);border-top-color:#3b82f6;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 24px}
+.spinner{width:60px;height:60px;border:5px solid rgba(255,255,255,.1);border-top-color:#3b82f6;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 24px}
 @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-.adBigBox{background:#0a0f1e;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;margin-top:20px;min-height:260px;text-align:right;box-shadow:inset 0 2px 4px rgba(0,0,0,0.2)}
+.adBigBox{background:#0a0f1e;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;margin-top:20px;min-height:260px;text-align:right;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
 .adBigBox p{white-space:pre-wrap;font-size:16px;line-height:2;color:#f8fafc}
 .copyRow{display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0}
-.iconCopyBtn,.shareBtn,.rateBtn{width:44px!important;height:44px!important;padding:0!important;background:rgba(255,255,255,0.05)!important;border:1px solid rgba(255,255,255,0.1)!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
-.iconCopyBtn:hover,.shareBtn:hover,.rateBtn:hover{background:rgba(255,255,255,0.15)!important}
+.iconCopyBtn,.shareBtn,.rateBtn{width:44px!important;height:44px!important;padding:0!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.iconCopyBtn:hover,.shareBtn:hover,.rateBtn:hover{background:rgba(255,255,255,.15)!important}
 .iconCopyBtn svg,.shareBtn svg,.rateBtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8}
-.rateBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,0.2)}
-#fullscreenView{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.rateBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,.2)}
+#fullscreenView{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.95);display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
 #fullscreenImg{width:100%;height:100%;object-fit:contain}
 .fsBtn{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .fsBtn svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8}
-.fsBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,0.15)}
-.stickyBar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:linear-gradient(90deg,#1e1b4b,#312e81);border-top:1px solid rgba(255,255,255,0.1);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fsBtn.active svg{stroke:#22c55e;fill:rgba(34,197,94,.15)}
+.stickyBar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:linear-gradient(90deg,#1e1b4b,#312e81);border-top:1px solid rgba(255,255,255,.1);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stickyBar b{font-size:14px;font-weight:700}
 .stickyBar button{background:#fff;color:#000;border:none;padding:8px 16px;border-radius:8px;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer}
-.toast-msg {position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 12px 24px; border-radius: 50px; font-size: 14px; font-weight: 800; z-index: 99999; opacity: 0; transition: opacity 0.3s; pointer-events: none; box-shadow: 0 10px 25px rgba(0,0,0,0.6); text-align: center; white-space: nowrap; border: 1px solid rgba(255,255,255,0.1);}
-.toast-msg.show { opacity: 1; }
-@media (max-width: 600px) { .hero-new h1 {font-size: 32px;} .hero-new {padding: 40px 16px; min-height: 70vh;} .hero-sub {font-size: 14px;} .hero-action-box {padding: 8px;} .hero-action-box input {padding: 12px;} .hero-btn-primary {padding: 14px; font-size: 16px;} }
+.toast-msg{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:800;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 10px 25px rgba(0,0,0,.6);text-align:center;white-space:nowrap;border:1px solid rgba(255,255,255,.1)}
+.toast-msg.show{opacity:1}
+
+/* تنسيق الموافقة على سياسة الخصوصية */
+.privacy-consent{
+margin-top:13px;
+color:#94a3b8;
+font-size:11px;
+line-height:1.9;
+text-align:center;
+font-weight:400
+}
+.privacy-consent a{
+color:#60a5fa;
+text-decoration:none;
+font-weight:800
+}
+.privacy-consent a:hover{
+color:#93c5fd;
+text-decoration:underline
+}
+
+/* صفحة سياسة الخصوصية */
+.privacy-page{
+max-width:850px;
+margin:0 auto;
+padding:35px 20px 55px
+}
+.privacy-brand{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:10px;
+margin-bottom:25px
+}
+.privacy-brand img{
+width:42px;
+height:42px;
+object-fit:contain;
+background:#fff;
+border-radius:10px;
+padding:5px
+}
+.privacy-brand b{
+font-size:24px;
+font-weight:900
+}
+.privacy-brand b span{
+background:linear-gradient(90deg,#60a5fa,#a78bfa);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent
+}
+.privacy-heading{
+text-align:center;
+margin-bottom:30px
+}
+.privacy-heading h1{
+font-size:32px;
+font-weight:900;
+margin-bottom:8px
+}
+.privacy-heading p{
+color:#94a3b8;
+font-size:13px
+}
+.privacy-content{
+background:rgba(26,31,58,.55);
+border:1px solid rgba(255,255,255,.08);
+border-radius:18px;
+padding:25px;
+backdrop-filter:blur(10px)
+}
+.privacy-content h3{
+font-size:17px;
+font-weight:800;
+color:#93c5fd;
+margin:25px 0 8px
+}
+.privacy-content h3:first-child{margin-top:0}
+.privacy-content p{
+font-size:14px;
+color:#cbd5e1;
+line-height:2;
+margin-bottom:10px
+}
+.privacy-content ul{
+padding-right:22px;
+margin:8px 0 15px;
+color:#cbd5e1
+}
+.privacy-content li{
+font-size:14px;
+line-height:2;
+margin-bottom:5px
+}
+.privacy-content a{
+color:#60a5fa;
+text-decoration:none
+}
+.privacy-content a:hover{text-decoration:underline}
+.privacy-footer{
+text-align:center;
+color:#64748b;
+font-size:12px;
+margin-top:25px;
+padding-top:18px;
+border-top:1px solid rgba(255,255,255,.08)
+}
+.privacy-footer b{color:#94a3b8}
+.privacy-back{
+max-width:220px;
+margin:25px auto 0
+}
+
+@media(max-width:600px){
+.hero-new h1{font-size:32px}
+.hero-new{padding:40px 16px;min-height:70vh}
+.hero-sub{font-size:14px}
+.hero-action-box{padding:8px}
+.hero-action-box input{padding:12px}
+.hero-btn-primary{padding:14px;font-size:16px}
+.privacy-page{padding:25px 14px 45px}
+.privacy-content{padding:18px}
+.privacy-heading h1{font-size:27px}
+}
 </style>
 </head>
-<body style="visibility: hidden;" id="mainBody">
+
+<body style="visibility:hidden" id="mainBody">
+
 <header>
-<div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="goHome()"><div class="logoCircle" style="background:#fff;border-radius:8px;padding:4px;display:flex"><img src="/images/logo.png" alt="Q" style="width:24px;height:24px;object-fit:contain"></div><b>Qadvix <span>AI</span></b></div>
-<div style="display:flex;align-items:center;gap:10px"><img id="headerAvatar" class="avatar" style="display:none;cursor:pointer" onclick="goToAccount()"><button id="menuBtnTop" onclick="toggleMenu()">☰</button><button id="loginBtnTop" onclick="openLoginModal()">دخول</button></div>
+<div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="goHome()">
+<div class="logoCircle" style="background:#fff;border-radius:8px;padding:4px;display:flex">
+<img src="/images/logo.png" alt="Q" style="width:24px;height:24px;object-fit:contain">
+</div>
+<b>Qadvix <span>AI</span></b>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<img id="headerAvatar" class="avatar" style="display:none;cursor:pointer" onclick="goToAccount()">
+<button id="menuBtnTop" onclick="toggleMenu()">☰</button>
+<button id="loginBtnTop" onclick="openLoginModal()">دخول</button>
+</div>
 </header>
 
-<div id="drawer" onclick="if(event.target.id=='drawer') toggleMenu()"><div id="drawerBox">
+<div id="drawer" onclick="if(event.target.id=='drawer') toggleMenu()">
+<div id="drawerBox">
 <button class="drawerCloseX" onclick="toggleMenu()">X</button>
-<div style="text-align:center;margin-bottom:20px"><img id="drawerAvatar" class="avatarBig" style="width:70px;height:70px;cursor:pointer" onclick="toggleMenuOff();goToAccount()"><b id="drawerName" style="font-size:18px"></b><p id="drawerEmail" style="font-size:13px;color:#94a3b8;margin-top:4px"></p></div>
+<div style="text-align:center;margin-bottom:20px">
+<img id="drawerAvatar" class="avatarBig" style="width:70px;height:70px;cursor:pointer" onclick="toggleMenuOff();goToAccount()">
+<b id="drawerName" style="font-size:18px"></b>
+<p id="drawerEmail" style="font-size:13px;color:#94a3b8;margin-top:4px"></p>
+</div>
+
 <button onclick="goHome()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> الرئيسية</button>
 <button onclick="goMyAds()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg> إعلاناتي السابقة</button>
 <button onclick="goToAccount()"><svg class="ui-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> حسابي</button>
+<button onclick="openPrivacyPolicy()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg> سياسة الخصوصية</button>
 <button onclick="window.open('https://wa.me/249969718544','_blank')"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg> تواصل معنا</button>
 <button id="sideLoginBtn" onclick="toggleMenuOff();openLoginModal()" style="background:#22c55e;color:#fff"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg> تسجيل الدخول</button>
-<button id="sideLogoutBtn" onclick="logout()" style="background:rgba(239,68,68,0.1);color:#ef4444;border:none"><svg class="ui-ic" viewBox="0 0 24 24" style="stroke:#ef4444"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> تسجيل الخروج</button>
-</div></div>
+<button id="sideLogoutBtn" onclick="logout()" style="background:rgba(239,68,68,.1);color:#ef4444;border:none"><svg class="ui-ic" viewBox="0 0 24 24" style="stroke:#ef4444"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> تسجيل الخروج</button>
+</div>
+</div>
 
+<!-- الرئيسية -->
 <div id="view-landing" class="view active">
-    <div class="hero-new">
-        <div class="live-badge"><span class="dot"></span> مباشر · مدعوم بالذكاء الاصطناعي · جاهز للنشر</div>
-        <h1>اكتب إعلانات تبيع فعلاً <br><span class="gradient-text">بالذكاء الاصطناعي.</span></h1>
-        <p class="hero-sub">منصة Qadvix AI تكتب لك إعلانات احترافية، وتصمم صوراً تخطف الأنظار، بلهجة عميلك، وفي ثوانٍ معدودة. كل ما تحتاجه للبيع.. في مكان واحد.</p>
-        <div class="hero-action-box">
-            <input id="heroProduct" placeholder="اكتب اسم منتجك هنا .. مثال: عطر عود ملكي">
-            <button class="hero-btn-primary" onclick="showForm()">ابدأ التوليد مجاناً ←</button>
-        </div>
-        <div class="hero-tags">
-            <span style="color: #60a5fa;">نسخ إعلاني</span><span style="color: #34d399;">توليد صور</span><span style="color: #fbbf24;">لهجات محلية</span><span style="color: #a78bfa;">تحليل السوق</span>
-        </div>
-    </div>
-    <section style="text-align:center"><h2>جرّب إعلانك الأول مجاناً</h2><p class="sub">لا حاجة إلى التسجيل - جرّب مرة واحدة - واطّلع على النتيجة بنفسك</p><button class="btn-primary" style="max-width:400px;margin:0 auto" onclick="showForm()">جرّب مجاناً الآن</button></section>
-    <section>
-        <h2>لماذا Qadvix AI؟</h2><p class="sub">المشكلة ليست في منتجك، بل في طريقة عرضك له.</p>
-        <div class="card"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><b>نص احترافي باللهجة</b><p>إعلان مكتوب باللهجة التي يفهمها عميلك، ويشعر أن الكلام موجه له، لا نص عام لا يبيع.</p></div>
-        <div class="card"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><b>صورة إعلانية جاهزة</b><p>صورة إعلانية احترافية جاهزة للنشر، بدون أن تدفع لمصمم.</p></div>
-        <div class="card"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><b>خلال 30 ثانية</b><p>اكتب فكرتك، اختر الإعدادات، واحصل على إعلان كامل دون انتظار مصمم أو كاتب محتوى.</p></div>
-    </section>
+<div class="hero-new">
+<div class="live-badge"><span class="dot"></span> مباشر · مدعوم بالذكاء الاصطناعي · جاهز للنشر</div>
+<h1>اكتب إعلانات تبيع فعلاً <br><span class="gradient-text">بالذكاء الاصطناعي.</span></h1>
+<p class="hero-sub">منصة Qadvix AI تكتب لك إعلانات احترافية، وتصمم صوراً تخطف الأنظار، بلهجة عميلك، وفي ثوانٍ معدودة. كل ما تحتاجه للبيع.. في مكان واحد.</p>
+<div class="hero-action-box">
+<input id="heroProduct" placeholder="اكتب اسم منتجك هنا .. مثال: عطر عود ملكي">
+<button class="hero-btn-primary" onclick="showForm()">ابدأ التوليد مجاناً ←</button>
+</div>
+<div class="hero-tags">
+<span style="color:#60a5fa">نسخ إعلاني</span>
+<span style="color:#34d399">توليد صور</span>
+<span style="color:#fbbf24">لهجات محلية</span>
+<span style="color:#a78bfa">تحليل السوق</span>
+</div>
 </div>
 
-<div id="view-create-account" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><div class="formWrap" style="text-align:center"><h2>إنشاء حسابك</h2><p class="sub">أكمل بياناتك للمتابعة</p><img id="accAvatar" class="avatarBig" src=""><label style="display:block;text-align:right;font-size:14px;font-weight:700">اسمك - يمكنك تغييره</label><input id="accName" class="input"><label style="display:block;text-align:right;font-size:14px;font-weight:700">البريد الإلكتروني</label><input id="accEmail" class="input" readonly style="color:#94a3b8"><label style="display:block;text-align:right;font-size:14px;font-weight:700">صورة الملف الشخصي - اختياري</label><input type="file" id="accPicInput" accept="image/*" class="input" onchange="previewPic(event)"><button class="btn-primary" onclick="finishCreateAccount()">إنشاء حساب</button></div></section></div>
+<section style="text-align:center">
+<h2>جرّب إعلانك الأول مجاناً</h2>
+<p class="sub">لا حاجة إلى التسجيل - جرّب مرة واحدة - واطّلع على النتيجة بنفسك</p>
+<button class="btn-primary" style="max-width:400px;margin:0 auto" onclick="showForm()">جرّب مجاناً الآن</button>
+</section>
 
-<div id="view-home" class="view"><section><h2 style="text-align:right" id="welcomeText">مرحباً بك</h2><p id="quotaText" style="font-size:14px;color:#a5b4fc;margin:6px 0">المتبقي لك ... إعلان</p>
+<section>
+<h2>لماذا Qadvix AI؟</h2>
+<p class="sub">المشكلة ليست في منتجك، بل في طريقة عرضك له.</p>
+<div class="card"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><b>نص احترافي باللهجة</b><p>إعلان مكتوب باللهجة التي يفهمها عميلك، ويشعر أن الكلام موجه له، لا نص عام لا يبيع.</p></div>
+<div class="card"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><b>صورة إعلانية جاهزة</b><p>صورة إعلانية احترافية جاهزة للنشر، بدون أن تدفع لمصمم.</p></div>
+<div class="card"><svg class="ui-ic card-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><b>خلال 30 ثانية</b><p>اكتب فكرتك، اختر الإعدادات، واحصل على إعلان كامل دون انتظار مصمم أو كاتب محتوى.</p></div>
+</section>
+</div>
+
+<!-- إنشاء حساب -->
+<div id="view-create-account" class="view">
+<section>
+<button class="backBtn" onclick="goBackSmart()">← رجوع</button>
+<div class="formWrap" style="text-align:center">
+<h2>إنشاء حسابك</h2>
+<p class="sub">أكمل بياناتك للمتابعة</p>
+<img id="accAvatar" class="avatarBig" src="">
+<label style="display:block;text-align:right;font-size:14px;font-weight:700">اسمك - يمكنك تغييره</label>
+<input id="accName" class="input">
+<label style="display:block;text-align:right;font-size:14px;font-weight:700">البريد الإلكتروني</label>
+<input id="accEmail" class="input" readonly style="color:#94a3b8">
+<label style="display:block;text-align:right;font-size:14px;font-weight:700">صورة الملف الشخصي - اختياري</label>
+<input type="file" id="accPicInput" accept="image/*" class="input" onchange="previewPic(event)">
+
+<button class="btn-primary" onclick="finishCreateAccount()">إنشاء حساب</button>
+
+<!-- نص الموافقة على سياسة الخصوصية -->
+<p class="privacy-consent">
+بالضغط على «إنشاء حساب»، فإنك توافق على شروط استخدام منصة Qadvix AI وتقر بأنك قرأت وفهمت
+<a href="/privacy-policy" onclick="event.preventDefault();openPrivacyPolicy()">سياسة الخصوصية</a>
+الخاصة بنا، والتي توضح كيفية جمع بياناتك واستخدامها وحمايتها.
+</p>
+
+</div>
+</section>
+</div>
+
+<!-- صفحة سياسة الخصوصية -->
+<div id="view-privacy-policy" class="view">
+<div class="privacy-page">
+
+<div class="privacy-brand">
+<img src="/images/logo.png" alt="Qadvix AI">
+<b>Qadvix <span>AI</span></b>
+</div>
+
+<div class="privacy-heading">
+<h1>سياسة الخصوصية</h1>
+<p>آخر تحديث: ديسمبر 2026</p>
+</div>
+
+<div class="privacy-content">
+
+<h3>1. مقدمة</h3>
+<p>
+مرحباً بك في منصة Qadvix AI. نحن نحترم خصوصيتك ونسعى إلى توضيح كيفية التعامل مع المعلومات التي تقدمها عند استخدام خدماتنا. توضح هذه السياسة أنواع المعلومات التي قد نجمعها، وكيفية استخدامها، والجهات التي قد تتم معالجتها من خلالها، والخيارات المتاحة لك بشأنها.
+</p>
+
+<h3>2. المعلومات التي قد نجمعها</h3>
+<p>قد نجمع أو نعالج أنواعاً مختلفة من المعلومات عند استخدام المنصة، ومنها:</p>
+<ul>
+<li>معلومات الحساب، مثل الاسم والبريد الإلكتروني.</li>
+<li>صورة الملف الشخصي إذا اخترت رفع صورة.</li>
+<li>المعلومات والنصوص التي تدخلها عند إنشاء الإعلانات.</li>
+<li>الصور أو الملفات التي تختار رفعها أو معالجتها عبر الخدمة.</li>
+<li>معلومات تقنية أساسية مثل نوع المتصفح والجهاز وعنوان IP وسجلات الاستخدام، وفقاً لما توفره الخدمات التقنية المستخدمة.</li>
+</ul>
+<p>قد تختلف المعلومات التي تتم معالجتها بحسب الميزات التي تستخدمها وطريقة تسجيل الدخول.</p>
+
+<h3>3. كيف نستخدم المعلومات</h3>
+<p>قد نستخدم المعلومات للأغراض التالية:</p>
+<ul>
+<li>إنشاء حسابك وإدارة جلسة تسجيل الدخول.</li>
+<li>تقديم خدمات إنشاء النصوص والإعلانات والصور.</li>
+<li>حفظ الإعلانات السابقة والبيانات المرتبطة بحسابك عند توفر هذه الميزة.</li>
+<li>تحسين أداء المنصة واكتشاف الأخطاء والمشكلات التقنية.</li>
+<li>حماية المنصة من الاستخدام غير المصرح به أو إساءة الاستخدام.</li>
+<li>الرد على استفساراتك وطلبات الدعم.</li>
+</ul>
+
+<h3>4. خدمات الذكاء الاصطناعي والجهات الخارجية</h3>
+<p>
+قد تعتمد بعض ميزات Qadvix AI على مزودي خدمات خارجيين لتشغيل نماذج الذكاء الاصطناعي أو استضافة المنصة أو تسجيل الدخول أو تقديم خدمات تقنية أخرى. عند استخدام هذه الميزات، قد تتم معالجة النصوص أو المعلومات اللازمة لتنفيذ طلبك بواسطة تلك الخدمات.
+</p>
+<p>
+تخضع معالجة البيانات لدى هذه الجهات لسياساتها وشروطها الخاصة. ننصحك بمراجعة سياسات مزودي الخدمات الذين تتعامل معهم عند استخدام ميزات المنصة.
+</p>
+
+<h3>5. حماية المعلومات</h3>
+<p>
+نسعى إلى استخدام وسائل تقنية وتنظيمية مناسبة للمساعدة في حماية المعلومات من الوصول غير المصرح به أو التغيير أو الفقدان. ومع ذلك، لا يمكن ضمان أن تكون أي وسيلة لنقل البيانات أو تخزينها عبر الإنترنت آمنة بصورة مطلقة.
+</p>
+<p>
+لذلك ننصحك بعدم إدخال كلمات المرور أو المعلومات المالية أو البيانات الشخصية شديدة الحساسية ضمن النصوص أو الصور التي ترسلها إلى أدوات إنشاء الإعلانات.
+</p>
+
+<h3>6. مشاركة المعلومات</h3>
+<p>
+لا نهدف إلى بيع معلوماتك الشخصية. وقد تتم مشاركة المعلومات بالقدر اللازم لتشغيل الخدمة مع مزودي الاستضافة والذكاء الاصطناعي والخدمات التقنية التي تعتمد عليها المنصة، أو عندما يكون ذلك مطلوباً بموجب القانون، أو لحماية حقوق المنصة ومستخدميها.
+</p>
+<p>
+لا تعني هذه السياسة أن جميع المعلومات لا تغادر المنصة؛ فقد تتم معالجتها بواسطة الخدمات الخارجية اللازمة لتقديم بعض الميزات.
+</p>
+
+<h3>7. ملفات تعريف الارتباط والتخزين المحلي</h3>
+<p>
+قد تستخدم المنصة تقنيات مثل التخزين المحلي للمتصفح (Local Storage) أو ملفات تعريف الارتباط (Cookies) أو تقنيات مشابهة لحفظ معلومات الجلسة والتفضيلات وتحسين تجربة الاستخدام.
+</p>
+<p>
+يمكنك التحكم في ملفات تعريف الارتباط والتخزين المحلي من إعدادات المتصفح، لكن تعطيل بعض هذه التقنيات قد يؤثر في عمل بعض ميزات الموقع أو تسجيل الدخول.
+</p>
+
+<h3>8. الروابط والخدمات الخارجية</h3>
+<p>
+قد تحتوي المنصة على روابط لمواقع أو خدمات خارجية. عند الانتقال إلى هذه المواقع، تصبح خاضعاً لسياسات الخصوصية والشروط الخاصة بها. لا نتحكم في ممارسات الخصوصية لدى المواقع الخارجية، وننصحك بمراجعة سياساتها قبل مشاركة معلوماتك معها.
+</p>
+
+<h3>9. حقوقك وطلباتك</h3>
+<p>
+يمكنك التواصل معنا لطلب مراجعة معلومات حسابك أو تصحيحها أو الاستفسار عن حذفها. سننظر في طلبك ونتعامل معه وفق الإمكانات التقنية المتاحة والالتزامات القانونية ومتطلبات تشغيل الخدمة.
+</p>
+<p>
+قد لا يكون حذف بعض المعلومات ممكناً فوراً إذا كانت محفوظة لدى مزودي خدمات خارجيين أو إذا كان الاحتفاظ بها مطلوباً لأسباب تقنية أو قانونية.
+</p>
+
+<h3>10. خصوصية الأطفال</h3>
+<p>
+المنصة ليست مصممة لجمع المعلومات الشخصية من الأطفال دون السن المسموح به قانوناً. إذا كنت ولي أمر وتعتقد أن طفلاً قدم لنا معلومات شخصية دون موافقة مناسبة، يرجى التواصل معنا حتى نتمكن من مراجعة الأمر واتخاذ الإجراء المناسب.
+</p>
+
+<h3>11. تحديثات سياسة الخصوصية والتواصل</h3>
+<p>
+قد نقوم بتحديث سياسة الخصوصية من وقت لآخر لمواكبة التغييرات في خدمات المنصة أو المتطلبات التقنية والقانونية. سيتم نشر النسخة المحدثة في هذه الصفحة مع تعديل تاريخ آخر تحديث.
+</p>
+<p>
+إذا كانت لديك أسئلة أو استفسارات بشأن سياسة الخصوصية، يمكنك التواصل معنا عبر قناة التواصل المتاحة في المنصة.
+</p>
+
+</div>
+
+<div class="privacy-footer">
+<b>@Qadvix AI</b> جميع الحقوق محفوظة
+</div>
+
+<button class="btn-secondary privacy-back" onclick="closePrivacyPolicy()">العودة إلى الموقع</button>
+
+</div>
+</div>
+
+<!-- الصفحة الرئيسية بعد تسجيل الدخول -->
+<div id="view-home" class="view">
+<section>
+<h2 style="text-align:right" id="welcomeText">مرحباً بك</h2>
+<p id="quotaText" style="font-size:14px;color:#a5b4fc;margin:6px 0">المتبقي لك ... إعلان</p>
 <p style="font-size:14px;color:#cbd5e1;line-height:1.8">هل أنت جاهز للبيع اليوم؟ أنشئ إعلانك الجديد خلال 30 ثانية، أو ارجع إلى إعلاناتك السابقة وانسخها وانشرها.</p>
-<div style="background:rgba(26,31,58,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;text-align:center;margin:20px 0">
-<p style="font-size:14px;color:#ddd6fe">رصيد الصور: <b id="homeImageCreditsCount">1</b> صورة</p><p style="font-size:15px;color:#fde68a;font-weight:800;margin:12px 0">🎁 هديتك بانتظارك - 10 صور مجاناً</p>
-<button class="btn-primary" style="background:linear-gradient(135deg, #f59e0b, #fbbf24);color:#000;box-shadow:0 4px 15px rgba(245,158,11,0.3)" onclick="openOfferModal()">🎁 هديتك بانتظارك - 10 صور مجاناً</button>
+
+<div style="background:rgba(26,31,58,.6);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;text-align:center;margin:20px 0">
+<p style="font-size:14px;color:#ddd6fe">رصيد الصور: <b id="homeImageCreditsCount">1</b> صورة</p>
+<p style="font-size:15px;color:#fde68a;font-weight:800;margin:12px 0">🎁 هديتك بانتظارك - 10 صور مجاناً</p>
+<button class="btn-primary" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;box-shadow:0 4px 15px rgba(245,158,11,.3)" onclick="openOfferModal()">🎁 هديتك بانتظارك - 10 صور مجاناً</button>
 </div>
-<button class="btn-primary" onclick="goCreateAd()">+ إنشاء إعلان جديد</button><button class="btn-secondary" onclick="goMyAds()">إعلاناتي السابقة ←</button></section></div>
 
-<div id="view-create-ad" class="view"><section><button class="backBtn" onclick="handleFormBack()">← رجوع</button><div class="formWrap"><h3>إنشاء إعلان جديد</h3><p class="trial" id="trialMsg">تجربة مجانية - لمرة واحدة فقط - بدون تسجيل</p><div id="userInfo" style="text-align:center;font-size:14px;color:#a5b4fc;margin-bottom:10px"></div><div id="quota" style="text-align:center;font-size:13px;color:#94a3b8;margin-bottom:20px"></div>
+<button class="btn-primary" onclick="goCreateAd()">+ إنشاء إعلان جديد</button>
+<button class="btn-secondary" onclick="goMyAds()">إعلاناتي السابقة ←</button>
+</section>
+</div>
+
+<!-- إنشاء إعلان -->
+<div id="view-create-ad" class="view">
+<section>
+<button class="backBtn" onclick="handleFormBack()">← رجوع</button>
+<div class="formWrap">
+<h3>إنشاء إعلان جديد</h3>
+<p class="trial" id="trialMsg">تجربة مجانية - لمرة واحدة فقط - بدون تسجيل</p>
+<div id="userInfo" style="text-align:center;font-size:14px;color:#a5b4fc;margin-bottom:10px"></div>
+<div id="quota" style="text-align:center;font-size:13px;color:#94a3b8;margin-bottom:20px"></div>
+
 <form id="adForm">
-    <div class="step-indicator"><div class="step-dot active" id="dot-1"></div><div class="step-dot" id="dot-2"></div><div class="step-dot" id="dot-3"></div><div class="step-dot" id="dot-4"></div></div>
-    
-    <!-- Step 1 -->
-    <div class="form-step active" id="step-1">
-        <label>اسم المنتج / الخدمة / الموقع / التطبيق *</label><input id="product" placeholder="مثال: عطر عود ملكي">
-        <label>وصف مختصر / مميزات المنتج *</label><textarea id="productFeatures" placeholder="مثال: ثبات لمدة 24 ساعة - علبة فاخرة"></textarea>
-        <label>التصنيف *</label><select id="category"><option value="">اختر التصنيف *</option><option>منتج</option><option>خدمة</option><option>موقع</option><option>تطبيق</option></select>
-        <label>اسم المتجر / الخدمة / الموقع *</label><input id="shopName" placeholder="مثال: متجر النور">
-        <div class="step-btns"><button type="button" class="btn-primary" onclick="nextStep(2)">التالي ←</button></div>
-    </div>
-    
-    <!-- Step 2 -->
-    <div class="form-step" id="step-2">
-        <label>الدولة *</label><select id="country"><option value="">اختر الدولة *</option><option>السعودية</option><option>الإمارات</option><option>قطر</option><option>الكويت</option><option>البحرين</option><option>عمان</option><option>اليمن</option><option>الأردن</option><option>لبنان</option><option>سوريا</option><option>العراق</option><option>فلسطين</option><option>مصر</option><option>ليبيا</option><option>تونس</option><option>الجزائر</option><option>المغرب</option><option>موريتانيا</option><option>السودان</option><option>جنوب السودان</option><option>جيبوتي</option><option>الصومال</option><option>جزر القمر</option></select>
-        <label>اللهجة *</label><select id="dialect"><option value="">اختر اللهجة *</option><option>سعودية - نجدية</option><option>سعودية - حجازية</option><option>سعودية - شرقية</option><option>سعودية - جنوبية</option><option>سعودية - شمالية</option><option>إماراتية</option><option>قطرية</option><option>كويتية</option><option>بحرينية</option><option>عمانية</option><option>يمنية</option><option>يمنية - صنعانية</option><option>يمنية - عدنية</option><option>أردنية</option><option>أردنية - عمانية</option><option>لبنانية</option><option>سورية</option><option>سورية - دمشقية</option><option>سورية - حلبية</option><option>عراقية</option><option>عراقية - بغدادية</option><option>عراقية - جنوبية</option><option>فلسطينية</option><option>فلسطينية - غزاوية</option><option>فلسطينية - ضفة غربية</option><option>مصرية</option><option>مصرية - صعيدية</option><option>مصرية - إسكندرانية</option><option>ليبية</option><option>ليبية - طرابلسية</option><option>ليبية - بنغازية</option><option>تونسية</option><option>جزائرية</option><option>جزائرية - وهرانية</option><option>مغربية</option><option>مغربية - دارجة</option><option>موريتانية</option><option>موريتانية - حسانية</option><option>سودانية</option><option>خليجية عامة</option><option>شامية عامة</option><option>فصحى</option></select>
-        <label>المدينة أو المكان (اختياري)</label><input id="city" placeholder="مثال: الرياض - دبي - القاهرة">
-        <label>الجمهور المستهدف (اختياري)</label><select id="audience"><option>الجميع</option><option>نساء</option><option>رجال</option><option>شباب</option><option>عائلات</option></select>
-        <div class="step-btns"><button type="button" class="btn-secondary" style="margin-top:0" onclick="prevStep(1)">→ السابق</button><button type="button" class="btn-primary" onclick="nextStep(3)">التالي ←</button></div>
-    </div>
-    
-    <!-- Step 3 -->
-    <div class="form-step" id="step-3">
-        <label>السعر (اختياري)</label><input id="price" placeholder="مثال: 50 - اكتب السعر وعملتك">
-        <label>العرض / الخصم (اختياري)</label><input id="offer" placeholder="مثال: خصم 20% اليوم فقط">
-        <label>التوصيل (اختياري)</label><input id="delivery" placeholder="مثال: توصيل مجاني داخل الرياض فقط">
-        <label>طريقة الاستلام (اختياري)</label><select id="pickupMethod"><option value="">اختر</option><option>توصيل للمنزل</option><option>استلام من المتجر</option><option>شحن</option></select>
-        <label>المنصة (اختياري)</label><select id="platform"><option>جميع المنصات</option><option>فيسبوك</option><option>واتساب</option><option>تيك توك</option><option>انستقرام</option></select>
-        <div class="step-btns"><button type="button" class="btn-secondary" style="margin-top:0" onclick="prevStep(2)">→ السابق</button><button type="button" class="btn-primary" onclick="nextStep(4)">التالي ←</button></div>
-    </div>
-    
-    <!-- Step 4 -->
-    <div class="form-step" id="step-4">
-        <label>رقم الواتساب (اختياري)</label><input id="whatsapp" placeholder="مثال: 00966500000000">
-        <label>رابط الصفحة (اختياري)</label><input id="pageLink" placeholder="رابط فيسبوك / انستقرام">
-        <label>رابط الخدمة / الموقع (اختياري)</label><input id="serviceLink" placeholder="رابط واتساب / المتجر">
-        <label>نبرة الإعلان (اختياري)</label><select id="tone"><option>حماسية</option><option>رسمية</option><option>مرحة</option><option>عاطفية</option><option>مقنعة</option></select>
-        <label>طول الإعلان *</label><select id="length"><option value="">اختر طول الإعلان *</option><option>قصير</option><option>متوسط</option><option>طويل</option></select>
-        <label>هل لديك صورة؟</label><select id="hasImage"><option>أرغب في إنشاء صورة للإعلان</option><option>لدي صورة جاهزة</option><option>لا أحتاج صورة</option></select>
-        <div class="step-btns"><button type="button" class="btn-secondary" style="margin-top:0" onclick="prevStep(3)">→ السابق</button><button type="button" id="createBtn" class="btn-primary" onclick="submitAdFinal()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> توليد الإعلان</button></div>
-        <button type="button" id="recreateBtn" class="btn-secondary" style="display:none" onclick="submitRecreate()">إعادة إنشاء بصيغة أخرى</button>
-    </div>
+<div class="step-indicator">
+<div class="step-dot active" id="dot-1"></div>
+<div class="step-dot" id="dot-2"></div>
+<div class="step-dot" id="dot-3"></div>
+<div class="step-dot" id="dot-4"></div>
+</div>
+
+<div class="form-step active" id="step-1">
+<label>اسم المنتج / الخدمة / الموقع / التطبيق *</label>
+<input id="product" placeholder="مثال: عطر عود ملكي">
+<label>وصف مختصر / مميزات المنتج *</label>
+<textarea id="productFeatures" placeholder="مثال: ثبات لمدة 24 ساعة - علبة فاخرة"></textarea>
+<label>التصنيف *</label>
+<select id="category"><option value="">اختر التصنيف *</option><option>منتج</option><option>خدمة</option><option>موقع</option><option>تطبيق</option></select>
+<label>اسم المتجر / الخدمة / الموقع *</label>
+<input id="shopName" placeholder="مثال: متجر النور">
+<div class="step-btns"><button type="button" class="btn-primary" onclick="nextStep(2)">التالي ←</button></div>
+</div>
+
+<div class="form-step" id="step-2">
+<label>الدولة *</label>
+<select id="country">
+<option value="">اختر الدولة *</option>
+<option>السعودية</option><option>الإمارات</option><option>قطر</option><option>الكويت</option><option>البحرين</option><option>عمان</option><option>اليمن</option><option>الأردن</option><option>لبنان</option><option>سوريا</option><option>العراق</option><option>فلسطين</option><option>مصر</option><option>ليبيا</option><option>تونس</option><option>الجزائر</option><option>المغرب</option><option>موريتانيا</option><option>السودان</option><option>جنوب السودان</option><option>جيبوتي</option><option>الصومال</option><option>جزر القمر</option>
+</select>
+
+<label>اللهجة *</label>
+<select id="dialect">
+<option value="">اختر اللهجة *</option>
+<option>سعودية - نجدية</option><option>سعودية - حجازية</option><option>سعودية - شرقية</option><option>سعودية - جنوبية</option><option>سعودية - شمالية</option><option>إماراتية</option><option>قطرية</option><option>كويتية</option><option>بحرينية</option><option>عمانية</option><option>يمنية</option><option>يمنية - صنعانية</option><option>يمنية - عدنية</option><option>أردنية</option><option>أردنية - عمانية</option><option>لبنانية</option><option>سورية</option><option>سورية - دمشقية</option><option>سورية - حلبية</option><option>عراقية</option><option>عراقية - بغدادية</option><option>عراقية - جنوبية</option><option>فلسطينية</option><option>فلسطينية - غزاوية</option><option>فلسطينية - ضفة غربية</option><option>مصرية</option><option>مصرية - صعيدية</option><option>مصرية - إسكندرانية</option><option>ليبية</option><option>ليبية - طرابلسية</option><option>ليبية - بنغازية</option><option>تونسية</option><option>جزائرية</option><option>جزائرية - وهرانية</option><option>مغربية</option><option>مغربية - دارجة</option><option>موريتانية</option><option>موريتانية - حسانية</option><option>سودانية</option><option>خليجية عامة</option><option>شامية عامة</option><option>فصحى</option>
+</select>
+
+<label>المدينة أو المكان (اختياري)</label>
+<input id="city" placeholder="مثال: الرياض - دبي - القاهرة">
+<label>الجمهور المستهدف (اختياري)</label>
+<select id="audience"><option>الجميع</option><option>نساء</option><option>رجال</option><option>شباب</option><option>عائلات</option></select>
+<div class="step-btns">
+<button type="button" class="btn-secondary" style="margin-top:0" onclick="prevStep(1)">→ السابق</button>
+<button type="button" class="btn-primary" onclick="nextStep(3)">التالي ←</button>
+</div>
+</div>
+
+<div class="form-step" id="step-3">
+<label>السعر (اختياري)</label>
+<input id="price" placeholder="مثال: 50 - اكتب السعر وعملتك">
+<label>العرض / الخصم (اختياري)</label>
+<input id="offer" placeholder="مثال: خصم 20% اليوم فقط">
+<label>التوصيل (اختياري)</label>
+<input id="delivery" placeholder="مثال: توصيل مجاني داخل الرياض فقط">
+<label>طريقة الاستلام (اختياري)</label>
+<select id="pickupMethod"><option value="">اختر</option><option>توصيل للمنزل</option><option>استلام من المتجر</option><option>شحن</option></select>
+<label>المنصة (اختياري)</label>
+<select id="platform"><option>جميع المنصات</option><option>فيسبوك</option><option>واتساب</option><option>تيك توك</option><option>انستقرام</option></select>
+<div class="step-btns">
+<button type="button" class="btn-secondary" style="margin-top:0" onclick="prevStep(2)">→ السابق</button>
+<button type="button" class="btn-primary" onclick="nextStep(4)">التالي ←</button>
+</div>
+</div>
+
+<div class="form-step" id="step-4">
+<label>رقم الواتساب (اختياري)</label>
+<input id="whatsapp" placeholder="مثال: 00966500000000">
+<label>رابط الصفحة (اختياري)</label>
+<input id="pageLink" placeholder="رابط فيسبوك / انستقرام">
+<label>رابط الخدمة / الموقع (اختياري)</label>
+<input id="serviceLink" placeholder="رابط واتساب / المتجر">
+<label>نبرة الإعلان (اختياري)</label>
+<select id="tone"><option>حماسية</option><option>رسمية</option><option>مرحة</option><option>عاطفية</option><option>مقنعة</option></select>
+<label>طول الإعلان *</label>
+<select id="length"><option value="">اختر طول الإعلان *</option><option>قصير</option><option>متوسط</option><option>طويل</option></select>
+<label>هل لديك صورة؟</label>
+<select id="hasImage"><option>أرغب في إنشاء صورة للإعلان</option><option>لدي صورة جاهزة</option><option>لا أحتاج صورة</option></select>
+<div class="step-btns">
+<button type="button" class="btn-secondary" style="margin-top:0" onclick="prevStep(3)">→ السابق</button>
+<button type="button" id="createBtn" class="btn-primary" onclick="submitAdFinal()"><svg class="ui-ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> توليد الإعلان</button>
+</div>
+<button type="button" id="recreateBtn" class="btn-secondary" style="display:none" onclick="submitRecreate()">إعادة إنشاء بصيغة أخرى</button>
+</div>
 </form>
-</div></section></div>
+</div>
+</section>
+</div>
 
-<div id="view-loading" class="view"><div class="spinner"></div><h2 style="color:#60a5fa; margin-top:20px;">جاري التوليد... يرجى الانتظار</h2><p style="color:#94a3b8; margin-top:10px; font-size:15px;">يقوم الذكاء الاصطناعي بصياغة الإعلان الخاص بك الآن</p></div>
+<!-- التحميل -->
+<div id="view-loading" class="view">
+<div class="spinner"></div>
+<h2 style="color:#60a5fa;margin-top:20px">جاري التوليد... يرجى الانتظار</h2>
+<p style="color:#94a3b8;margin-top:10px;font-size:15px">يقوم الذكاء الاصطناعي بصياغة الإعلان الخاص بك الآن</p>
+</div>
 
-<div id="view-result" class="view"><section>
-  <div id="result">
-    <div class="adBigBox" id="generatingBox">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:15px"><b style="font-size:16px;font-weight:800">الإعلان الخاص بك</b><span style="font-size:12px;color:#34d399;background:rgba(52,211,153,0.1);padding:4px 10px;border-radius:20px;">جاهز</span></div>
-      <p id="adResultText"></p>
-    </div>
-    
-    <div class="copyRow" id="resultCopyRow">
-      <button class="shareBtn" onclick="shareText('adResultText', this)" title="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
-      <button class="iconCopyBtn" onclick="copyText('adResultText', this)" title="نسخ"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" height="12" rx="2"/></svg></button>
-      <button id="btn-like-result" class="rateBtn" onclick="handleResultRate(1, this)" title="أعجبني"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
-      <button id="btn-dislike-result" class="rateBtn" onclick="handleResultRate(-1, this)" title="لم يعجبني"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
-    </div>
+<!-- النتيجة -->
+<div id="view-result" class="view">
+<section>
+<div id="result">
+<div class="adBigBox" id="generatingBox">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:15px">
+<b style="font-size:16px;font-weight:800">الإعلان الخاص بك</b>
+<span style="font-size:12px;color:#34d399;background:rgba(52,211,153,.1);padding:4px 10px;border-radius:20px">جاهز</span>
+</div>
+<p id="adResultText"></p>
+</div>
 
-    <div style="display:flex;justify-content:flex-start;margin-top:8px;margin-bottom:10px;">
-      <button onclick="copyText('adResultText', this)" title="نسخ الإعلان" style="width:34px;height:34px;padding:0!important;background:rgba(255,255,255,0.05)!important;border:1px solid rgba(255,255,255,0.1)!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;">
-        <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2"><rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" height="12" rx="2"/></svg>
-      </button>
-    </div>
+<div class="copyRow" id="resultCopyRow">
+<button class="shareBtn" onclick="shareText('adResultText',this)" title="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
+<button class="iconCopyBtn" onclick="copyText('adResultText',this)" title="نسخ"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" height="12" rx="2"/></svg></button>
+<button id="btn-like-result" class="rateBtn" onclick="handleResultRate(1,this)" title="أعجبني"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+<button id="btn-dislike-result" class="rateBtn" onclick="handleResultRate(-1,this)" title="لم يعجبني"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
+</div>
 
-    <button class="btn-primary" style="background:linear-gradient(135deg, #f59e0b, #fbbf24);color:#000;box-shadow:0 4px 15px rgba(245,158,11,0.3); margin-bottom: 15px;" onclick="goToStudioFromResult()"><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg> إنشاء صورة للإعلان</button>
-    <button class="btn-secondary" style="background:#fff;color:#000;margin-top:5px" onclick="goHome()">← الرجوع للرئيسية</button>
-    <textarea id="adText" readonly style="display:none;"></textarea><textarea id="imagePrompt" readonly style="display:none;"></textarea>
-  </div>
-</section></div>
+<div style="display:flex;justify-content:flex-start;margin-top:8px;margin-bottom:10px">
+<button onclick="copyText('adResultText',this)" title="نسخ الإعلان" style="width:34px;height:34px;padding:0!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s">
+<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2"><rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" height="12" rx="2"/></svg>
+</button>
+</div>
 
-<div id="view-edit-profile" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><div class="formWrap" style="text-align:center"><h2>تعديل الملف الشخصي</h2><img id="editAvatar" class="avatarBig" src=""><label style="display:block;text-align:right;font-size:14px;font-weight:700">اسمك</label><input id="editName" class="input"><input id="editEmail" class="input" readonly style="color:#94a3b8"><input type="file" id="editPicInput" accept="image/*" class="input" onchange="previewEditPic(event)"><button class="btn-primary" onclick="saveProfileEdit()">حفظ</button></div></section></div>
+<button class="btn-primary" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;box-shadow:0 4px 15px rgba(245,158,11,.3);margin-bottom:15px" onclick="goToStudioFromResult()"><svg class="ui-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg> إنشاء صورة للإعلان</button>
+<button class="btn-secondary" style="background:#fff;color:#000;margin-top:5px" onclick="goHome()">← الرجوع للرئيسية</button>
+<textarea id="adText" readonly style="display:none"></textarea>
+<textarea id="imagePrompt" readonly style="display:none"></textarea>
+</div>
+</section>
+</div>
 
-<div id="view-my-ads" class="view"><section><button class="backBtn" onclick="goBackSmart()">← رجوع</button><h2>إعلاناتي السابقة</h2><div id="bulkBar"><span id="selectedCount">0</span><button onclick="deleteSelectedAds()">حذف</button></div><div id="myAdsList"></div><div id="myImagesList" style="display:none"></div>
-<div style="display:flex;border-top:1px solid rgba(255,255,255,0.1);margin-top:20px">
+<!-- تعديل الملف الشخصي -->
+<div id="view-edit-profile" class="view">
+<section>
+<button class="backBtn" onclick="goBackSmart()">← رجوع</button>
+<div class="formWrap" style="text-align:center">
+<h2>تعديل الملف الشخصي</h2>
+<img id="editAvatar" class="avatarBig" src="">
+<label style="display:block;text-align:right;font-size:14px;font-weight:700">اسمك</label>
+<input id="editName" class="input">
+<input id="editEmail" class="input" readonly style="color:#94a3b8">
+<input type="file" id="editPicInput" accept="image/*" class="input" onchange="previewEditPic(event)">
+<button class="btn-primary" onclick="saveProfileEdit()">حفظ</button>
+</div>
+</section>
+</div>
+
+<!-- إعلاناتي -->
+<div id="view-my-ads" class="view">
+<section>
+<button class="backBtn" onclick="goBackSmart()">← رجوع</button>
+<h2>إعلاناتي السابقة</h2>
+<div id="bulkBar"><span id="selectedCount">0</span><button onclick="deleteSelectedAds()">حذف</button></div>
+<div id="myAdsList"></div>
+<div id="myImagesList" style="display:none"></div>
+<div style="display:flex;border-top:1px solid rgba(255,255,255,.1);margin-top:20px">
 <button id="tabTextAds" class="myAdsTab active" onclick="switchMyAdsTab('text')" style="flex:1;background:transparent;border:none;color:#60a5fa;font-weight:800;padding:15px">النصوص</button>
 <button id="tabImageAds" class="myAdsTab" onclick="switchMyAdsTab('images')" style="flex:1;background:transparent;border:none;color:#94a3b8;padding:15px">الصور</button>
-</div></section></div>
-
-<div id="view-ad-detail" class="view"><section>
-  <button class="backBtn" onclick="goBackSmart()">← رجوع</button>
-  <h2 id="detailTitle"></h2>
-  <div class="adBigBox"><p id="detailText"></p></div>
-  <div id="detailGeneratedImageWrap" style="display:none"><img id="detailGeneratedImage" style="width:100%;border-radius:16px" onclick="openDetailImageFullscreen()"></div>
-  
-  <div style="display:flex;justify-content:flex-start;margin-top:15px;margin-bottom:5px;">
-    <button onclick="copyText('detailText', this)" title="نسخ الإعلان" style="width:34px;height:34px;padding:0!important;background:rgba(255,255,255,0.05)!important;border:1px solid rgba(255,255,255,0.1)!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;">
-      <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2"><rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" height="12" rx="2"/></svg>
-    </button>
-  </div>
-
-  <button class="btn-primary" style="background:linear-gradient(135deg, #f59e0b, #fbbf24);color:#000;box-shadow:0 4px 15px rgba(245,158,11,0.3);margin-top:5px;margin-bottom:10px" onclick="goToStudioFromDetail()">إنشاء صورة للإعلان</button>
-  <button class="btn-secondary" style="border-color:#3b82f6;color:#60a5fa" onclick="openAIEditModal()">تعديل بالذكاء الاصطناعي</button>
-  <button class="btn-secondary" style="border-color:#22c55e;color:#86efac" onclick="editManual()">✏️ تعديل يدوي</button>
-  <button class="btn-secondary" style="border-color:#a855f7;color:#d8b4fe" onclick="openRegenerateForm()">إعادة صياغة</button>
-  <button class="btn-secondary" style="background:rgba(239,68,68,0.1);color:#ef4444;border-color:rgba(239,68,68,0.2)" onclick="deleteCurrentAd()">حذف الإعلان</button>
-</section></div>
-
-<!-- ✅ صفحة التعديل اليدوي الجديدة -->
-<div id="view-edit-ad-manual" class="view"><section>
-  <button class="backBtn" onclick="goBackSmart()">← رجوع</button>
-  <h2 style="text-align:right; margin-bottom:15px;">تعديل يدوي للإعلان</h2>
-  <div class="formWrap">
-    <p class="sub" style="text-align:right; margin-bottom:15px;">يمكنك تعديل النص، إضافة جمل، أو حذف ما لا يعجبك.</p>
-    <textarea id="manualAdText" style="width:100%; min-height:400px; background:#0a0f1e; border:1px solid #334155; color:#fff; padding:16px; border-radius:12px; font-size:16px; line-height:1.8; resize:vertical; font-family:'Cairo',sans-serif; outline:none; transition:.2s;" onfocus="this.style.borderColor='#3b82f6'; this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.2)'" onblur="this.style.borderColor='#334155'; this.style.boxShadow='none'"></textarea>
-    <button class="btn-primary" style="margin-top:20px;" onclick="saveManualEdit()">حفظ التعديل ✅</button>
-  </div>
-</section></div>
-
-<div id="trialDoneBox" style="display:none;text-align:center;padding:20px;background:rgba(239,68,68,0.1);margin:16px;border-radius:16px"><b style="color:#ef4444">انتهت تجربتك</b><button class="btn-primary" onclick="openLoginModal()">تسجيل الدخول</button></div>
-<div id="loginModal" class="modal"><div class="modalBox"><button class="modalCloseX" onclick="closeLoginModal()">X</button><h3>مرحباً بك</h3><div id="g_id_onload" data-client_id="254455095373-bk4t0da31h36uboqbu0022g22e8snfe3.apps.googleusercontent.com" data-callback="onGoogleLogin" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_blue" data-text="signin_with" data-size="large" style="display:flex;justify-content:center"></div></div></div>
-<div id="feedbackBox" class="modal"><div class="modalBox"><button class="modalCloseX" onclick="closeFeedback()">X</button><h3 id="feedbackTitle" style="margin-bottom:10px">لماذا لم يعجبك الإعلان؟</h3><textarea id="feedbackText" placeholder="أكتب ملاحظتك" style="width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:10px;font-family:'Cairo',sans-serif"></textarea><button class="btn-primary" onclick="submitFeedback()">إرسال</button></div></div>
-<div id="offerModal" class="modal"><div class="modalBox"><button class="modalCloseX" onclick="closeOfferModal()">X</button><h3>🎁 هديتك</h3><button class="btn-primary" onclick="openAdswedOffers()">احصل على 10 صور</button></div></div>
-<div id="aiEditModal" class="modal"><div class="modalBox"><button class="modalCloseX" onclick="closeAIEditModal()">X</button><textarea id="aiEditPrompt" style="width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:10px;font-family:'Cairo',sans-serif" placeholder="وصف التعديل..."></textarea><button class="btn-primary" onclick="submitAIEdit()">تعديل</button></div></div>
-
-<div id="fullscreenView">
-  <button id="fsCloseBtn" onclick="closeFullscreen()" style="position:absolute;top:20px;left:20px;width:44px;height:44px;background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;font-size:20px;cursor:pointer;z-index:3">✕</button>
-  <div id="fsCounter" style="position:absolute;top:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:16px;z-index:3">1 / 1</div>
-  <div id="fsTitle" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;z-index:3;opacity:.8"></div>
-  <button id="fsPrev" onclick="event.stopPropagation(); navigateGallery(-1)" style="position:absolute;top:50%;right:12px;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;border-radius:50%;z-index:3">›</button>
-  <button id="fsNext" onclick="event.stopPropagation(); navigateGallery(1)" style="position:absolute;top:50%;left:12px;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;border-radius:50%;z-index:3">‹</button>
-  <img id="fullscreenImg" />
-  <div id="fsActions" onclick="event.stopPropagation()" style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3;direction:ltr">
-    <button class="fsBtn" onclick="shareFullscreenImage()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
-    <button class="fsBtn" onclick="editFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
-    <button class="fsBtn" onclick="downloadFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
-    <button id="fs-dislike-btn" class="fsBtn" onclick="rateFullscreen(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
-    <button id="fs-like-btn" class="fsBtn" onclick="rateFullscreen(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
-  </div>
+</div>
+</section>
 </div>
 
-<div id="stickyBar" class="stickyBar"><b>جرّب Qadvix AI مجاناً</b><button onclick="showForm()">إنشاء إعلان</button></div>
+<!-- تفاصيل الإعلان -->
+<div id="view-ad-detail" class="view">
+<section>
+<button class="backBtn" onclick="goBackSmart()">← رجوع</button>
+<h2 id="detailTitle"></h2>
+<div class="adBigBox"><p id="detailText"></p></div>
+<div id="detailGeneratedImageWrap" style="display:none"><img id="detailGeneratedImage" style="width:100%;border-radius:16px" onclick="openDetailImageFullscreen()"></div>
+
+<div style="display:flex;justify-content:flex-start;margin-top:15px;margin-bottom:5px">
+<button onclick="copyText('detailText',this)" title="نسخ الإعلان" style="width:34px;height:34px;padding:0!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s">
+<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2"><rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" height="12" rx="2"/></svg>
+</button>
+</div>
+
+<button class="btn-primary" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;box-shadow:0 4px 15px rgba(245,158,11,.3);margin-top:5px;margin-bottom:10px" onclick="goToStudioFromDetail()">إنشاء صورة للإعلان</button>
+<button class="btn-secondary" style="border-color:#3b82f6;color:#60a5fa" onclick="openAIEditModal()">تعديل بالذكاء الاصطناعي</button>
+<button class="btn-secondary" style="border-color:#22c55e;color:#86efac" onclick="editManual()">✏️ تعديل يدوي</button>
+<button class="btn-secondary" style="border-color:#a855f7;color:#d8b4fe" onclick="openRegenerateForm()">إعادة صياغة</button>
+<button class="btn-secondary" style="background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.2)" onclick="deleteCurrentAd()">حذف الإعلان</button>
+</section>
+</div>
+
+<!-- التعديل اليدوي -->
+<div id="view-edit-ad-manual" class="view">
+<section>
+<button class="backBtn" onclick="goBackSmart()">← رجوع</button>
+<h2 style="text-align:right;margin-bottom:15px">تعديل يدوي للإعلان</h2>
+<div class="formWrap">
+<p class="sub" style="text-align:right;margin-bottom:15px">يمكنك تعديل النص، إضافة جمل، أو حذف ما لا يعجبك.</p>
+<textarea id="manualAdText" style="width:100%;min-height:400px;background:#0a0f1e;border:1px solid #334155;color:#fff;padding:16px;border-radius:12px;font-size:16px;line-height:1.8;resize:vertical;font-family:'Cairo',sans-serif;outline:none;transition:.2s" onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,.2)'" onblur="this.style.borderColor='#334155';this.style.boxShadow='none'"></textarea>
+<button class="btn-primary" style="margin-top:20px" onclick="saveManualEdit()">حفظ التعديل ✅</button>
+</div>
+</section>
+</div>
+
+<div id="trialDoneBox" style="display:none;text-align:center;padding:20px;background:rgba(239,68,68,.1);margin:16px;border-radius:16px">
+<b style="color:#ef4444">انتهت تجربتك</b>
+<button class="btn-primary" onclick="openLoginModal()">تسجيل الدخول</button>
+</div>
+
+<div id="loginModal" class="modal">
+<div class="modalBox">
+<button class="modalCloseX" onclick="closeLoginModal()">X</button>
+<h3>مرحباً بك</h3>
+<div id="g_id_onload" data-client_id="254455095373-bk4t0da31h36uboqbu0022g22e8snfe3.apps.googleusercontent.com" data-callback="onGoogleLogin" data-auto_prompt="false"></div>
+<div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_blue" data-text="signin_with" data-size="large" style="display:flex;justify-content:center"></div>
+</div>
+</div>
+
+<div id="feedbackBox" class="modal">
+<div class="modalBox">
+<button class="modalCloseX" onclick="closeFeedback()">X</button>
+<h3 id="feedbackTitle" style="margin-bottom:10px">لماذا لم يعجبك الإعلان؟</h3>
+<textarea id="feedbackText" placeholder="أكتب ملاحظتك" style="width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:10px;font-family:'Cairo',sans-serif"></textarea>
+<button class="btn-primary" onclick="submitFeedback()">إرسال</button>
+</div>
+</div>
+
+<div id="offerModal" class="modal">
+<div class="modalBox">
+<button class="modalCloseX" onclick="closeOfferModal()">X</button>
+<h3>🎁 هديتك</h3>
+<button class="btn-primary" onclick="openAdswedOffers()">احصل على 10 صور</button>
+</div>
+</div>
+
+<div id="aiEditModal" class="modal">
+<div class="modalBox">
+<button class="modalCloseX" onclick="closeAIEditModal()">X</button>
+<textarea id="aiEditPrompt" style="width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:10px;font-family:'Cairo',sans-serif" placeholder="وصف التعديل..."></textarea>
+<button class="btn-primary" onclick="submitAIEdit()">تعديل</button>
+</div>
+</div>
+
+<!-- عرض الصور -->
+<div id="fullscreenView">
+<button id="fsCloseBtn" onclick="closeFullscreen()" style="position:absolute;top:20px;left:20px;width:44px;height:44px;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;font-size:20px;cursor:pointer;z-index:3">✕</button>
+<div id="fsCounter" style="position:absolute;top:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:16px;z-index:3">1 / 1</div>
+<div id="fsTitle" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;z-index:3;opacity:.8"></div>
+<button id="fsPrev" onclick="event.stopPropagation();navigateGallery(-1)" style="position:absolute;top:50%;right:12px;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;border-radius:50%;z-index:3">›</button>
+<button id="fsNext" onclick="event.stopPropagation();navigateGallery(1)" style="position:absolute;top:50%;left:12px;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:22px;border-radius:50%;z-index:3">‹</button>
+<img id="fullscreenImg">
+<div id="fsActions" onclick="event.stopPropagation()" style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3;direction:ltr">
+<button class="fsBtn" onclick="shareFullscreenImage()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4"/></svg></button>
+<button class="fsBtn" onclick="editFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+<button class="fsBtn" onclick="downloadFullscreenImage()"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button>
+<button id="fs-dislike-btn" class="fsBtn" onclick="rateFullscreen(-1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
+<button id="fs-like-btn" class="fsBtn" onclick="rateFullscreen(1,this)" dir="ltr"><svg viewBox="0 0 24 24" dir="ltr"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+</div>
+</div>
+
+<div id="stickyBar" class="stickyBar">
+<b>جرّب Qadvix AI مجاناً</b>
+<button onclick="showForm()">إنشاء إعلان</button>
+</div>
+
 <div id="toastMsg" class="toast-msg"></div>
 <div id="customAlertBox" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;background:#1e293b;color:#fff;padding:14px;border-radius:12px"></div>
-<div id="customConfirmBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;align-items:center;justify-content:center"><div style="background:#0f172a;padding:24px;border-radius:20px;text-align:center;width:90%;max-width:340px"><p id="customConfirmText" style="margin-bottom:15px"></p><textarea id="customPromptInput" style="display:none;width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:15px;font-family:'Cairo',sans-serif"></textarea><div style="display:flex;gap:10px"><button id="customConfirmYes" class="btn-primary" style="margin:0">نعم</button><button id="customConfirmNo" class="btn-secondary" style="margin:0">إلغاء</button></div></div></div>
+
+<div id="customConfirmBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10000;align-items:center;justify-content:center">
+<div style="background:#0f172a;padding:24px;border-radius:20px;text-align:center;width:90%;max-width:340px">
+<p id="customConfirmText" style="margin-bottom:15px"></p>
+<textarea id="customPromptInput" style="display:none;width:100%;min-height:100px;border-radius:10px;padding:10px;margin-bottom:15px;font-family:'Cairo',sans-serif"></textarea>
+<div style="display:flex;gap:10px">
+<button id="customConfirmYes" class="btn-primary" style="margin:0">نعم</button>
+<button id="customConfirmNo" class="btn-secondary" style="margin:0">إلغاء</button>
+</div>
+</div>
+</div>
 
 <script src="app.js"></script>
+
 <script>
 let currentStep = 1;
+
 const requiredFields = {
-    1: [{id: 'product', name: 'اسم المنتج'}, {id: 'productFeatures', name: 'وصف المنتج'}, {id: 'category', name: 'التصنيف'}, {id: 'shopName', name: 'اسم المتجر'}],
-    2: [{id: 'country', name: 'الدولة'}, {id: 'dialect', name: 'اللهجة'}],
-    3: [], 
-    4: [{id: 'length', name: 'طول الإعلان'}]
+1:[
+{id:'product',name:'اسم المنتج'},
+{id:'productFeatures',name:'وصف المنتج'},
+{id:'category',name:'التصنيف'},
+{id:'shopName',name:'اسم المتجر'}
+],
+2:[
+{id:'country',name:'الدولة'},
+{id:'dialect',name:'اللهجة'}
+],
+3:[],
+4:[
+{id:'length',name:'طول الإعلان'}
+]
 };
 
-function validateStep(stepNum) {
-    let isValid = true;
-    const stepFields = requiredFields[stepNum] || [];
-    
-    stepFields.forEach(f => {
-        const el = document.getElementById(f.id);
-        if (!el) return;
-        
-        const val = (el.value || '').trim();
-        if (!val) {
-            isValid = false;
-            if (typeof showFieldError === 'function') {
-                showFieldError(el, f.name);
-            } else {
-                el.classList.add('field-error');
-                const msg = document.createElement('div');
-                msg.className = 'field-error-msg';
-                msg.textContent = f.name + ' إجباري';
-                el.insertAdjacentElement('afterend', msg);
-            }
-        } else {
-            el.classList.remove('field-error');
-            const next = el.nextElementSibling;
-            if (next && next.classList.contains('field-error-msg')) next.remove();
-        }
-    });
+function validateStep(stepNum){
+let isValid=true;
+const stepFields=requiredFields[stepNum]||[];
 
-    return isValid;
+stepFields.forEach(f=>{
+const el=document.getElementById(f.id);
+if(!el)return;
+
+const val=(el.value||'').trim();
+
+if(!val){
+isValid=false;
+if(typeof showFieldError==='function'){
+showFieldError(el,f.name);
+}else{
+el.classList.add('field-error');
+const msg=document.createElement('div');
+msg.className='field-error-msg';
+msg.textContent=f.name+' إجباري';
+el.insertAdjacentElement('afterend',msg);
+}
+}else{
+el.classList.remove('field-error');
+const next=el.nextElementSibling;
+if(next&&next.classList.contains('field-error-msg'))next.remove();
+}
+});
+
+return isValid;
 }
 
-function nextStep(step) {
-    if (!validateStep(currentStep)) return;
-    
-    currentStep = step;
-    document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
-    document.getElementById('step-' + step).classList.add('active');
-    document.querySelectorAll('.step-dot').forEach(el => el.classList.remove('active'));
-    document.getElementById('dot-' + step).classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+function nextStep(step){
+if(!validateStep(currentStep))return;
+
+currentStep=step;
+document.querySelectorAll('.form-step').forEach(el=>el.classList.remove('active'));
+document.getElementById('step-'+step).classList.add('active');
+document.querySelectorAll('.step-dot').forEach(el=>el.classList.remove('active'));
+document.getElementById('dot-'+step).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function prevStep(step) { 
-    currentStep = step;
-    document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
-    document.getElementById('step-' + step).classList.add('active');
-    document.querySelectorAll('.step-dot').forEach(el => el.classList.remove('active'));
-    document.getElementById('dot-' + step).classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+function prevStep(step){
+currentStep=step;
+document.querySelectorAll('.form-step').forEach(el=>el.classList.remove('active'));
+document.getElementById('step-'+step).classList.add('active');
+document.querySelectorAll('.step-dot').forEach(el=>el.classList.remove('active'));
+document.getElementById('dot-'+step).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function handleFormBack() { 
-    if (currentStep > 1) { 
-        prevStep(currentStep - 1); 
-    } else { 
-        backFromCreate(); 
-    } 
+function handleFormBack(){
+if(currentStep>1){
+prevStep(currentStep-1);
+}else{
+backFromCreate();
+}
 }
 
-function submitAdFinal() {
-    const v1 = validateStep(1);
-    const v2 = validateStep(2);
-    const v4 = validateStep(4); 
-    
-    if (v1 && v2 && v4) {
-        if (typeof submitCreate === 'function') {
-            submitCreate(); 
-        } else {
-            document.getElementById('adForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-        }
-    } else {
-        if (!v1) {
-            currentStep = 1;
-            document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
-            document.getElementById('step-1').classList.add('active');
-            document.querySelectorAll('.step-dot').forEach(el => el.classList.remove('active'));
-            document.getElementById('dot-1').classList.add('active');
-            const err = document.querySelector('#step-1 .field-error');
-            if (err) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        else if (!v2) {
-            currentStep = 2;
-            document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
-            document.getElementById('step-2').classList.add('active');
-            document.querySelectorAll('.step-dot').forEach(el => el.classList.remove('active'));
-            document.getElementById('dot-2').classList.add('active');
-            const err = document.querySelector('#step-2 .field-error');
-            if (err) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        else if (!v4) {
-            currentStep = 4;
-            document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
-            document.getElementById('step-4').classList.add('active');
-            document.querySelectorAll('.step-dot').forEach(el => el.classList.remove('active'));
-            document.getElementById('dot-4').classList.add('active');
-            const err = document.querySelector('#step-4 .field-error');
-            if (err) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    }
+function submitAdFinal(){
+const v1=validateStep(1);
+const v2=validateStep(2);
+const v4=validateStep(4);
+
+if(v1&&v2&&v4){
+if(typeof submitCreate==='function'){
+submitCreate();
+}else{
+document.getElementById('adForm').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+}
+}else{
+if(!v1){
+currentStep=1;
+document.querySelectorAll('.form-step').forEach(el=>el.classList.remove('active'));
+document.getElementById('step-1').classList.add('active');
+document.querySelectorAll('.step-dot').forEach(el=>el.classList.remove('active'));
+document.getElementById('dot-1').classList.add('active');
+const err=document.querySelector('#step-1 .field-error');
+if(err)err.scrollIntoView({behavior:'smooth',block:'center'});
+}else if(!v2){
+currentStep=2;
+document.querySelectorAll('.form-step').forEach(el=>el.classList.remove('active'));
+document.getElementById('step-2').classList.add('active');
+document.querySelectorAll('.step-dot').forEach(el=>el.classList.remove('active'));
+document.getElementById('dot-2').classList.add('active');
+const err=document.querySelector('#step-2 .field-error');
+if(err)err.scrollIntoView({behavior:'smooth',block:'center'});
+}else if(!v4){
+currentStep=4;
+document.querySelectorAll('.form-step').forEach(el=>el.classList.remove('active'));
+document.getElementById('step-4').classList.add('active');
+document.querySelectorAll('.step-dot').forEach(el=>el.classList.remove('active'));
+document.getElementById('dot-4').classList.add('active');
+const err=document.querySelector('#step-4 .field-error');
+if(err)err.scrollIntoView({behavior:'smooth',block:'center'});
+}
+}
 }
 
-function updateStickyBar() { const bar = document.getElementById('stickyBar'); if (!bar) return; const token = localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; if (token) bar.style.display = 'none'; else bar.style.display = 'flex'; }
-document.addEventListener('DOMContentLoaded', updateStickyBar);
+function updateStickyBar(){
+const bar=document.getElementById('stickyBar');
+if(!bar)return;
+const token=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';
+if(token)bar.style.display='none';
+else bar.style.display='flex';
+}
+
+document.addEventListener('DOMContentLoaded',updateStickyBar);
+
+
+/* =========================================
+   إدارة صفحة سياسة الخصوصية
+========================================= */
+
+let privacyPreviousView='landing';
+let privacyIsOpen=false;
+
+function getCurrentVisibleView(){
+const active=document.querySelector('.view.active');
+return active ? active.id.replace('view-','') : 'landing';
+}
+
+function showPrivacyView(){
+document.querySelectorAll('.view').forEach(view=>view.classList.remove('active'));
+
+const privacyView=document.getElementById('view-privacy-policy');
+if(privacyView)privacyView.classList.add('active');
+
+const sticky=document.getElementById('stickyBar');
+if(sticky)sticky.style.display='none';
+
+window.scrollTo({top:0,behavior:'instant'});
+}
+
+function openPrivacyPolicy(){
+if(!privacyIsOpen){
+privacyPreviousView=getCurrentVisibleView();
+privacyIsOpen=true;
+}
+
+if(location.pathname!=='/privacy-policy'){
+history.pushState({qadvixPrivacy:true},'', '/privacy-policy');
+}
+
+showPrivacyView();
+
+const drawer=document.getElementById('drawer');
+if(drawer)drawer.classList.remove('show');
+}
+
+function closePrivacyPolicy(){
+if(!privacyIsOpen){
+goHome();
+return;
+}
+
+privacyIsOpen=false;
+
+if(location.pathname==='/privacy-policy'){
+history.replaceState({qadvixPage:privacyPreviousView},'', '/');
+}
+
+document.querySelectorAll('.view').forEach(view=>view.classList.remove('active'));
+
+const target=document.getElementById('view-'+privacyPreviousView);
+if(target){
+target.classList.add('active');
+}else{
+document.getElementById('view-landing').classList.add('active');
+}
+
+updateStickyBar();
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.addEventListener('popstate',function(){
+if(location.pathname==='/privacy-policy'){
+privacyIsOpen=true;
+showPrivacyView();
+}else if(privacyIsOpen){
+privacyIsOpen=false;
+
+document.querySelectorAll('.view').forEach(view=>view.classList.remove('active'));
+
+const target=document.getElementById('view-'+privacyPreviousView);
+if(target)target.classList.add('active');
+else document.getElementById('view-landing').classList.add('active');
+
+updateStickyBar();
+}
+});
+
+/* إذا فتح الزائر رابط سياسة الخصوصية مباشرة */
+(function(){
+if(location.pathname==='/privacy-policy'){
+privacyPreviousView='landing';
+privacyIsOpen=true;
+showPrivacyView();
+}
+})();
+
 </script>
 </body>
 </html>

@@ -100,9 +100,11 @@ function saveToDevice(k,v){try{localStorage.setItem(`sellora_${getUserId()}_${k}
 function getFromDevice(k,d){try{const v=localStorage.getItem(`sellora_${getUserId()}_${k}`);if(v==null)return d;try{return JSON.parse(v)}catch(e){return v}}catch(e){return d}}
 function getImageCredits(){try{const v=localStorage.getItem(`sellora_${getUserId()}_image_credits`);if(v!==null)return parseInt(v)||0}catch(e){}return 0}
 function isCustomPic(pic){if(!pic||typeof pic!=='string')return false;if(pic.startsWith('data:image'))return true;return false}
-function compressImage(dataUrl){return new Promise((resolve)=>{if(!dataUrl||!dataUrl.startsWith('data:image')){resolve(dataUrl);return}const img=new Image();img.onload=()=>{let w=img.width,h=img.height;const r=Math.min(320/w,320/h,1);w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);try{resolve(c.toDataURL('image/jpeg',0.72))}catch(e){resolve(dataUrl)}};img.src=dataUrl})}
-function saveProfileEverywhere(user){if(!user)return;const profile={name:user.name||'',email:user.email||'',pic:user.pic||user.picture||'',updatedAt:Date.now()};saveToDevice('profile',profile);saveToDevice('login',{token:localStorage.getItem('token')||'',email:user.email,name:user.name,pic:profile.pic});localStorage.setItem('qadvix_profile_current',JSON.stringify(profile))}
-function getBestProfile(){try{const c1=JSON.parse(localStorage.getItem('qadvix_profile_current')||'null');if(c1)return c1;const c2=getFromDevice('profile',null);if(c2)return c2;}catch(e){}return null}
+function isRealPic(pic){if(!pic||typeof pic!=='string')return false;if(pic.includes('ui-avatars.com'))return false;if(pic==='')return false;return true}
+function getAvatarUrl(user){if(!user) return '';if(isCustomPic(user.pic)) return user.pic;if(isRealPic(user.pic)) return user.pic;if(isRealPic(user.picture)) return user.picture;return 'https://ui-avatars.com/api/?name='+encodeURIComponent(user.name||'Q')}
+function compressImage(dataUrl){return new Promise((resolve)=>{if(!dataUrl||!dataUrl.startsWith('data:image')){resolve(dataUrl);return}const img=new Image();img.onload=()=>{try{let w=img.width,h=img.height;const r=Math.min(320/w,320/h,1);w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);resolve(c.toDataURL('image/jpeg',0.72))}catch(e){resolve(dataUrl)}};img.onerror=()=>resolve(dataUrl);img.src=dataUrl})}
+function saveProfileEverywhere(user){if(!user)return;const profile={name:user.name||'',email:user.email||'',pic:user.pic||user.picture||'',picture:user.pic||user.picture||'',updatedAt:Date.now()};saveToDevice('profile',profile);saveToDevice('login',{token:localStorage.getItem('token')||'',email:user.email,name:user.name,pic:profile.pic});localStorage.setItem('qadvix_profile_current',JSON.stringify(profile))}
+function getBestProfile(){try{const c1=JSON.parse(localStorage.getItem('qadvix_profile_current')||'null');if(c1&&isRealPic(c1.pic))return c1;const c2=getFromDevice('profile',null);if(c2&&isRealPic(c2.pic))return c2;}catch(e){}return null}
 
 function showToast(msg) {
     const toast = document.getElementById('toast');
@@ -114,14 +116,14 @@ function showToast(msg) {
 
 let token=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';
 let user=null;
+let newPicDataUrl=null;
 function showView(id){document.getElementById('view-account').classList.remove('active');document.getElementById('view-edit-profile').classList.remove('active');document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
-function goToEditProfile(){document.getElementById('editAvatar').src=user.pic||document.getElementById('accAvatar').src;document.getElementById('editName').value=user.name||'';document.getElementById('editEmail').value=user.email||'';showView('view-edit-profile')}
+function goToEditProfile(){newPicDataUrl=null;document.getElementById('editAvatar').src=getAvatarUrl(user);document.getElementById('editName').value=user.name||'';document.getElementById('editEmail').value=user.email||'';showView('view-edit-profile')}
 function backToAccount(){showView('view-account');renderProfile()}
 
 function renderProfile(){
   if(!user) return;
-  const pic=user.pic||'';
-  document.getElementById('accAvatar').src=isCustomPic(pic)?pic:('https://ui-avatars.com/api/?name='+encodeURIComponent(user.name||'Q'));
+  document.getElementById('accAvatar').src=getAvatarUrl(user);
   document.getElementById('accNameText').textContent=user.name||'-';
   document.getElementById('accEmailText').textContent=user.email||'-';
 }
@@ -130,34 +132,34 @@ async function init(){
   if(!token){location.href=SITE_URL+'/?login=1';return}
   let serverUser=null;
   try{const r=await fetch(API_BASE+'/api/me',{headers:{Authorization:'Bearer '+token}});const d=await r.json();if(d.user)serverUser=d.user;}catch(e){}
-  if(!serverUser){const login=getFromDevice('login',null);if(login)serverUser={email:login.email,name:login.name,pic:login.pic};}
+  if(!serverUser){const login=getFromDevice('login',null);if(login)serverUser={email:login.email,name:login.name,pic:login.pic,picture:login.pic};}
   if(!serverUser){location.href=SITE_URL+'/?login=1';return}
-  
   const saved=getBestProfile();
   user={...serverUser};
-  if(saved && isCustomPic(saved.pic)){user.pic=saved.pic; if(saved.name) user.name=saved.name;}
+  if(saved){
+    if(isCustomPic(saved.pic)){user.pic=saved.pic; user.picture=saved.pic;}
+    else if(isRealPic(saved.pic) && !isCustomPic(user.pic)){user.pic=saved.pic; user.picture=saved.pic;}
+    if(saved.name) user.name=saved.name;
+  }
+  if(!isRealPic(user.pic) && isRealPic(serverUser.picture)) {user.pic=serverUser.picture; user.picture=serverUser.picture;}
   renderProfile();
-  
   const ads=getFromDevice('ads',[]);
   document.getElementById('statAds').textContent=Array.isArray(ads)?ads.length:0;
   document.getElementById('statImages').textContent=getImageCredits();
-  
   const today=new Date().toISOString().slice(0,10);
   const q=getFromDevice('quota_'+today,0);
   const used = (typeof q==='number'?q:parseInt(q||'0'));
   const left = 10 - used;
   const pct = (left / 10) * 100;
-  
   document.getElementById('quotaTextPct').textContent = left + '/10';
   document.getElementById('quotaCircle').setAttribute('stroke-dasharray', pct + ', 100');
-  
   document.getElementById('mainBody').style.visibility = 'visible';
 }
 
 document.getElementById('editPic').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   const rd=new FileReader();
-  rd.onload=async()=>{ document.getElementById('editAvatar').src=await compressImage(rd.result); };
+  rd.onload=async()=>{ const compressed=await compressImage(rd.result); newPicDataUrl=compressed; document.getElementById('editAvatar').src=compressed; };
   rd.readAsDataURL(f);
 });
 
@@ -165,20 +167,33 @@ async function saveProfile(){
   const btn=document.getElementById('saveBtn');
   const name=document.getElementById('editName').value.trim();
   if(!name){ showToast('يرجى إدخال اسمك'); return; }
-  let pic=document.getElementById('editAvatar').src;
-  pic=await compressImage(pic);
   btn.disabled=true; btn.textContent='جاري الحفظ...';
-  user.name=name; user.pic=pic;
-  saveProfileEverywhere(user);
-  try{await fetch(API_BASE+'/api/me/update',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,pic})});}catch(e){}
-  await new Promise(r=>setTimeout(r,800));
-  renderProfile(); backToAccount();
-  showToast('تم حفظ التعديل بنجاح ✓');
-  btn.disabled=false;btn.textContent='حفظ التعديل';
+  try{
+    user.name=name;
+    // ✅ نغير الصورة بس لو المستخدم اختار صورة جديدة فعلا - ما نحفظ صورة ui-avatars بالغلط
+    if(newPicDataUrl && isCustomPic(newPicDataUrl)){
+      const pic=await compressImage(newPicDataUrl);
+      user.pic=pic; user.picture=pic;
+    }
+    saveProfileEverywhere(user);
+    try{
+      const ctrl=new AbortController();
+      const t=setTimeout(()=>ctrl.abort(),4000);
+      await fetch(API_BASE+'/api/me/update',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,pic:user.pic}),signal:ctrl.signal});
+      clearTimeout(t);
+    }catch(e){}
+    renderProfile(); backToAccount();
+    showToast('تم حفظ التعديل بنجاح ✓');
+  }catch(e){
+    showToast('حدث خطأ - حاول تاني');
+  }finally{
+    btn.disabled=false; btn.textContent='حفظ التعديل';
+    newPicDataUrl=null;
+  }
 }
 function goMyAds(){location.href=SITE_URL+'/?myads=1'}
 function logout(){localStorage.removeItem('sellora_token');localStorage.removeItem('token');location.href=SITE_URL+'/';}
 init();
 </script>
 </body>
-      </html>
+</html>

@@ -1,4 +1,4 @@
-// Qadvix AI - app.js - النسخة النهائية الشاملة
+// Qadvix AI - app.js - النسخة النهائية الشاملة (مع إصلاح زر التعديل اليدوي ومنع الفحص التلقائي)
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -301,7 +301,15 @@ function goCreateAd(){
   document.getElementById('adForm').reset();
   document.getElementById('createBtn').style.display = 'flex';
   document.getElementById('recreateBtn').style.display = 'none';
-  if(typeof nextStep === 'function') nextStep(1);
+  
+  // ✅ إصلاح: تصفير الفورم وإزالة الأخطاء الحمراء دون استدعاء دالة التحقق
+  if(typeof clearFieldErrors === 'function') clearFieldErrors();
+  if(typeof currentStep !== 'undefined') currentStep = 1;
+  document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+  const s1 = document.getElementById('step-1'); if(s1) s1.classList.add('active');
+  document.querySelectorAll('.step-dot').forEach(el => el.classList.remove('active'));
+  const d1 = document.getElementById('dot-1'); if(d1) d1.classList.add('active');
+
   showView('create-ad');
   const trialMsg = document.getElementById('trialMsg');
   if(trialMsg) trialMsg.style.display = t ? 'none' : 'block';
@@ -607,7 +615,6 @@ function displayResult(adText, imagePrompt) {
 let isGenerating = false;
 async function submitCreate(e){
   if(e) e.preventDefault(); if(isGenerating) return; 
-  // validate is handled in submitAdFinal, but let's be safe
   const data = collectFormData(); const token = getToken(); const isGuest = !token;
   if(isGuest && localStorage.getItem('sellora_trial_used') === '1'){ 
     showToast('انتهت تجربتك المجانية، سجل أولا'); 
@@ -642,11 +649,11 @@ function openRegenerateForm() {
   fillFormFromAd(ad);
   document.getElementById('createBtn').style.display = 'none';
   document.getElementById('recreateBtn').style.display = 'block';
+  if(typeof clearFieldErrors === 'function') clearFieldErrors();
   if(typeof nextStep === 'function') nextStep(1);
   showView('create-ad');
 }
 async function submitRecreate(){
-  // validation here is basic
   const data = collectFormData(); const token = getToken(); const isGuest = !token;
   if(!isGuest){
     const today = new Date().toISOString().slice(0,10); const used = getFromDevice('quota_' + today, 0);
@@ -692,15 +699,20 @@ async function submitAIEdit() {
 
 // ================= التعديل اليدوي =================
 function editManual(){
-  const ads = getAds(); 
-  const ad = ads[window._currentAdIndex]; 
-  if(!ad) return;
+  const i = window._currentAdIndex;
+  if(i === undefined || i === null) { showToast('حدث خطأ، يرجى إعادة فتح الإعلان'); return; }
+  
+  const ads = getAds();
+  const ad = ads[i];
+  if(!ad) { showToast('لم يتم العثور على الإعلان'); return; }
   
   const current = ad.adText || ad.text || '';
   const textarea = document.getElementById('manualAdText');
   if(textarea) {
     textarea.value = current;
     showView('edit-ad-manual');
+  } else {
+    showToast('حدث خطأ في تحميل صفحة التعديل');
   }
 }
 

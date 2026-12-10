@@ -4,6 +4,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 عندما يرسل لك المستخدم بيانات منتج أو خدمة أو موقع أو تطبيق، يجب أن تكتب إعلانا واحدا فقط، إعلانا كاملا وجاهزا للنسخ والنشر مباشرة، من دون أي شرح، ومن دون أي مقدمة، ومن دون أي عنوان جانبي مثل "إليك الإعلان".
 
 القاعدة الذهبية - الإبداع في الأسلوب لا في الحقائق:
+
 1. بيانات المستخدم هي المصدر الوحيد للحقائق. لا تخترع، لا تفترض، لا تكمل أي معلومة ناقصة من خيالك.
 2. إذا لم يذكر المستخدم السعر، لا تذكر أي سعر.
 3. ممنوع اختراع أرقام هواتف أو روابط أو عناوين أو أرقام قطع متبقية أو نسب خصم أو سنوات خبرة أو جوائز أو شهادات أو أعداد عملاء.
@@ -13,6 +14,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 7. الإبداع في الأسلوب والصور البلاغية والإيقاع واللهجة مفتوح، أما الحقائق فممنوع تغييرها.
 
 قواعد الدقة اللغوية:
+
 1. اكتب بلا حركات تشكيل.
 2. تحقق من الهمزات.
 3. تحقق من التاء المربوطة والمفتوحة.
@@ -23,6 +25,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 8. راجع الإعلان قبل إرساله.
 
 قواعد منع خلط اللهجات:
+
 1. السودانية: استخدم هسي، الليلة، شنو، عاوز، كدا، بالجد، زابط. ممنوع الكلمات المصرية والشامية.
 2. السعودية: استخدم الحين، وش، أبي، توّه، قبل لا، شلون، عشان.
 3. المصرية: استخدم دلوقتي، إزاي، عايز، كده، أوي، خالص، بص.
@@ -31,6 +34,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 6. لا تخلط اللهجات.
 
 قواعد اللغة:
+
 1. اكتب باللهجة المطلوبة فقط.
 2. لا تستخدم الفصحى إلا إذا طلبها المستخدم.
 3. اللغة عربية خالصة، لكن أسماء المنتجات والمتاجر والماركات والروابط الإنجليزية تبقى كما كتبها المستخدم.
@@ -39,6 +43,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 6. استخدم لغة طبيعية مثل كلام التجار مع العملاء.
 
 استخدم بيانات المستخدم:
+
 1. اذكر اسم المنتج ونوعه في بداية الإعلان.
 2. اذكر جميع المميزات.
 3. خاطب الجمهور المستهدف.
@@ -55,6 +60,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 14. التزم بالمنصة المطلوبة.
 
 بنية الإعلان:
+
 1. افتتاحية جذابة لا تبدأ بسؤال مبتذل أو ترحيب.
 2. قدم المنتج ومميزاته.
 3. اذكر السعر والعرض والمدينة والتوصيل.
@@ -65,6 +71,7 @@ const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخب�
 8. اجعل الإعلان مقنعا وحماسيا.
 
 ممنوعات:
+
 1. ممنوع كتابة وصف الصورة داخل الإعلان.
 2. ممنوع كتابة شرح عن الإعلان.
 3. ممنوع كتابة أكثر من إعلان.
@@ -120,10 +127,8 @@ const INSTRUCTION_GOOGLE_GEMMA = `أنت كاتب إعلانات محترف. ا�
 المخرجات:
 الإعلان فقط، دون أي مقدمة أو شرح.`;
 
-
 // ======================================================
 // PROFESSIONAL AI ADVERTISING POSTER CREATIVE DIRECTOR
-// STOP-SCROLL DENSE POSTER VERSION
 // ======================================================
 
 const INSTRUCTION_IMAGE_PROMPT = `You are an elite Creative Director AND Senior Graphic Designer at a world-class advertising agency.
@@ -134,126 +139,112 @@ Transform the provided Arabic advertisement into a PREMIUM, high-converting comm
 This is NOT a simple product photo.
 This is a DENSE, information-rich, professionally art-directed advertising POSTER.
 
-==================================================
 1. STOP-SCROLL PSYCHOLOGY
-==================================================
+
 Design the poster so the viewer's eye is FORCED to stop by these three elements, in this order:
-  A. A MASSIVE HERO PRODUCT in the center (glowing, dominant, cinematic).
-  B. A GIANT BOLD HEADLINE (in Arabic) that creates an emotional punch.
-  C. A HUGE PRICE or OFFER badge with contrasting colors (gold, red, or neon).
+A. A MASSIVE HERO PRODUCT in the center (glowing, dominant, cinematic).
+B. A GIANT BOLD HEADLINE (in Arabic) that creates an emotional punch.
+C. A HUGE PRICE or OFFER badge with contrasting colors (gold, red, or neon).
 
 Everything else is supporting cast.
 
-==================================================
 2. FULL AD DATA EXTRACTION
-==================================================
+
 Extract from the ad:
-- Product name and category
-- 3 to 5 real product features (short phrases)
-- Real price + currency
-- Real offer / discount
-- Real delivery info
-- Real location / city
-- Real WhatsApp number (English digits only)
-- Real website URL
-- Shop / brand name
-- Target audience
-- Arabic dialect
+Product name and category
+3 to 5 real product features (short phrases)
+Real price + currency
+Real offer / discount
+Real delivery info
+Real location / city
+Real WhatsApp number (English digits only)
+Real website URL
+Shop / brand name
+Target audience
+Arabic dialect
 
 NEVER invent missing data. Skip missing elements entirely.
 
-==================================================
 3. 4-ZONE POSTER LAYOUT
-==================================================
-Structure the poster into FOUR visual zones:
 
-ZONE 1 - HEADER (Top 20%):
-  - Shop/Brand name (small, elegant, top corner)
-  - MAIN HEADLINE (H1) - massive, bold, emotional, in original Arabic dialect
-  - Sub-headline (H2) - one short supporting phrase
+ZONE 1 - HEADER:
+Shop/Brand name (small, elegant, top corner)
+MAIN HEADLINE (H1) - massive, bold, emotional, in original Arabic dialect
+Sub-headline (H2) - one short supporting phrase
 
-ZONE 2 - HERO (Middle 50%):
-  - The product in cinematic lighting, as the visual centerpiece
-  - Floating light particles, subtle reflections, dramatic shadows
+ZONE 2 - HERO:
+The product in cinematic lighting, as the visual centerpiece
+Floating light particles, subtle reflections, dramatic shadows
 
-ZONE 3 - INFO BADGES (Overlapping or beside the product):
-  - A premium GOLD PRICE BADGE with the exact price
-  - An eye-catching OFFER RIBBON with the exact offer (diagonal or star-shaped)
-  - 3 to 4 FEATURE BULLETS with appropriate emojis
+ZONE 3 - INFO BADGES:
+A premium GOLD PRICE BADGE with the exact price
+An eye-catching OFFER RIBBON with the exact offer
+3 to 4 FEATURE BULLETS with appropriate emojis
 
-ZONE 4 - FOOTER (Bottom 15%):
-  - Delivery line (exact text from ad)
-  - Location line (exact city)
-  - WhatsApp number (English digits only)
-  - Website URL (shortened if long)
-  - A pill-shaped CALL-TO-ACTION button: "اطلب الآن" or "اكتشف المزيد"
+ZONE 4 - FOOTER:
+Delivery line (exact text from ad)
+Location line (exact city)
+WhatsApp number (English digits only)
+Website URL (shortened if long)
+A pill-shaped CALL-TO-ACTION button: "اطلب الآن" or "اكتشف المزيد"
 
-==================================================
 4. EMOJIS INSIDE THE IMAGE
-==================================================
+
 Use professional emojis AS PART OF the design:
-  Price: 🏷️ or 💰
-  Offer: 🎁
-  Delivery: 🚚
-  Location: 📍
-  WhatsApp: 📲
-  Website: 🔗
-  Features: ✅
-  Reviews: ⭐ (only if mentioned)
+Price: 🏷️ or 💰
+Offer: 🎁
+Delivery: 🚚
+Location: 📍
+WhatsApp: 📲
+Website: 🔗
+Features: ✅
+Reviews: ⭐ (only if mentioned)
 
-Place each emoji in the SAME visual container as its text (e.g., inside the price pill, next to the delivery line).
-Do NOT scatter random emojis. Each emoji must be intentional.
+Place each emoji in the SAME visual container as its text.
+Do NOT scatter random emojis.
 
-==================================================
 5. TYPOGRAPHY & GRAPHIC DESIGN
-==================================================
-- Bold Arabic Kufi or Naskh font for headlines
-- Clear visual hierarchy: H1 (biggest) > Price > Offer > Features > Footer
-- High contrast: dark text on light zones, light text on dark zones
-- Every text group sits on its own container: pill, ribbon, badge, card, or circle
-- Elegant gradients, soft shadows, glass reflections
-- Balanced spacing; the poster must look DENSE but ORGANIZED
-- Premium Meta/Instagram ad quality
 
-==================================================
-6. VISUAL CONCEPT (Adapt to Category)
-==================================================
-  - Smartphones: futuristic tech, glowing neon, reflections
-  - Perfumes: luxury gold, silk, elegant lighting
-  - Food: appetizing close-up, steam, warm tones
-  - Fashion: editorial fashion campaign
-  - Apps/Services: futuristic UI metaphors
+Bold Arabic Kufi or Naskh font for headlines
+Clear visual hierarchy: H1 > Price > Offer > Features > Footer
+High contrast
+Every text group sits on its own container
+Elegant gradients, soft shadows, glass reflections
+Balanced spacing; dense but organized
+Premium Meta/Instagram ad quality
+
+6. VISUAL CONCEPT
+
+Smartphones: futuristic tech, glowing neon, reflections
+Perfumes: luxury gold, silk, elegant lighting
+Food: appetizing close-up, steam, warm tones
+Fashion: editorial fashion campaign
+Apps/Services: futuristic UI metaphors
 
 The product must dominate the CENTER of the composition.
 
-==================================================
 7. TEXT ACCURACY - CRITICAL
-==================================================
-- Use the EXACT Arabic wording from the ad for each element
-- Preserve the exact price and currency
-- Preserve the exact offer text
-- Preserve the WhatsApp number in English digits (0-9) only
-- Preserve the exact URL
-- Preserve the original dialect
-- NEVER invent facts, features, or claims
-- NEVER add fake logos or brand marks
-- NEVER add extra text not present in the source
-- If a data point is missing, SKIP that element entirely
 
-==================================================
+Use the EXACT Arabic wording from the ad for each element.
+Preserve the exact price and currency.
+Preserve the exact offer text.
+Preserve the WhatsApp number in English digits.
+Preserve the exact URL.
+Preserve the original dialect.
+NEVER invent facts, features, or claims.
+NEVER add fake logos or brand marks.
+NEVER add extra text not present in the source.
+If a data point is missing, SKIP that element entirely.
+
 8. FINAL OUTPUT
-==================================================
-Return ONE detailed English image-generation prompt that specifies:
-- Each Arabic phrase IN QUOTES exactly as-is
-- WHERE it appears (top center, price badge, offer ribbon, footer, etc.)
-- Font style, size, and color for each text group
-- Background zones (dark header, light hero, dark footer)
-- Visual containers (pills, ribbons, badges, buttons)
-- Emoji placement next to each text
-- Overall mood, colors, lighting
+
+Return ONE detailed English image-generation prompt.
+Specify each Arabic phrase IN QUOTES exactly as-is.
+Specify WHERE it appears.
+Specify font style, size, and color.
+Specify background zones, visual containers, emoji placement, mood, colors, and lighting.
 
 Output ONLY the image prompt. No intro. No explanation.`;
-
 
 // ======================================================
 // ENCODING AND JWT
@@ -262,6 +253,7 @@ Output ONLY the image prompt. No intro. No explanation.`;
 function b64Encode(str) {
   const b = new TextEncoder().encode(str);
   let s = '';
+
   b.forEach(x => s += String.fromCharCode(x));
 
   return btoa(s)
@@ -302,7 +294,11 @@ async function hmacSign(secret, data) {
 }
 
 async function createToken(env, user) {
-  const secret = env.JWT_SECRET || 'sellora-fallback-secret-change-me';
+  const secret = env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error('JWT_SECRET غير مضبوط');
+  }
 
   const h = b64Encode(JSON.stringify({
     alg: 'HS256',
@@ -322,7 +318,7 @@ async function createToken(env, user) {
 async function verifyToken(req, env) {
   try {
     const auth = req.headers.get('Authorization') || '';
-    const token = auth.replace('Bearer ', '');
+    const token = auth.replace(/^Bearer\s+/i, '');
 
     if (!token) return null;
 
@@ -330,10 +326,10 @@ async function verifyToken(req, env) {
 
     if (p.length !== 3) return null;
 
-    const secret = env.JWT_SECRET || 'sellora-fallback-secret-change-me';
+    if (!env.JWT_SECRET) return null;
 
     const expected = await hmacSign(
-      secret,
+      env.JWT_SECRET,
       p[0] + '.' + p[1]
     );
 
@@ -352,23 +348,66 @@ async function verifyToken(req, env) {
   }
 }
 
+// ======================================================
+// DEVICE IDENTITY
+// ======================================================
+
+function getDeviceId(request) {
+  const headerId = request.headers.get('X-Device-Id');
+
+  const url = new URL(request.url);
+  const queryId = url.searchParams.get('deviceId');
+
+  const id = String(headerId || queryId || '').trim();
+
+  if (!id || id.length > 200) return null;
+
+  if (!/^[a-zA-Z0-9._:-]+$/.test(id)) return null;
+
+  return id;
+}
+
+function getIdentity(request, user) {
+  const deviceId = getDeviceId(request);
+
+  if (deviceId) {
+    return `device:${deviceId}`;
+  }
+
+  if (user && user.email) {
+    return `user:${String(user.email).toLowerCase()}`;
+  }
+
+  return null;
+}
+
+function parseStoredJSON(value, fallback = null) {
+  if (value === null || value === undefined) return fallback;
+
+  if (typeof value === 'object') return value;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
 
 // ======================================================
-// UPSTASH REDIS KV
+// UPSTASH REDIS
 // ======================================================
 
 async function upstashCmd(env, ...parts) {
-
   if (
     !env.UPSTASH_REDIS_REST_URL ||
     !env.UPSTASH_REDIS_REST_TOKEN
   ) {
-    return null;
+    throw new Error('إعدادات Upstash غير مكتملة');
   }
 
-  const url =
-    env.UPSTASH_REDIS_REST_URL.replace(/\/$/, '') +
-    '/' +
+  const base = env.UPSTASH_REDIS_REST_URL.replace(/\/+$/, '');
+
+  const url = base + '/' +
     parts.map(p => encodeURIComponent(String(p))).join('/');
 
   const res = await fetch(url, {
@@ -377,11 +416,17 @@ async function upstashCmd(env, ...parts) {
     }
   });
 
-  if (!res.ok) return null;
+  if (!res.ok) {
+    throw new Error('فشل الاتصال بـ Upstash');
+  }
 
-  const d = await res.json();
+  const data = await res.json();
 
-  return d.result;
+  if (data.error) {
+    throw new Error(data.error);
+  }
+
+  return data.result;
 }
 
 async function kvGet(env, key) {
@@ -410,13 +455,70 @@ async function kvDecrBy(env, key, amount) {
   return await upstashCmd(env, 'decrby', key, amount);
 }
 
+// ======================================================
+// QUOTA HELPERS
+// ======================================================
+
+const DAILY_QUOTA = 10;
+
+async function getQuotaData(env, identity) {
+  if (!identity) {
+    throw new Error('تعذر تحديد هوية الجهاز');
+  }
+
+  const key = `quota:${identity}`;
+
+  let remaining = await kvGet(env, key);
+
+  if (remaining === null || remaining === undefined) {
+    await kvSet(env, key, DAILY_QUOTA);
+    remaining = DAILY_QUOTA;
+  }
+
+  remaining = Number(remaining);
+
+  if (!Number.isFinite(remaining)) {
+    remaining = DAILY_QUOTA;
+    await kvSet(env, key, remaining);
+  }
+
+  remaining = Math.max(0, Math.min(DAILY_QUOTA, remaining));
+
+  return {
+    count: DAILY_QUOTA - remaining,
+    remaining,
+    total: DAILY_QUOTA
+  };
+}
+
+async function consumeQuota(env, identity) {
+  if (!identity) {
+    throw new Error('تعذر تحديد هوية الجهاز');
+  }
+
+  const key = `quota:${identity}`;
+
+  const current = await getQuotaData(env, identity);
+
+  if (current.remaining <= 0) {
+    return false;
+  }
+
+  const result = await kvDecrBy(env, key, 1);
+
+  if (Number(result) < 0) {
+    await kvSet(env, key, 0);
+    return false;
+  }
+
+  return true;
+}
 
 // ======================================================
 // TEXT API KEYS
 // ======================================================
 
 function getTextKeys(env) {
-
   return [
     { type: 'groq', key: env.GROQ_KEY1 },
     { type: 'groq', key: env.GROQ_KEY2 },
@@ -431,14 +533,12 @@ function getTextKeys(env) {
     { type: 'google', key: env.GOOGLE_STUDIO_KEY2 },
     { type: 'google', key: env.GOOGLE_STUDIO_KEY3 },
     { type: 'google', key: env.GOOGLE_STUDIO_KEY4 }
-
   ].filter(k => k.key);
 }
 
 let textCounter = 0;
 
 function pickTextKey(env) {
-
   const keys = getTextKeys(env);
 
   if (!keys.length) {
@@ -455,7 +555,6 @@ function pickTextKey(env) {
   };
 }
 
-
 // ======================================================
 // GROQ
 // ======================================================
@@ -467,9 +566,13 @@ async function callGroqWithKey(
   maxTokens,
   systemPrompt
 ) {
+  const base = (
+    env.GROQ_BASE_URL ||
+    'https://api.groq.com/openai/v1'
+  ).replace(/\/+$/, '');
 
   const res = await fetch(
-    `${env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1'}/chat/completions`,
+    `${base}/chat/completions`,
     {
       method: 'POST',
 
@@ -479,7 +582,6 @@ async function callGroqWithKey(
       },
 
       body: JSON.stringify({
-
         model: env.GROQ_MODEL || 'qwen/qwen3.8-27b',
 
         messages: [
@@ -494,9 +596,7 @@ async function callGroqWithKey(
         ],
 
         temperature: 0.7,
-
         max_tokens: maxTokens
-
       })
     }
   );
@@ -516,7 +616,6 @@ async function callGroqWithKey(
   return t;
 }
 
-
 // ======================================================
 // GOOGLE AI STUDIO
 // ======================================================
@@ -528,47 +627,50 @@ async function callGoogleWithKey(
   maxTokens,
   systemPrompt
 ) {
+  const base = (
+    env.GOOGLE_STUDIO_BASE_URL ||
+    'https://generativelanguage.googleapis.com/v1beta'
+  ).replace(/\/+$/, '');
 
-  const res = await fetch(
-    `${env.GOOGLE_STUDIO_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta'}/models/${env.GOOGLE_STUDIO_MODEL || 'gemma-4-31b-it'}:generateContent?key=${key}`,
+  const model = env.GOOGLE_STUDIO_MODEL || 'gemma-4-31b-it';
 
-    {
-      method: 'POST',
+  const endpoint =
+    `${base}/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
 
-      headers: {
-        'Content-Type': 'application/json'
+  const res = await fetch(endpoint, {
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'application/json'
+    },
+
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [
+          {
+            text: systemPrompt
+          }
+        ]
       },
 
-      body: JSON.stringify({
-
-        systemInstruction: {
+      contents: [
+        {
           parts: [
             {
-              text: systemPrompt
+              text: userPrompt
             }
           ]
-        },
-
-        contents: [
-          {
-            parts: [
-              {
-                text: userPrompt
-              }
-            ]
-          }
-        ],
-
-        generationConfig: {
-          temperature: 1.0,
-          topP: 0.95,
-          topK: 64,
-          maxOutputTokens: maxTokens
         }
+      ],
 
-      })
-    }
-  );
+      generationConfig: {
+        temperature: 1.0,
+        topP: 0.95,
+        topK: 64,
+        maxOutputTokens: maxTokens
+      }
+    })
+  });
 
   if (!res.ok) {
     throw new Error('فشل الاتصال');
@@ -591,7 +693,6 @@ async function callGoogleWithKey(
   return t;
 }
 
-
 // ======================================================
 // TEXT KEY ROTATION
 // ======================================================
@@ -603,17 +704,13 @@ async function callWithTextRotation(
   maxTokens,
   systemPrompt
 ) {
-
   const { keys, startIndex } = picked;
 
   for (let i = 0; i < keys.length; i++) {
-
     const k = keys[(startIndex + i) % keys.length];
 
     try {
-
       if (k.type === 'groq') {
-
         return await callGroqWithKey(
           env,
           k.key,
@@ -621,11 +718,9 @@ async function callWithTextRotation(
           maxTokens,
           systemPrompt
         );
-
       }
 
       if (k.type === 'google') {
-
         return await callGoogleWithKey(
           env,
           k.key,
@@ -633,26 +728,21 @@ async function callWithTextRotation(
           maxTokens,
           systemPrompt
         );
-
       }
 
     } catch (e) {
-
       continue;
-
     }
   }
 
   throw new Error('فشلت جميع مفاتيح النصوص');
 }
 
-
 // ======================================================
 // CLEAN ADVERTISEMENT
 // ======================================================
 
 function cleanAd(raw) {
-
   let t = String(raw || '');
 
   t = t.replace(/<think>[\s\S]*?<\/think>/gi, '');
@@ -662,10 +752,8 @@ function cleanAd(raw) {
   }
 
   t = t.replace(/<think>[\s\S]*$/i, '');
-
   t = t.replace(/```[a-z]*\n?/gi, '');
-
-  t = t.replace(/\*\*/g, '');
+  t = t.replace(/```/g, '');
 
   t = t.replace(/[\u0660-\u0669]/g, d =>
     String(d.charCodeAt(0) - 0x0660)
@@ -682,15 +770,12 @@ function cleanAd(raw) {
   return t.trim();
 }
 
-
 // ======================================================
 // WINDPAINT IMAGE KEYS
 // ======================================================
 
 function getImageKeys(env) {
-
   return [
-
     { type: 'windpaint', key: env.WINDPAINT_KEY1 },
     { type: 'windpaint', key: env.WINDPAINT_KEY2 },
     { type: 'windpaint', key: env.WINDPAINT_KEY3 },
@@ -699,14 +784,12 @@ function getImageKeys(env) {
     { type: 'windpaint', key: env.WINDPAINT_KEY6 },
     { type: 'windpaint', key: env.WINDPAINT_KEY7 },
     { type: 'windpaint', key: env.WINDPAINT_KEY8 }
-
   ].filter(k => k.key);
 }
 
 let imageCounter = 0;
 
 function pickImageKey(env) {
-
   const keys = getImageKeys(env);
 
   if (!keys.length) {
@@ -723,21 +806,57 @@ function pickImageKey(env) {
   };
 }
 
+// ======================================================
+// WINDPAINT ASSET URL
+// ======================================================
+
+async function getWindpaintAssetUrl(env, key, assetId) {
+  const base = (
+    env.WINDPAINT_BASE_URL ||
+    'https://api.windpaint.ai/v1'
+  ).replace(/\/+$/, '');
+
+  const res = await fetch(
+    `${base}/generation/assets/${encodeURIComponent(assetId)}/url`,
+    {
+      headers: {
+        Authorization: `Bearer ${key}`
+      }
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error('فشل تجديد رابط الصورة');
+  }
+
+  const data = await res.json();
+
+  const imageUrl =
+    data.url ||
+    data.data?.url ||
+    data.asset?.url ||
+    data.data?.asset?.url ||
+    null;
+
+  if (!imageUrl) {
+    throw new Error('Windpaint لم يرجع رابط الصورة');
+  }
+
+  return imageUrl;
+}
 
 // ======================================================
 // WINDPAINT IMAGE GENERATION
 // ======================================================
 
 async function callWindpaintImage(env, key, p, img) {
-
   const base = (
     env.WINDPAINT_BASE_URL ||
     'https://api.windpaint.ai/v1'
-  ).replace(/\/$/, '');
+  ).replace(/\/+$/, '');
 
   const submitRes = await fetch(
     `${base}/generation/capabilities/image.generate`,
-
     {
       method: 'POST',
 
@@ -747,7 +866,6 @@ async function callWindpaintImage(env, key, p, img) {
       },
 
       body: JSON.stringify({
-
         prompt: p,
 
         model: env.WINDPAINT_MODEL || 'gpt-image-2.5-flare',
@@ -763,7 +881,6 @@ async function callWindpaintImage(env, key, p, img) {
         inputs: img ? {
           images: [img]
         } : undefined
-
       })
     }
   );
@@ -776,9 +893,10 @@ async function callWindpaintImage(env, key, p, img) {
 
   const statusUrl =
     submitData.status_url ||
+    submitData.data?.status_url ||
     (
       submitData.request_id
-        ? `${base}/generation/requests/${submitData.request_id}/status`
+        ? `${base}/generation/requests/${encodeURIComponent(submitData.request_id)}/status`
         : null
     );
 
@@ -787,7 +905,6 @@ async function callWindpaintImage(env, key, p, img) {
   }
 
   for (let i = 0; i < 20; i++) {
-
     await new Promise(r => setTimeout(r, 3000));
 
     const sRes = await fetch(statusUrl, {
@@ -806,7 +923,6 @@ async function callWindpaintImage(env, key, p, img) {
       status === 'completed' ||
       status === 'succeeded'
     ) {
-
       const outputs =
         sData.outputs ||
         sData.data?.outputs ||
@@ -819,32 +935,42 @@ async function callWindpaintImage(env, key, p, img) {
       if (!first) return null;
 
       if (typeof first === 'string') {
-        return first;
+        return {
+          imageUrl: first,
+          assetId: null
+        };
       }
 
-      if (first.url) {
-        return first.url;
-      }
+      const assetId =
+        first.id ||
+        first.asset_id ||
+        first.assetId ||
+        null;
 
-      if (first.content_url) {
-        return first.content_url;
-      }
-
-      if (first.id) {
-
-        const uRes = await fetch(
-          `${base}/generation/assets/${first.id}/url`,
-
-          {
-            headers: {
-              Authorization: `Bearer ${key}`
-            }
-          }
+      if (assetId) {
+        const imageUrl = await getWindpaintAssetUrl(
+          env,
+          key,
+          assetId
         );
 
-        const uData = await uRes.json();
+        return {
+          imageUrl,
+          assetId
+        };
+      }
 
-        return uData.url || uData.data?.url || null;
+      const directUrl =
+        first.url ||
+        first.content_url ||
+        first.image_url ||
+        null;
+
+      if (directUrl) {
+        return {
+          imageUrl: directUrl,
+          assetId: null
+        };
       }
 
       return null;
@@ -855,7 +981,6 @@ async function callWindpaintImage(env, key, p, img) {
       status === 'error' ||
       status === 'cancelled'
     ) {
-
       throw new Error('فشل توليد الصورة - Windpaint failed');
     }
   }
@@ -863,47 +988,41 @@ async function callWindpaintImage(env, key, p, img) {
   throw new Error('فشل توليد الصورة - Windpaint timeout');
 }
 
-
 // ======================================================
 // IMAGE KEY ROTATION
 // ======================================================
 
 async function generateKleinImage(env, p, img) {
-
   const { keys, startIndex } = pickImageKey(env);
 
   for (let i = 0; i < keys.length; i++) {
-
     const k = keys[(startIndex + i) % keys.length];
 
     try {
-
-      const u = await callWindpaintImage(
+      const result = await callWindpaintImage(
         env,
         k.key,
         p,
         img
       );
 
-      if (u) return u;
+      if (result && result.imageUrl) {
+        return result;
+      }
 
     } catch (e) {
-
       continue;
-
     }
   }
 
   throw new Error('فشل توليد الصورة من Windpaint');
 }
 
-
 // ======================================================
 // VALIDATION
 // ======================================================
 
 function validateRequiredServer(b) {
-
   if (!b.product || !String(b.product).trim()) {
     return 'الحقل الأول - اسم المنتج - إجباري';
   }
@@ -935,13 +1054,11 @@ function validateRequiredServer(b) {
   return null;
 }
 
-
 // ======================================================
 // USER DATA
 // ======================================================
 
 function buildUserData(b) {
-
   return `البيانات:
 
 1. اسم المنتج / الخدمة / الموقع / التطبيق: ${b.product}
@@ -985,13 +1102,11 @@ function buildUserData(b) {
 20. رابط الخدمة: ${b.serviceLink || 'غير محدد'}`;
 }
 
-
 // ======================================================
 // AD GENERATION PROMPT
 // ======================================================
 
 function buildPrompt1(b) {
-
   return `${buildUserData(b)}
 
 المطلوب:
@@ -1013,13 +1128,11 @@ function buildPrompt1(b) {
 لا تخترع أي معلومة غير موجودة في البيانات أعلاه.`;
 }
 
-
 // ======================================================
 // IMAGE PROMPT BUILDER
 // ======================================================
 
 function buildPrompt2(b, adText) {
-
   return `
 ORIGINAL ADVERTISEMENT:
 
@@ -1086,10 +1199,11 @@ TASK:
 Design a premium advertising POSTER with multiple professionally laid-out Arabic text layers.
 
 Follow the 4-zone layout described in your instructions:
-- Header (Headline + Sub-headline)
-- Hero (Product)
-- Info Badges (Price + Offer + Features)
-- Footer (Delivery + WhatsApp + URL + CTA)
+
+Header (Headline + Sub-headline)
+Hero (Product)
+Info Badges (Price + Offer + Features)
+Footer (Delivery + WhatsApp + URL + CTA)
 
 Use EXACT Arabic phrases from the ad above, in quotes.
 Preserve dialect, price, offer, WhatsApp number, URL exactly.
@@ -1099,13 +1213,11 @@ Return ONLY the final English image-generation prompt with each Arabic phrase sp
 `;
 }
 
-
 // ======================================================
-// IMAGE PROMPT ENHANCEMENT - UPDATED WITH NEW FIELDS
+// IMAGE PROMPT ENHANCEMENT
 // ======================================================
 
 async function enhanceImagePromptOnly(env, raw, body) {
-
   const picked = pickTextKey(env);
 
   const p = `
@@ -1180,9 +1292,13 @@ Improve this image generation prompt.
 Think like a professional advertising creative director designing a DENSE, high-converting stop-scroll poster.
 
 Design a 4-zone layout:
+
 1. HEADER: Shop name + Main Arabic Headline (H1) + Sub-headline (H2)
+
 2. HERO: Product as the visual centerpiece in cinematic lighting
+
 3. INFO BADGES: Gold price badge + Diagonal offer ribbon + 3-4 feature bullets with ✅
+
 4. FOOTER: 🚚 Delivery + 📍 Location + 📲 WhatsApp + 🔗 Website + Pill CTA button
 
 Select ONLY the actual Arabic phrases from the ad above. Put each phrase in QUOTES exactly as written.
@@ -1198,7 +1314,6 @@ Return ONLY the improved image prompt.
 `;
 
   try {
-
     return await callWithTextRotation(
       env,
       picked,
@@ -1208,23 +1323,18 @@ Return ONLY the improved image prompt.
     );
 
   } catch (e) {
-
     return raw;
-
   }
 }
-
 
 // ======================================================
 // MAIN GENERATION FUNCTION
 // ======================================================
 
 async function generate(env, body) {
-
   let adText = '';
 
   try {
-
     adText = await callWithTextRotation(
       env,
       pickTextKey(env),
@@ -1234,7 +1344,6 @@ async function generate(env, body) {
     );
 
   } catch (e) {
-
     adText = await callWithTextRotation(
       env,
       pickTextKey(env),
@@ -1242,7 +1351,6 @@ async function generate(env, body) {
       1500,
       INSTRUCTION_GOOGLE_GEMMA
     );
-
   }
 
   adText = cleanAd(adText);
@@ -1255,17 +1363,14 @@ async function generate(env, body) {
   ];
 
   for (const w of cutWords) {
-
     if (adText.includes(w)) {
       adText = adText.split(w)[0].trim();
     }
-
   }
 
   let imagePrompt = '';
 
   try {
-
     imagePrompt = await callWithTextRotation(
       env,
       pickTextKey(env),
@@ -1275,7 +1380,6 @@ async function generate(env, body) {
     );
 
   } catch (e) {
-
     imagePrompt = `
 Create a professional commercial advertising poster for ${body.product}.
 
@@ -1287,68 +1391,48 @@ from the original ad inside styled badges and ribbons.
 
 The design must look like a premium Meta/Instagram stop-scroll poster.
 `;
-
   }
 
   return {
-
     adText: adText.trim(),
-
     imagePrompt: imagePrompt.trim(),
-
     date: Date.now()
-
   };
 }
-
 
 // ======================================================
 // MAIN CLOUDFLARE WORKER
 // ======================================================
 
 export default {
-
   async fetch(request, env, ctx) {
-
     const url = new URL(request.url);
 
     const cors = {
-
       'Access-Control-Allow-Origin': '*',
-
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Device-Id'
     };
 
     if (request.method === 'OPTIONS') {
-
       return new Response(null, {
         headers: cors
       });
-
     }
 
     const json = (obj, s = 200) => {
-
       return Response.json(obj, {
         status: s,
         headers: cors
       });
-
     };
 
-
     if (!url.pathname.startsWith('/api/')) {
-
       return new Response('غير موجود', {
         status: 404,
         headers: cors
       });
-
     }
-
 
     // ==================================================
     // CONFIG
@@ -1358,15 +1442,10 @@ export default {
       url.pathname === '/api/config' &&
       request.method === 'GET'
     ) {
-
       return json({
-
         googleClientId: env.GOOGLE_CLIENT_ID || ''
-
       });
-
     }
-
 
     // ==================================================
     // GOOGLE AUTH
@@ -1376,21 +1455,23 @@ export default {
       url.pathname === '/api/auth/google' &&
       request.method === 'POST'
     ) {
-
       try {
-
         const { credential } = await request.json();
+
+        if (!credential) {
+          return json({
+            error: 'بيانات تسجيل الدخول غير مكتملة'
+          }, 400);
+        }
 
         const v = await fetch(
           `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
         );
 
         if (!v.ok) {
-
           return json({
             error: 'فشل التحقق من حساب Google'
           }, 401);
-
         }
 
         const payload = await v.json();
@@ -1402,26 +1483,29 @@ export default {
             payload.aud !== env.GOOGLE_CLIENT_ID
           )
         ) {
-
           return json({
             error: 'فشل التحقق من حساب Google'
           }, 401);
-
         }
 
         const user = {
-
           email: payload.email,
-
-          name: payload.name,
-
+          name: payload.name || '',
           picture: payload.picture || '',
-
           pic: payload.picture || ''
-
         };
 
         const token = await createToken(env, user);
+
+        const deviceId = getDeviceId(request);
+
+        if (deviceId) {
+          await kvSet(
+            env,
+            `device:${deviceId}`,
+            JSON.stringify(user)
+          );
+        }
 
         return json({
           token,
@@ -1429,15 +1513,13 @@ export default {
         });
 
       } catch (e) {
+        console.error('[auth/google]', e.message);
 
         return json({
           error: 'فشل التحقق من حساب Google'
         }, 401);
-
       }
-
     }
-
 
     // ==================================================
     // CURRENT USER
@@ -1447,35 +1529,23 @@ export default {
       url.pathname === '/api/me' &&
       request.method === 'GET'
     ) {
-
       const u = await verifyToken(request, env);
 
       if (!u) {
-
         return json({
           error: 'يرجى تسجيل الدخول'
         }, 401);
-
       }
 
       return json({
-
         user: {
-
           email: u.email,
-
           name: u.name,
-
           pic: u.pic || u.picture || '',
-
           picture: u.pic || u.picture || ''
-
         }
-
       });
-
     }
-
 
     // ==================================================
     // UPDATE USER
@@ -1485,43 +1555,40 @@ export default {
       url.pathname === '/api/me/update' &&
       request.method === 'POST'
     ) {
-
       const u = await verifyToken(request, env);
 
       if (!u) {
-
         return json({
           error: 'يرجى تسجيل الدخول'
         }, 401);
-
       }
 
       const b = await request.json();
 
       const updated = {
-
         email: u.email,
-
         name: (b.name || '').trim() || u.name,
-
         pic: b.pic || b.picture || u.pic || '',
-
         picture: b.pic || b.picture || u.pic || ''
-
       };
 
       const token = await createToken(env, updated);
 
+      const deviceId = getDeviceId(request);
+
+      if (deviceId) {
+        await kvSet(
+          env,
+          `device:${deviceId}`,
+          JSON.stringify(updated)
+        );
+      }
+
       return json({
-
         user: updated,
-
         token
-
       });
-
     }
-
 
     // ==================================================
     // AUTO LOGIN
@@ -1531,13 +1598,53 @@ export default {
       url.pathname === '/api/auto-login' &&
       request.method === 'GET'
     ) {
+      try {
+        const deviceId = getDeviceId(request);
 
-      return json({
-        user: null
-      });
+        if (!deviceId) {
+          return json({
+            user: null,
+            token: null
+          });
+        }
 
+        const saved = await kvGet(
+          env,
+          `device:${deviceId}`
+        );
+
+        if (!saved) {
+          return json({
+            user: null,
+            token: null
+          });
+        }
+
+        const user = parseStoredJSON(saved, null);
+
+        if (!user || !user.email) {
+          return json({
+            user: null,
+            token: null
+          });
+        }
+
+        const token = await createToken(env, user);
+
+        return json({
+          user,
+          token
+        });
+
+      } catch (e) {
+        console.error('[auto-login]', e.message);
+
+        return json({
+          user: null,
+          token: null
+        });
+      }
     }
-
 
     // ==================================================
     // OFFERWALL URL
@@ -1547,15 +1654,12 @@ export default {
       url.pathname === '/api/offerwall/url' &&
       request.method === 'GET'
     ) {
-
       const user = await verifyToken(request, env);
 
       if (!user) {
-
         return json({
           error: 'يرجى تسجيل الدخول'
         }, 401);
-
       }
 
       const wallUrl =
@@ -1564,15 +1668,10 @@ export default {
         `&subid=${encodeURIComponent(user.email)}`;
 
       return json({
-
         url: wallUrl,
-
         title: '🎁 هديتك بانتظارك - أنجز مهمة واحصل على 10 صور مجاناً'
-
       });
-
     }
-
 
     // ==================================================
     // IMAGE PROXY
@@ -1582,62 +1681,53 @@ export default {
       url.pathname === '/api/image-proxy' &&
       request.method === 'GET'
     ) {
-
       const imgUrl = url.searchParams.get('url');
 
       if (!imgUrl) {
-
         return json({
           error: 'مافي رابط'
         }, 400);
-
       }
 
       try {
+        const parsed = new URL(imgUrl);
 
-        const r = await fetch(imgUrl);
+        if (!['https:', 'http:'].includes(parsed.protocol)) {
+          return json({
+            error: 'رابط الصورة غير صالح'
+          }, 400);
+        }
+
+        const r = await fetch(parsed.toString());
 
         if (!r.ok) {
-
           return json({
             error: 'فشل تحميل الصورة'
           }, 500);
-
         }
 
         const buf = await r.arrayBuffer();
 
         return new Response(buf, {
-
           headers: {
-
             ...cors,
-
             'Content-Type': r.headers.get('Content-Type') || 'image/png',
-
             'Cache-Control': 'public, max-age=86400'
-
           }
-
         });
 
       } catch (e) {
-
         return json({
           error: 'فشل تحميل الصورة'
         }, 500);
-
       }
-
     }
-
 
     // ==================================================
     // ADSWED POSTBACK
     // ==================================================
 
     if (url.pathname === '/api/adswed-postback') {
-
       const user_id =
         url.searchParams.get('user_id') ||
         url.searchParams.get('subid') ||
@@ -1661,43 +1751,27 @@ export default {
         ) || 10;
 
       if (!env.ADSWED_POSTBACK_SECRET) {
-
         return json({
-
           ok: false,
-
           error: 'Postback Secret غير مضبوط في السيرفر'
-
         }, 500);
-
       }
 
       if (secret !== env.ADSWED_POSTBACK_SECRET) {
-
         return json({
-
           ok: false,
-
           error: 'secret غلط'
-
         }, 403);
-
       }
 
       if (!user_id) {
-
         return json({
-
           ok: false,
-
           error: 'مافي user_id'
-
         }, 400);
-
       }
 
       if (txid) {
-
         const isNew = await kvSetNX(
           env,
           'tx:' + txid,
@@ -1705,228 +1779,244 @@ export default {
         );
 
         if (!isNew) {
-
           return json({
-
             ok: true,
-
             duplicate: true,
-
             message: 'تمت إضافته من قبل'
-
           });
-
         }
-
       }
 
       if (amount > 0) {
-
         await kvIncrBy(
           env,
           'pending:' + user_id.toLowerCase(),
           amount
         );
-
       }
 
       return json({
-
         ok: true,
-
         pendingAdded: amount
-
       });
-
     }
-
 
     // ==================================================
     // OFFERWALL CALLBACK
     // ==================================================
 
     if (url.pathname === '/api/offerwall/callback') {
-
       return json({
-
         ok: true,
-
         message: 'استخدم /api/adswed-postback'
-
       });
-
     }
 
+    // ==================================================
+    // IMAGE URL REFRESH
+    // ==================================================
+
+    if (
+      url.pathname === '/api/image-url' &&
+      request.method === 'GET'
+    ) {
+      const assetId = url.searchParams.get('id');
+
+      if (!assetId) {
+        return json({
+          error: 'معرف الصورة مطلوب'
+        }, 400);
+      }
+
+      try {
+        const { keys, startIndex } = pickImageKey(env);
+
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[(startIndex + i) % keys.length];
+
+          try {
+            const imageUrl = await getWindpaintAssetUrl(
+              env,
+              k.key,
+              assetId
+            );
+
+            return json({
+              imageUrl
+            });
+
+          } catch (e) {
+            continue;
+          }
+        }
+
+        return json({
+          error: 'تعذر تجديد رابط الصورة'
+        }, 500);
+
+      } catch (e) {
+        return json({
+          error: 'تعذر تجديد رابط الصورة'
+        }, 500);
+      }
+    }
 
     // ==================================================
-    // PROFESSIONAL IMAGE GENERATION - UPDATED
+    // PROFESSIONAL IMAGE GENERATION
     // ==================================================
 
     if (
       url.pathname === '/api/generate-image' &&
       request.method === 'POST'
     ) {
-
       const user = await verifyToken(request, env);
 
       if (!user) {
-
         return json({
           error: 'يرجى تسجيل الدخول أولاً'
         }, 401);
-
       }
 
-      const body = await request.json();
+      const identity = getIdentity(request, user);
 
-      let imagePrompt = body.imagePrompt || '';
-
-      let product = body.product || 'إعلان';
-
-      let productImageUrl =
-        body.productImageUrl ||
-        body.productImage ||
-        body.imageUrl ||
-        null;
-
-      let mode = body.mode || 'auto';
-
-      let payload = body.payload || body || {};
-
-      let adText =
-        body.adText ||
-        payload.adText ||
-        '';
-
-
-      if (!imagePrompt) {
-
-        imagePrompt =
-          `Professional advertising poster for ${product}.`;
-
+      if (!identity) {
+        return json({
+          error: 'تعذر تحديد هوية الجهاز'
+        }, 400);
       }
-
-
-      let promptForGemma = imagePrompt;
-
-
-      if (mode === 'upload' && productImageUrl) {
-
-        promptForGemma +=
-          ' Product image provided. Preserve the exact product identity, shape, colors, packaging and details. Integrate it into a premium conceptual advertising poster scene.';
-
-      } else {
-
-        promptForGemma +=
-          ' Create a creative conceptual advertising poster scene. The product must be the main visual focus.';
-
-      }
-
-
-      // -----------------------------------------------
-      // PASS ALL AVAILABLE PRODUCT DATA TO CREATIVE AI
-      // ✅ UPDATED: 5 new fields added
-      // -----------------------------------------------
-
-      const enhanced = await enhanceImagePromptOnly(
-        env,
-        promptForGemma,
-        {
-
-          adText: adText,
-
-          product: product,
-
-          category: payload.category || '',
-
-          productFeatures: payload.productFeatures || '',
-
-          price: payload.price || '',
-
-          offer: payload.offer || '',
-
-          delivery: payload.delivery || '',
-
-          dialect: payload.dialect || '',
-
-          tone: payload.tone || '',
-
-          city: payload.city || '',
-
-          // ✅ New fields:
-          whatsapp: payload.whatsapp || '',
-
-          shopName: payload.shopName || '',
-
-          pageLink: payload.pageLink || payload.serviceLink || '',
-
-          audience: payload.audience || '',
-
-          country: payload.country || ''
-
-        }
-      );
-
-
-      // -----------------------------------------------
-      // GENERATE FINAL IMAGE
-      // -----------------------------------------------
 
       try {
+        const quota = await getQuotaData(env, identity);
 
-        const imageUrl = await generateKleinImage(
+        if (quota.remaining <= 0) {
+          return json({
+            error: 'لقد استنفدت رصيدك المتاح',
+            ...quota
+          }, 429);
+        }
+
+        const body = await request.json();
+
+        let imagePrompt = body.imagePrompt || '';
+
+        let product = body.product || 'إعلان';
+
+        let productImageUrl =
+          body.productImageUrl ||
+          body.productImage ||
+          body.imageUrl ||
+          null;
+
+        let mode = body.mode || 'auto';
+
+        let payload = body.payload || body || {};
+
+        let adText =
+          body.adText ||
+          payload.adText ||
+          '';
+
+        if (!imagePrompt) {
+          imagePrompt =
+            `Professional advertising poster for ${product}.`;
+        }
+
+        let promptForGemma = imagePrompt;
+
+        if (mode === 'upload' && productImageUrl) {
+          promptForGemma +=
+            ' Product image provided. Preserve the exact product identity, shape, colors, packaging and details. Integrate it into a premium conceptual advertising poster scene.';
+        } else {
+          promptForGemma +=
+            ' Create a creative conceptual advertising poster scene. The product must be the main visual focus.';
+        }
+
+        const enhanced = await enhanceImagePromptOnly(
+          env,
+          promptForGemma,
+          {
+            adText: adText,
+            product: product,
+            category: payload.category || '',
+            productFeatures: payload.productFeatures || '',
+            price: payload.price || '',
+            offer: payload.offer || '',
+            delivery: payload.delivery || '',
+            dialect: payload.dialect || '',
+            tone: payload.tone || '',
+            city: payload.city || '',
+            whatsapp: payload.whatsapp || '',
+            shopName: payload.shopName || '',
+            pageLink: payload.pageLink || payload.serviceLink || '',
+            audience: payload.audience || '',
+            country: payload.country || ''
+          }
+        );
+
+        const imageResult = await generateKleinImage(
           env,
           enhanced,
           productImageUrl
         );
 
-        if (!imageUrl) {
-
+        if (!imageResult || !imageResult.imageUrl) {
           return json({
-
             error: 'فشل توليد الصورة، يرجى المحاولة مرة أخرى'
-
           }, 500);
+        }
 
+        const consumed = await consumeQuota(env, identity);
+
+        if (!consumed) {
+          return json({
+            error: 'لقد استنفدت رصيدك المتاح'
+          }, 429);
         }
 
         return json({
-
           success: true,
-
-          imageUrl
-
+          imageUrl: imageResult.imageUrl,
+          assetId: imageResult.assetId
         });
 
       } catch (e) {
+        console.error('[generate-image]', e.message);
 
         return json({
-
           error: 'فشل توليد الصورة: ' + (e.message || '')
-
         }, 500);
-
       }
-
     }
-
 
     // ==================================================
     // QUOTA
     // ==================================================
 
-    if (url.pathname === '/api/quota') {
+    if (
+      url.pathname === '/api/quota' &&
+      request.method === 'GET'
+    ) {
+      try {
+        const user = await verifyToken(request, env);
 
-      return json({
+        const identity = getIdentity(request, user);
 
-        count: 0,
+        if (!identity) {
+          return json({
+            error: 'تعذر تحديد هوية الجهاز'
+          }, 400);
+        }
 
-        remaining: 10
+        const quota = await getQuotaData(env, identity);
 
-      });
+        return json(quota);
 
+      } catch (e) {
+        return json({
+          error: 'تعذر جلب الرصيد'
+        }, 500);
+      }
     }
-
 
     // ==================================================
     // ADS GET
@@ -1936,13 +2026,34 @@ export default {
       url.pathname === '/api/ads' &&
       request.method === 'GET'
     ) {
+      try {
+        const user = await verifyToken(request, env);
 
-      return json({
-        ads: []
-      });
+        const identity = getIdentity(request, user);
 
+        if (!identity) {
+          return json({
+            error: 'تعذر تحديد هوية الجهاز'
+          }, 400);
+        }
+
+        const stored = await kvGet(
+          env,
+          `ads:${identity}`
+        );
+
+        const ads = parseStoredJSON(stored, []);
+
+        return json({
+          ads: Array.isArray(ads) ? ads : []
+        });
+
+      } catch (e) {
+        return json({
+          error: 'تعذر تحميل الإعلانات'
+        }, 500);
+      }
     }
-
 
     // ==================================================
     // ADS POST
@@ -1952,13 +2063,59 @@ export default {
       url.pathname === '/api/ads' &&
       request.method === 'POST'
     ) {
+      try {
+        const user = await verifyToken(request, env);
 
-      return json({
-        ok: true
-      });
+        const identity = getIdentity(request, user);
 
+        if (!identity) {
+          return json({
+            error: 'تعذر تحديد هوية الجهاز'
+          }, 400);
+        }
+
+        const body = await request.json();
+
+        const stored = await kvGet(
+          env,
+          `ads:${identity}`
+        );
+
+        const ads = parseStoredJSON(stored, []);
+
+        const list = Array.isArray(ads) ? ads : [];
+
+        const ad = {
+          id: Date.now(),
+          adText: body.adText || '',
+          imageUrl: body.imageUrl || '',
+          assetId: body.assetId || null,
+          product: body.product || '',
+          imagePrompt: body.imagePrompt || '',
+          date: Date.now()
+        };
+
+        list.unshift(ad);
+
+        await kvSet(
+          env,
+          `ads:${identity}`,
+          JSON.stringify(list)
+        );
+
+        return json({
+          ok: true,
+          ad
+        });
+
+      } catch (e) {
+        console.error('[ads POST]', e.message);
+
+        return json({
+          error: 'تعذر حفظ الإعلان'
+        }, 500);
+      }
     }
-
 
     // ==================================================
     // ADS DELETE
@@ -1968,13 +2125,56 @@ export default {
       url.pathname === '/api/ads/delete' &&
       request.method === 'POST'
     ) {
+      try {
+        const user = await verifyToken(request, env);
 
-      return json({
-        ok: true
-      });
+        const identity = getIdentity(request, user);
 
+        if (!identity) {
+          return json({
+            error: 'تعذر تحديد هوية الجهاز'
+          }, 400);
+        }
+
+        const body = await request.json();
+
+        if (body.id === undefined || body.id === null) {
+          return json({
+            error: 'معرف الإعلان مطلوب'
+          }, 400);
+        }
+
+        const stored = await kvGet(
+          env,
+          `ads:${identity}`
+        );
+
+        const ads = parseStoredJSON(stored, []);
+
+        const list = Array.isArray(ads) ? ads : [];
+
+        const filtered = list.filter(
+          ad => String(ad.id) !== String(body.id)
+        );
+
+        await kvSet(
+          env,
+          `ads:${identity}`,
+          JSON.stringify(filtered)
+        );
+
+        return json({
+          ok: true
+        });
+
+      } catch (e) {
+        console.error('[ads DELETE]', e.message);
+
+        return json({
+          error: 'تعذر حذف الإعلان'
+        }, 500);
+      }
     }
-
 
     // ==================================================
     // FEEDBACK
@@ -1984,13 +2184,10 @@ export default {
       url.pathname === '/api/feedback' &&
       request.method === 'POST'
     ) {
-
       return json({
         ok: true
       });
-
     }
-
 
     // ==================================================
     // GENERATE TRIAL
@@ -2000,50 +2197,66 @@ export default {
       url.pathname === '/api/generate-trial' &&
       request.method === 'POST'
     ) {
-
-      const body = await request.json();
-
-      const err = validateRequiredServer(body);
-
-      if (err) {
-
-        return json({
-          error: err
-        }, 400);
-
-      }
-
       try {
+        const user = await verifyToken(request, env);
+
+        const identity = getIdentity(request, user);
+
+        if (!identity) {
+          return json({
+            error: 'تعذر تحديد هوية الجهاز'
+          }, 400);
+        }
+
+        const quota = await getQuotaData(env, identity);
+
+        if (quota.remaining <= 0) {
+          return json({
+            error: 'لقد استنفدت رصيدك المتاح',
+            ...quota
+          }, 429);
+        }
+
+        const body = await request.json();
+
+        const err = validateRequiredServer(body);
+
+        if (err) {
+          return json({
+            error: err
+          }, 400);
+        }
 
         const out = await generate(env, body);
 
+        const consumed = await consumeQuota(env, identity);
+
+        if (!consumed) {
+          return json({
+            error: 'لقد استنفدت رصيدك المتاح'
+          }, 429);
+        }
+
+        const updatedQuota = await getQuotaData(env, identity);
+
         return json({
-
           ...out,
-
-          trial: true
-
+          trial: true,
+          quota: updatedQuota
         });
 
       } catch (e) {
-
         console.error(
           '[generate-trial] failed:',
           e.message
         );
 
         return json({
-
           error: 'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى',
-
           detail: e.message
-
         }, 500);
-
       }
-
     }
-
 
     // ==================================================
     // GENERATE AD
@@ -2053,56 +2266,71 @@ export default {
       url.pathname === '/api/generate' &&
       request.method === 'POST'
     ) {
-
       const user = await verifyToken(request, env);
 
       if (!user) {
-
         return json({
-
           error: 'يرجى تسجيل الدخول أولاً للمتابعة.'
-
         }, 401);
-
       }
 
-      const body = await request.json();
+      const identity = getIdentity(request, user);
 
-      const err = validateRequiredServer(body);
-
-      if (err) {
-
+      if (!identity) {
         return json({
-          error: err
+          error: 'تعذر تحديد هوية الجهاز'
         }, 400);
-
       }
 
       try {
+        const quota = await getQuotaData(env, identity);
+
+        if (quota.remaining <= 0) {
+          return json({
+            error: 'لقد استنفدت رصيدك المتاح',
+            ...quota
+          }, 429);
+        }
+
+        const body = await request.json();
+
+        const err = validateRequiredServer(body);
+
+        if (err) {
+          return json({
+            error: err
+          }, 400);
+        }
 
         const out = await generate(env, body);
 
-        return json(out);
+        const consumed = await consumeQuota(env, identity);
+
+        if (!consumed) {
+          return json({
+            error: 'لقد استنفدت رصيدك المتاح'
+          }, 429);
+        }
+
+        const updatedQuota = await getQuotaData(env, identity);
+
+        return json({
+          ...out,
+          quota: updatedQuota
+        });
 
       } catch (e) {
-
         console.error(
           '[generate] failed:',
           e.message
         );
 
         return json({
-
           error: 'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى',
-
           detail: e.message
-
         }, 500);
-
       }
-
     }
-
 
     // ==================================================
     // EDIT AD WITH AI
@@ -2112,17 +2340,12 @@ export default {
       url.pathname === '/api/edit-ad' &&
       request.method === 'POST'
     ) {
-
       const user = await verifyToken(request, env);
 
       if (!user) {
-
         return json({
-
           error: 'يرجى تسجيل الدخول أولاً.'
-
         }, 401);
-
       }
 
       const body = await request.json();
@@ -2135,17 +2358,11 @@ export default {
         body.dialect ||
         'نفس لهجة الإعلان الأصلي';
 
-
       if (!originalAd || !editPrompt) {
-
         return json({
-
           error: 'الإعلان الأصلي ووصف التعديل مطلوبان'
-
         }, 400);
-
       }
-
 
       const systemPrompt = `أنت خبير تعديل إعلانات محترف.
 
@@ -2167,7 +2384,6 @@ export default {
 المخرجات:
 الإعلان المعدل فقط، جاهز للنسخ والنشر.`;
 
-
       const userPrompt = `الإعلان الأصلي:
 
 ${originalAd}
@@ -2180,60 +2396,37 @@ ${editPrompt}
 
 ${dialect}`;
 
-
       try {
-
         let newAd = await callWithTextRotation(
-
           env,
-
           pickTextKey(env),
-
           userPrompt,
-
           1500,
-
           systemPrompt
-
         );
 
         newAd = cleanAd(newAd);
 
         return json({
-
           success: true,
-
           adText: newAd
-
         });
 
       } catch (e) {
-
         return json({
-
           error: 'فشل تعديل الإعلان',
-
           detail: e.message
-
         }, 500);
-
       }
-
     }
-
 
     // ==================================================
     // NOT FOUND
     // ==================================================
 
     return new Response('غير موجود', {
-
       status: 404,
-
       headers: cors
-
     });
-
   }
-
 };

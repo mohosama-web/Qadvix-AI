@@ -116,6 +116,7 @@ textarea{resize:vertical;min-height:80px}
 <script>
 const API_BASE = window.API_BASE || ''; const SITE_URL = window.SITE_URL || '';
 let lastImageUrl = ''; let productImageBase64 = ''; let currentAdDate = null;
+let currentAdId = null;
 
 function showToast(msg) {
     let toast = document.getElementById('toastMsg');
@@ -131,12 +132,49 @@ function showToast(msg) {
     window._toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 4000);
 }
 
+function getDeviceId() {
+    let id = localStorage.getItem('qadvix_device_id');
+    if (!id) {
+        try { id = crypto.randomUUID(); }
+        catch(e) { id = 'qadvix-' + Date.now() + '-' + Math.random().toString(36).slice(2); }
+        localStorage.setItem('qadvix_device_id', id);
+    }
+    return id;
+}
+
+async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set('X-Device-Id', getDeviceId());
+    return fetch(url, { ...options, headers });
+}
+
 function getToken(){ return localStorage.getItem('token') || localStorage.getItem('sellora_token') || ''; }
 function getUserId(){ const token = getToken(); if(!token) return 'guest'; try{ const payload = JSON.parse(atob(token.split('.')[1])); return payload.email || payload.sub || 'guest'; }catch(e){ return 'guest'; } }
 function getCreditsKey(){ return `sellora_${getUserId()}_image_credits`; }
 function getCredits(){ try{ const v = localStorage.getItem(getCreditsKey()); if(v !== null) return parseInt(v) || 0; }catch(e){} return getToken() ? 1 : 0; }
 function setCredits(n){ try{ localStorage.setItem(getCreditsKey(), String(n)); }catch(e){} updateCreditsUI(); }
 function updateCreditsUI(){ const el = document.getElementById('creditsCount'); if(el) el.textContent = getCredits(); }
+
+async function syncServerCredits() {
+    if (!getToken()) return null;
+    try {
+        const res = await apiFetch(API_BASE + '/api/credits', {
+            headers: { Authorization: 'Bearer ' + getToken() }
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) return null;
+        if (typeof data.credits === 'number') {
+            try { localStorage.setItem(getCreditsKey(), String(data.credits)); } catch(e) {}
+            updateCreditsUI();
+            if (data.added > 0) {
+                showToast('🎁 تمت إضافة ' + data.added + ' صور لرصيدك');
+            }
+            return data.credits;
+        }
+        return null;
+    } catch(e) { return null; }
+}
+
 function goBack(){ window.location.href = SITE_URL + '/?myads=1'; }
 function goHome(){ window.location.href = SITE_URL + '/'; }
 function previewProductImage(e){
@@ -153,9 +191,36 @@ function generatePromptOnly(){
   showToast('تم توليد وصف الصورة ✓');
 }
 
+function fillStudioForm(ad) {
+    if (!ad) return;
+    const p = ad.payload || ad;
+    if(p.product) document.getElementById('product').value = p.product;
+    if(p.category) document.getElementById('category').value = p.category;
+    if(p.productFeatures) document.getElementById('productFeatures').value = p.productFeatures;
+    if(p.price) document.getElementById('price').value = p.price;
+    if(p.offer) document.getElementById('offer').value = p.offer;
+    if(ad.imagePrompt) document.getElementById('imagePrompt').value = ad.imagePrompt;
+    if(p.imagePrompt) document.getElementById('imagePrompt').value = p.imagePrompt;
+    const oldImg = (p.generatedImage || ad.generatedImage);
+    if(oldImg){
+        lastImageUrl = oldImg;
+        const resImg = document.getElementById('resultImage');
+        if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; }
+        document.getElementById('downloadBtn').style.display = 'flex';
+        document.getElementById('shareBtn').style.display = 'flex';
+        document.getElementById('noImageText').style.display = 'none';
+    }
+    currentAdId = ad.id || null;
+}
+
 async function generateImage(){
   const token = getToken(); if(!token){ showToast('يرجى تسجيل الدخول أولاً'); window.location.href = SITE_URL + '/'; return; }
+
+  // مزامنة الرصيد من السيرفر قبل الفحص
+  await syncServerCredits();
+
   if(getCredits() <= 0){ showToast('انتهى رصيدك، يرجى تجديده'); return; }
+
   const product = document.getElementById('product').value.trim(); let imagePrompt = document.getElementById('imagePrompt').value.trim();
   if(!product && !imagePrompt){ showToast('يرجى كتابة اسم المنتج أو وصف الصورة'); return; }
   if(!imagePrompt){ imagePrompt = `Professional advertising photo for ${product}, bright natural light, 4K.`; document.getElementById('imagePrompt').value = imagePrompt; }
@@ -168,6 +233,8 @@ async function generateImage(){
     const originalAd = allAds.find(a => String(a.date) === String(currentAdDate)) || {};
 
     const payload = { 
+      adId: originalAd.id || currentAdId || null,
+      id: originalAd.id || currentAdId || null,
       product, 
       category: document.getElementById('category').value.trim(), 
       productFeatures: document.getElementById('productFeatures').value.trim(), 
@@ -188,15 +255,22 @@ async function generateImage(){
       tone: originalAd.payload?.tone || '',
       country: originalAd.payload?.country || ''
     };
-    const res = await fetch(API_BASE + '/api/generate-image', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token }, body: JSON.stringify(payload) });
+    const res = await apiFetch(API_BASE + '/api/generate-image', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token }, body: JSON.stringify(payload) });
     const d = await res.json(); if(d.error) throw new Error(d.error);
     const imageUrl = d.imageUrl || d.image || d.url; if(!imageUrl) throw new Error('لم تصل أي صورة');
     lastImageUrl = imageUrl; blur.style.display = 'none'; loading.style.display = 'none'; img.src = imageUrl; img.classList.add('show');
     const oldImg = document.getElementById('resultImage'); if(oldImg){ oldImg.src = imageUrl; oldImg.style.display = 'block'; }
     document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none';
-    setCredits(getCredits() - 1);
 
-    // حفظ الصورة مع الإعلان
+    // تحديث الرصيد المحلي من استجابة السيرفر (الأدق)
+    if (typeof d.credits === 'number') {
+        try { localStorage.setItem(getCreditsKey(), String(d.credits)); } catch(e) {}
+        updateCreditsUI();
+    } else {
+        setCredits(getCredits() - 1);
+    }
+
+    // حفظ الصورة مع الإعلان محلياً (السيرفر يحفظها بمعرف الإعلان أيضاً)
     const savedImg = saveImageWithAd(imageUrl);
     if(savedImg){
       lastImageUrl = savedImg;
@@ -223,12 +297,18 @@ function saveImageWithAd(imageUrl){
     const ads = JSON.parse(raw || '[]');
     
     console.log('[saveImageWithAd] Ads count:', ads.length);
-    console.log('[saveImageWithAd] currentAdDate:', currentAdDate);
+    console.log('[saveImageWithAd] currentAdDate:', currentAdDate, '| currentAdId:', currentAdId);
     
     let targetIdx = -1;
-    if(currentAdDate){
+    // محاولة أولى: بالمعرف
+    if(currentAdId){
+      targetIdx = ads.findIndex(a => String(a.id) === String(currentAdId));
+    }
+    // محاولة ثانية: بالتاريخ
+    if(targetIdx === -1 && currentAdDate){
       targetIdx = ads.findIndex(a => String(a.date) === String(currentAdDate));
     }
+    // fallback
     if(targetIdx === -1 && ads.length > 0){
       targetIdx = 0;
       console.warn('[saveImageWithAd] Fallback to ad index 0');
@@ -274,7 +354,7 @@ async function downloadImage(){
   }
   try{
     const proxyUrl = (window.API_BASE || '') + '/api/image-proxy?url=' + encodeURIComponent(lastImageUrl);
-    const res = await fetch(proxyUrl); if(!res.ok) throw new Error('فشل التحميل');
+    const res = await apiFetch(proxyUrl); if(!res.ok) throw new Error('فشل التحميل');
     const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = 'qadvix-ad.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
     showToast('تم تحميل الصورة بنجاح ✓');
@@ -326,6 +406,10 @@ function submitStudioFeedback() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   updateCreditsUI();
+
+  // مزامنة رصيد الصور من السيرفر (يجلب أيضاً مكافآت offerwall المعلقة)
+  await syncServerCredits();
+
   const params = new URLSearchParams(location.search); 
   const adDate = params.get('adDate'); 
   if(adDate && adDate !== 'undefined' && adDate !== 'null') {
@@ -339,26 +423,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     const key = `sellora_${getUserId()}_ads`; 
     const ads = JSON.parse(localStorage.getItem(key) || '[]'); 
     const ad = ads.find(a => String(a.date) === String(adDate));
+
     if(ad){
-      const p = ad.payload || ad;
-      if(p.product) document.getElementById('product').value = p.product; 
-      if(p.category) document.getElementById('category').value = p.category;
-      if(p.productFeatures) document.getElementById('productFeatures').value = p.productFeatures; 
-      if(p.price) document.getElementById('price').value = p.price;
-      if(p.offer) document.getElementById('offer').value = p.offer; 
-      if(ad.imagePrompt) document.getElementById('imagePrompt').value = ad.imagePrompt;
-      if(p.imagePrompt) document.getElementById('imagePrompt').value = p.imagePrompt;
-      const oldImg = (p.generatedImage || ad.generatedImage);
-      if(oldImg){ 
-        lastImageUrl = oldImg; 
-        const resImg = document.getElementById('resultImage'); 
-        if(resImg){ resImg.src = oldImg; resImg.style.display = 'block'; } 
-        document.getElementById('downloadBtn').style.display = 'flex'; 
-        document.getElementById('shareBtn').style.display = 'flex'; 
-        document.getElementById('noImageText').style.display = 'none'; 
+      fillStudioForm(ad);
+    } else {
+      // fallback: جلب الإعلان من السيرفر (جهاز جديد أو localStorage مفقود)
+      try {
+        const token = getToken();
+        if (token) {
+          const res = await apiFetch(API_BASE + '/api/ads', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          const data = await res.json();
+          const remoteAds = data.ads || data.data || [];
+          const remoteAd = remoteAds.find(a => String(a.date) === String(adDate));
+
+          if (remoteAd) {
+            // دمج النسخة البعيدة في localStorage لضمان الاتساق
+            try {
+              const merged = [...ads];
+              const exists = merged.findIndex(a => String(a.id) === String(remoteAd.id));
+              if (exists === -1) {
+                merged.unshift(remoteAd);
+                localStorage.setItem(key, JSON.stringify(merged.slice(0, 100)));
+              } else {
+                merged[exists] = { ...merged[exists], ...remoteAd };
+                localStorage.setItem(key, JSON.stringify(merged.slice(0, 100)));
+              }
+            } catch(e) {}
+            fillStudioForm(remoteAd);
+          } else {
+            console.warn('[studio] Ad not found locally or on server');
+          }
+        }
+      } catch(e) {
+        console.warn('[studio] Server fallback failed:', e);
       }
     }
-  }catch(e){}
+  }catch(e){ console.error('[studio] load error', e); }
+
   document.getElementById('mainBody').style.visibility = 'visible';
 });
 </script>

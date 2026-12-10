@@ -95,10 +95,27 @@ label{display:block;text-align:right;font-size:14px;font-weight:700;margin-botto
 <div id="toast">تم حفظ التعديل بنجاح ✓</div>
 
 <script>
-function getUserId(){const t=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';if(!t)return'guest';try{const p=JSON.parse(atob(t.split('.')[1]));return p.email||p.sub||'guest'}catch(e){return'guest'}}
+function getDeviceId(){
+    let id = localStorage.getItem('qadvix_device_id');
+    if(!id){
+        try{ id = crypto.randomUUID(); }
+        catch(e){ id = 'qadvix-' + Date.now() + '-' + Math.random().toString(36).slice(2); }
+        localStorage.setItem('qadvix_device_id', id);
+    }
+    return id;
+}
+async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set('X-Device-Id', getDeviceId());
+    return fetch(url, { ...options, headers });
+}
+function getToken(){ return localStorage.getItem('token')||localStorage.getItem('sellora_token')||''; }
+function setToken(t){ localStorage.setItem('token',t); localStorage.setItem('sellora_token',t); }
+function getUserId(){const t=getToken();if(!t)return'guest';try{const p=JSON.parse(atob(t.split('.')[1]));return p.email||p.sub||'guest'}catch(e){return'guest'}}
 function saveToDevice(k,v){try{localStorage.setItem(`sellora_${getUserId()}_${k}`,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
 function getFromDevice(k,d){try{const v=localStorage.getItem(`sellora_${getUserId()}_${k}`);if(v==null)return d;try{return JSON.parse(v)}catch(e){return v}}catch(e){return d}}
 function getImageCredits(){try{const v=localStorage.getItem(`sellora_${getUserId()}_image_credits`);if(v!==null)return parseInt(v)||0}catch(e){}return 0}
+function setImageCredits(n){try{localStorage.setItem(`sellora_${getUserId()}_image_credits`,String(n))}catch(e){}}
 function isCustomPic(pic){if(!pic||typeof pic!=='string')return false;if(pic.startsWith('data:image'))return true;return false}
 function isRealPic(pic){if(!pic||typeof pic!=='string')return false;if(pic.includes('ui-avatars.com'))return false;if(pic==='')return false;return true}
 function getAvatarUrl(user){if(!user) return '';if(isCustomPic(user.pic)) return user.pic;if(isRealPic(user.pic)) return user.pic;if(isRealPic(user.picture)) return user.picture;return 'https://ui-avatars.com/api/?name='+encodeURIComponent(user.name||'Q')}
@@ -107,10 +124,12 @@ function saveProfileEverywhere(user){
   if(!user) return;
   const profile={name:user.name||'',email:user.email||'',pic:user.pic||user.picture||'',picture:user.pic||user.picture||'',updatedAt:Date.now()};
   try{ saveToDevice('profile',profile); }catch(e){}
-  try{ saveToDevice('login',{token:localStorage.getItem('token')||'',email:user.email,name:user.name,pic:profile.pic}); }catch(e){}
+  try{ saveToDevice('login',{token:getToken(),email:user.email,name:user.name,pic:profile.pic}); }catch(e){}
   try{ localStorage.setItem('qadvix_profile_current',JSON.stringify(profile)); }catch(e){
     try{ const p2={name:profile.name,email:profile.email,pic:'',picture:'',updatedAt:Date.now()}; localStorage.setItem('qadvix_profile_current',JSON.stringify(p2)); }catch(e2){}
   }
+  try{ if(user.email){ localStorage.setItem('qadvix_profile_'+user.email, JSON.stringify(profile)); } }catch(e){}
+  try{ localStorage.setItem('qadvix_last_profile', JSON.stringify(profile)); }catch(e){}
 }
 function getBestProfile(){try{const c1=JSON.parse(localStorage.getItem('qadvix_profile_current')||'null');if(c1&&isRealPic(c1.pic))return c1;const c2=getFromDevice('profile',null);if(c2&&isRealPic(c2.pic))return c2;}catch(e){}return null}
 
@@ -122,7 +141,7 @@ function showToast(msg) {
     window._toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
 
-let token=localStorage.getItem('token')||localStorage.getItem('sellora_token')||'';
+let token=getToken();
 let user=null;
 let newPicDataUrl=null;
 function showView(id){document.getElementById('view-account').classList.remove('active');document.getElementById('view-edit-profile').classList.remove('active');document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
@@ -136,10 +155,26 @@ function renderProfile(){
   document.getElementById('accEmailText').textContent=user.email||'-';
 }
 
+async function syncServerCredits(){
+  if(!token) return null;
+  try{
+    const r=await apiFetch(API_BASE+'/api/credits',{headers:{Authorization:'Bearer '+token}});
+    const d=await r.json();
+    if(!r.ok||d.error) return null;
+    if(typeof d.credits==='number'){
+      setImageCredits(d.credits);
+      document.getElementById('statImages').textContent=d.credits;
+      if(d.added>0) showToast('🎁 تمت إضافة '+d.added+' صور لرصيدك');
+      return d.credits;
+    }
+    return null;
+  }catch(e){ return null; }
+}
+
 async function init(){
   if(!token){location.href=SITE_URL+'/?login=1';return}
   let serverUser=null;
-  try{const r=await fetch(API_BASE+'/api/me',{headers:{Authorization:'Bearer '+token}});const d=await r.json();if(d.user)serverUser=d.user;}catch(e){}
+  try{const r=await apiFetch(API_BASE+'/api/me',{headers:{Authorization:'Bearer '+token}});const d=await r.json();if(d.user)serverUser=d.user;}catch(e){}
   if(!serverUser){const login=getFromDevice('login',null);if(login)serverUser={email:login.email,name:login.name,pic:login.pic,picture:login.pic};}
   if(!serverUser){location.href=SITE_URL+'/?login=1';return}
   const saved=getBestProfile();
@@ -154,13 +189,18 @@ async function init(){
   const ads=getFromDevice('ads',[]);
   document.getElementById('statAds').textContent=Array.isArray(ads)?ads.length:0;
   document.getElementById('statImages').textContent=getImageCredits();
+
+  // مزامنة الرصيد من السيرفر (يجلب مكافآت offerwall أيضاً)
+  await syncServerCredits();
+
   const today=new Date().toISOString().slice(0,10);
   const q=getFromDevice('quota_'+today,0);
   const used = (typeof q==='number'?q:parseInt(q||'0'));
-  const left = 10 - used;
+  const left = Math.max(0, 10 - used);
   const pct = (left / 10) * 100;
   document.getElementById('quotaTextPct').textContent = left + '/10';
   document.getElementById('quotaCircle').setAttribute('stroke-dasharray', pct + ', 100');
+
   document.getElementById('mainBody').style.visibility = 'visible';
 }
 
@@ -196,12 +236,37 @@ async function saveProfile(){
       user.pic=pic; user.picture=pic;
     }
     saveProfileEverywhere(user);
+
+    // إرسال للسيرفر وقراءة الرد لتحديث التوكن إن أرسل السيرفر نسخة جديدة
     try{
       const ctrl=new AbortController();
       const t=setTimeout(()=>ctrl.abort(),4000);
-      await fetch(API_BASE+'/api/me/update',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,pic:user.pic}),signal:ctrl.signal});
+      const r=await apiFetch(API_BASE+'/api/me/update',{
+        method:'POST',
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({name,pic:user.pic}),
+        signal:ctrl.signal
+      });
       clearTimeout(t);
+
+      if(r.ok){
+        try{
+          const d=await r.json();
+          if(d.token){
+            // تحديث التوكن بالنسخة الجديدة من السيرفر
+            token = d.token;
+            setToken(token);
+          }
+          if(d.user){
+            // مزامنة الاسم/الصورة المعتمدة من السيرفر
+            if(d.user.name) user.name = d.user.name;
+            if(d.user.pic) { user.pic = d.user.pic; user.picture = d.user.pic; }
+            saveProfileEverywhere(user);
+          }
+        }catch(e){}
+      }
     }catch(e){}
+
     renderProfile(); backToAccount();
     showToast('تم حفظ التعديل بنجاح ✓');
   }catch(e){
@@ -213,7 +278,11 @@ async function saveProfile(){
   }
 }
 function goMyAds(){location.href=SITE_URL+'/?myads=1'}
-function logout(){localStorage.removeItem('sellora_token');localStorage.removeItem('token');location.href=SITE_URL+'/';}
+function logout(){
+  localStorage.removeItem('sellora_token');
+  localStorage.removeItem('token');
+  location.href=SITE_URL+'/';
+}
 init();
 </script>
 </body>

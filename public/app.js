@@ -1,5 +1,5 @@
 // Qadvix AI - app.js
-// النسخة الشاملة: Device ID + Auto Login + Server Quota + Cloud Ads
+// النسخة الشاملة: Device ID + Auto Login + Server Quota + Cloud Ads + Error Details
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -1042,7 +1042,8 @@ async function onGoogleLogin(response) {
         const data = await res.json();
 
         if (!res.ok || !data.token) {
-            throw new Error(data.error || 'فشل التحقق من حساب Google');
+            // إظهار التفاصيل الحقيقية
+            throw new Error((data.error || 'فشل التحقق من حساب Google') + (data.detail ? ' | التفاصيل: ' + data.detail : ''));
         }
 
         const user = {
@@ -1643,7 +1644,8 @@ async function submitCreate(e) {
         const d = await res.json();
 
         if (!res.ok || d.error) {
-            throw new Error(d.error || 'فشل توليد الإعلان');
+            // إظهار التفاصيل الحقيقية
+            throw new Error((d.error || 'فشل توليد الإعلان') + (d.detail ? ' | التفاصيل: ' + d.detail : ''));
         }
 
         const adText = d.adText || d.ad || d.text || d.result || '';
@@ -1762,7 +1764,8 @@ async function submitRecreate() {
         const d = await res.json();
 
         if (!res.ok || d.error) {
-            throw new Error(d.error || 'فشل إعادة الإنشاء');
+            // إظهار التفاصيل الحقيقية
+            throw new Error((d.error || 'فشل إعادة الإنشاء') + (d.detail ? ' | التفاصيل: ' + d.detail : ''));
         }
 
         const adText = d.adText || d.ad || d.text || d.result || '';
@@ -1878,7 +1881,8 @@ async function submitAIEdit() {
         const data = await res.json();
 
         if (!res.ok || data.error) {
-            throw new Error(data.error || 'فشل التعديل');
+            // إظهار التفاصيل الحقيقية
+            throw new Error((data.error || 'فشل التعديل') + (data.detail ? ' | التفاصيل: ' + data.detail : ''));
         }
 
         const adResultText = document.getElementById('adResultText');

@@ -624,7 +624,7 @@ async function callGroqWithKey(env, key, userPrompt, maxTokens, systemPrompt) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: env.GROQ_MODEL || 'qwen/qwen3.8-27b',
+      model: env.GROQ_MODEL || 'llama-3.3-70b-versatile',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt }
@@ -634,12 +634,15 @@ async function callGroqWithKey(env, key, userPrompt, maxTokens, systemPrompt) {
     })
   });
 
-  if (!res.ok) throw new Error('فشل الاتصال');
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error('Groq: ' + res.status + ' ' + err.slice(0, 100));
+  }
 
   const d = await res.json();
   const t = d.choices?.[0]?.message?.content;
 
-  if (!t) throw new Error('استجابة فارغة');
+  if (!t) throw new Error('استجابة فارغة من Groq');
 
   return t;
 }
@@ -654,7 +657,7 @@ async function callGoogleWithKey(env, key, userPrompt, maxTokens, systemPrompt) 
     'https://generativelanguage.googleapis.com/v1beta'
   ).replace(/\/+$/, '');
 
-  const model = env.GOOGLE_STUDIO_MODEL || 'gemma-4-31b-it';
+  const model = env.GOOGLE_STUDIO_MODEL || 'gemma-2-27b-it';
 
   const endpoint =
     `${base}/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
@@ -674,7 +677,10 @@ async function callGoogleWithKey(env, key, userPrompt, maxTokens, systemPrompt) 
     })
   });
 
-  if (!res.ok) throw new Error('فشل الاتصال');
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error('Google: ' + res.status + ' ' + err.slice(0, 100));
+  }
 
   const d = await res.json();
   const parts = d.candidates?.[0]?.content?.parts || [];
@@ -685,7 +691,7 @@ async function callGoogleWithKey(env, key, userPrompt, maxTokens, systemPrompt) 
     .join('')
     .trim();
 
-  if (!t) throw new Error('استجابة فارغة');
+  if (!t) throw new Error('استجابة فارغة من Google');
 
   return t;
 }
@@ -696,6 +702,7 @@ async function callGoogleWithKey(env, key, userPrompt, maxTokens, systemPrompt) 
 
 async function callWithTextRotation(env, picked, userPrompt, maxTokens, systemPrompt) {
   const { keys, startIndex } = picked;
+  let lastError = null;
 
   for (let i = 0; i < keys.length; i++) {
     const k = keys[(startIndex + i) % keys.length];
@@ -709,11 +716,12 @@ async function callWithTextRotation(env, picked, userPrompt, maxTokens, systemPr
         return await callGoogleWithKey(env, k.key, userPrompt, maxTokens, systemPrompt);
       }
     } catch (e) {
+      lastError = e;
       continue;
     }
   }
 
-  throw new Error('فشلت جميع مفاتيح النصوص');
+  throw new Error('فشلت جميع مفاتيح النصوص | ' + (lastError ? lastError.message : 'سبب غير معروف'));
 }
 
 // ======================================================
@@ -891,6 +899,7 @@ async function callWindpaintImage(env, key, p, img) {
 
 async function generateKleinImage(env, p, img) {
   const { keys, startIndex } = pickImageKey(env);
+  let lastError = null;
 
   for (let i = 0; i < keys.length; i++) {
     const k = keys[(startIndex + i) % keys.length];
@@ -899,11 +908,12 @@ async function generateKleinImage(env, p, img) {
       const result = await callWindpaintImage(env, k.key, p, img);
       if (result && result.imageUrl) return result;
     } catch (e) {
+      lastError = e;
       continue;
     }
   }
 
-  throw new Error('فشل توليد الصورة من Windpaint');
+  throw new Error('فشل توليد الصورة من Windpaint | ' + (lastError ? lastError.message : ''));
 }
 
 // ======================================================
@@ -1415,7 +1425,7 @@ export default {
           `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
         );
 
-        if (!v.ok) return json({ error: 'فشل التحقق من حساب Google' }, 401);
+        if (!v.ok) return json({ error: 'فشل التحقق من حساب Google', detail: 'Google API returned ' + v.status }, 401);
 
         const payload = await v.json();
 
@@ -1423,7 +1433,7 @@ export default {
           !payload.email ||
           (env.GOOGLE_CLIENT_ID && payload.aud !== env.GOOGLE_CLIENT_ID)
         ) {
-          return json({ error: 'فشل التحقق من حساب Google' }, 401);
+          return json({ error: 'فشل التحقق من حساب Google', detail: 'Invalid audience or missing email' }, 401);
         }
 
         const email = String(payload.email).toLowerCase();
@@ -1461,7 +1471,8 @@ export default {
 
       } catch (e) {
         console.error('[auth/google]', e.message);
-        return json({ error: 'فشل التحقق من حساب Google' }, 401);
+        // إضافة التفاصيل هنا
+        return json({ error: 'فشل التحقق من حساب Google', detail: e.message }, 401);
       }
     }
 
@@ -1591,7 +1602,7 @@ export default {
         const c = await getImageCredits(env, user.email);
         return json({ ...c, loggedIn: true });
       } catch (e) {
-        return json({ error: 'تعذر جلب رصيد الصور' }, 500);
+        return json({ error: 'تعذر جلب رصيد الصور', detail: e.message }, 500);
       }
     }
 
@@ -1906,7 +1917,7 @@ export default {
         return json(quota);
 
       } catch (e) {
-        return json({ error: 'تعذر جلب الرصيد' }, 500);
+        return json({ error: 'تعذر جلب الرصيد', detail: e.message }, 500);
       }
     }
 
@@ -1934,7 +1945,7 @@ export default {
         return json({ ads: ads.map(a => normalizeAdForStorage(a)) });
 
       } catch (e) {
-        return json({ error: 'تعذر تحميل الإعلانات' }, 500);
+        return json({ error: 'تعذر تحميل الإعلانات', detail: e.message }, 500);
       }
     }
 
@@ -1970,7 +1981,7 @@ export default {
 
       } catch (e) {
         console.error('[ads POST]', e.message);
-        return json({ error: 'تعذر حفظ الإعلان' }, 500);
+        return json({ error: 'تعذر حفظ الإعلان', detail: e.message }, 500);
       }
     }
 
@@ -2021,7 +2032,7 @@ export default {
 
       } catch (e) {
         console.error('[ads UPDATE]', e.message);
-        return json({ error: 'تعذر تحديث الإعلان' }, 500);
+        return json({ error: 'تعذر تحديث الإعلان', detail: e.message }, 500);
       }
     }
 
@@ -2053,7 +2064,7 @@ export default {
 
       } catch (e) {
         console.error('[ads DELETE]', e.message);
-        return json({ error: 'تعذر حذف الإعلان' }, 500);
+        return json({ error: 'تعذر حذف الإعلان', detail: e.message }, 500);
       }
     }
 

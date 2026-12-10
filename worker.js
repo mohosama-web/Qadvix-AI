@@ -1,3 +1,6 @@
+// Qadvix AI - worker.js
+// متوافق مع app.js: حفظ كامل للإعلانات + رصيد صور في السيرفر + حصة يومية تتجدد
+
 const INSTRUCTION_GROQ_QWEN = `أنت كاتب إعلانات محترف وخبير في التسويق باللهجات العربية، ولديك خبرة أكثر من 10 سنوات في كتابة الإعلانات التي تحقق مبيعات حقيقية على فيسبوك وواتساب وتيك توك وانستقرام.
 
 مهمتك الأساسية:
@@ -253,26 +256,19 @@ Output ONLY the image prompt. No intro. No explanation.`;
 function b64Encode(str) {
   const b = new TextEncoder().encode(str);
   let s = '';
-
   b.forEach(x => s += String.fromCharCode(x));
-
-  return btoa(s)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 function b64Decode(str) {
   str = str.replace(/-/g, '+').replace(/_/g, '/');
-
   while (str.length % 4) str += '=';
-
   const bin = atob(str);
   const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-
   return new TextDecoder().decode(bytes);
 }
 
+// توقيع HMAC بصيغة base64url القياسية
 async function hmacSign(secret, data) {
   const k = await crypto.subtle.importKey(
     'raw',
@@ -282,31 +278,42 @@ async function hmacSign(secret, data) {
     ['sign']
   );
 
-  const sig = await crypto.subtle.sign(
-    'HMAC',
-    k,
-    new TextEncoder().encode(data)
+  const sig = new Uint8Array(
+    await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(data))
   );
 
-  return b64Encode(
-    String.fromCharCode(...new Uint8Array(sig))
+  let s = '';
+  sig.forEach(x => s += String.fromCharCode(x));
+
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+// التوقيع القديم (قبل التحديث) - عشان التوكنات الموجودة عند المستخدمين ما تتلغى
+async function hmacSignLegacy(secret, data) {
+  const k = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
   );
+
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(data));
+
+  return b64Encode(String.fromCharCode(...new Uint8Array(sig)));
 }
 
 async function createToken(env, user) {
   const secret = env.JWT_SECRET;
 
-  if (!secret) {
-    throw new Error('JWT_SECRET غير مضبوط');
-  }
+  if (!secret) throw new Error('JWT_SECRET غير مضبوط');
 
-  const h = b64Encode(JSON.stringify({
-    alg: 'HS256',
-    typ: 'JWT'
-  }));
+  const h = b64Encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
 
   const b = b64Encode(JSON.stringify({
-    ...user,
+    email: user.email,
+    name: user.name || '',
+    pic: user.pic || user.picture || '',
     exp: Date.now() + 7 * 24 * 3600 * 1000
   }));
 
@@ -318,28 +325,28 @@ async function createToken(env, user) {
 async function verifyToken(req, env) {
   try {
     const auth = req.headers.get('Authorization') || '';
-    const token = auth.replace(/^Bearer\s+/i, '');
+    const token = auth.replace(/^Bearer\s+/i, '').trim();
 
-    if (!token) return null;
+    if (!token || token === 'null' || token === 'undefined') return null;
 
     const p = token.split('.');
 
     if (p.length !== 3) return null;
-
     if (!env.JWT_SECRET) return null;
 
-    const expected = await hmacSign(
-      env.JWT_SECRET,
-      p[0] + '.' + p[1]
-    );
+    const data = p[0] + '.' + p[1];
 
-    if (expected !== p[2]) return null;
+    const expected = await hmacSign(env.JWT_SECRET, data);
+
+    if (expected !== p[2]) {
+      const legacy = await hmacSignLegacy(env.JWT_SECRET, data);
+      if (legacy !== p[2]) return null;
+    }
 
     const payload = JSON.parse(b64Decode(p[1]));
 
-    if (payload.exp && payload.exp < Date.now()) {
-      return null;
-    }
+    if (payload.exp && payload.exp < Date.now()) return null;
+    if (!payload.email) return null;
 
     return payload;
 
@@ -354,36 +361,32 @@ async function verifyToken(req, env) {
 
 function getDeviceId(request) {
   const headerId = request.headers.get('X-Device-Id');
-
   const url = new URL(request.url);
   const queryId = url.searchParams.get('deviceId');
 
   const id = String(headerId || queryId || '').trim();
 
   if (!id || id.length > 200) return null;
-
   if (!/^[a-zA-Z0-9._:-]+$/.test(id)) return null;
 
   return id;
 }
 
+// الحساب المسجل أولاً، عشان الإعلانات والرصيد يمشوا مع الحساب في أي جهاز
 function getIdentity(request, user) {
-  const deviceId = getDeviceId(request);
-
-  if (deviceId) {
-    return `device:${deviceId}`;
-  }
-
   if (user && user.email) {
     return `user:${String(user.email).toLowerCase()}`;
   }
+
+  const deviceId = getDeviceId(request);
+
+  if (deviceId) return `device:${deviceId}`;
 
   return null;
 }
 
 function parseStoredJSON(value, fallback = null) {
   if (value === null || value === undefined) return fallback;
-
   if (typeof value === 'object') return value;
 
   try {
@@ -393,38 +396,40 @@ function parseStoredJSON(value, fallback = null) {
   }
 }
 
+async function readJSONBody(request) {
+  try {
+    return await request.json();
+  } catch {
+    return {};
+  }
+}
+
 // ======================================================
 // UPSTASH REDIS
 // ======================================================
 
 async function upstashCmd(env, ...parts) {
-  if (
-    !env.UPSTASH_REDIS_REST_URL ||
-    !env.UPSTASH_REDIS_REST_TOKEN
-  ) {
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
     throw new Error('إعدادات Upstash غير مكتملة');
   }
 
   const base = env.UPSTASH_REDIS_REST_URL.replace(/\/+$/, '');
 
-  const url = base + '/' +
-    parts.map(p => encodeURIComponent(String(p))).join('/');
-
-  const res = await fetch(url, {
+  // نرسل الأمر في body عشان القيم الطويلة (JSON الإعلانات) ما تكسر الرابط
+  const res = await fetch(base, {
+    method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + env.UPSTASH_REDIS_REST_TOKEN
-    }
+      Authorization: 'Bearer ' + env.UPSTASH_REDIS_REST_TOKEN,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(parts.map(p => String(p)))
   });
 
-  if (!res.ok) {
-    throw new Error('فشل الاتصال بـ Upstash');
-  }
+  if (!res.ok) throw new Error('فشل الاتصال بـ Upstash');
 
   const data = await res.json();
 
-  if (data.error) {
-    throw new Error(data.error);
-  }
+  if (data.error) throw new Error(data.error);
 
   return data.result;
 }
@@ -438,13 +443,21 @@ async function kvSet(env, key, value) {
 }
 
 async function kvSetNX(env, key, value) {
-  const r = await upstashCmd(env, 'setnx', key, value);
+  const r = await upstashCmd(env, 'set', key, value, 'NX');
+  return r === 'OK';
+}
 
-  return r === 1 || r === '1';
+async function kvSetNXEx(env, key, value, seconds) {
+  const r = await upstashCmd(env, 'set', key, value, 'NX', 'EX', seconds);
+  return r === 'OK';
 }
 
 async function kvDel(env, key) {
   return await upstashCmd(env, 'del', key);
+}
+
+async function kvGetDel(env, key) {
+  return await upstashCmd(env, 'getdel', key);
 }
 
 async function kvIncrBy(env, key, amount) {
@@ -456,31 +469,36 @@ async function kvDecrBy(env, key, amount) {
 }
 
 // ======================================================
-// QUOTA HELPERS
+// DAILY QUOTA (الإعلانات النصية) - تتجدد كل يوم
 // ======================================================
 
 const DAILY_QUOTA = 10;
+const QUOTA_TTL_SECONDS = 2 * 24 * 3600;
+
+function todayKey(env) {
+  try {
+    return new Date().toLocaleDateString('en-CA', {
+      timeZone: env.QUOTA_TIMEZONE || 'Africa/Khartoum'
+    });
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function quotaKey(env, identity) {
+  return `quota:${identity}:${todayKey(env)}`;
+}
 
 async function getQuotaData(env, identity) {
-  if (!identity) {
-    throw new Error('تعذر تحديد هوية الجهاز');
-  }
+  if (!identity) throw new Error('تعذر تحديد هوية الجهاز');
 
-  const key = `quota:${identity}`;
+  const key = quotaKey(env, identity);
 
-  let remaining = await kvGet(env, key);
+  await kvSetNXEx(env, key, DAILY_QUOTA, QUOTA_TTL_SECONDS);
 
-  if (remaining === null || remaining === undefined) {
-    await kvSet(env, key, DAILY_QUOTA);
-    remaining = DAILY_QUOTA;
-  }
+  let remaining = Number(await kvGet(env, key));
 
-  remaining = Number(remaining);
-
-  if (!Number.isFinite(remaining)) {
-    remaining = DAILY_QUOTA;
-    await kvSet(env, key, remaining);
-  }
+  if (!Number.isFinite(remaining)) remaining = DAILY_QUOTA;
 
   remaining = Math.max(0, Math.min(DAILY_QUOTA, remaining));
 
@@ -492,26 +510,69 @@ async function getQuotaData(env, identity) {
 }
 
 async function consumeQuota(env, identity) {
-  if (!identity) {
-    throw new Error('تعذر تحديد هوية الجهاز');
-  }
+  if (!identity) throw new Error('تعذر تحديد هوية الجهاز');
 
-  const key = `quota:${identity}`;
+  const key = quotaKey(env, identity);
 
-  const current = await getQuotaData(env, identity);
+  await kvSetNXEx(env, key, DAILY_QUOTA, QUOTA_TTL_SECONDS);
 
-  if (current.remaining <= 0) {
-    return false;
-  }
+  const result = Number(await kvDecrBy(env, key, 1));
 
-  const result = await kvDecrBy(env, key, 1);
-
-  if (Number(result) < 0) {
-    await kvSet(env, key, 0);
+  if (result < 0) {
+    await kvIncrBy(env, key, 1);
     return false;
   }
 
   return true;
+}
+
+// ======================================================
+// IMAGE CREDITS (رصيد الصور) - مربوط بحساب المستخدم
+// ======================================================
+
+const INITIAL_IMAGE_CREDITS = 1;
+
+function creditsKey(email) {
+  return `credits:${String(email).toLowerCase()}`;
+}
+
+// يرجع رصيد الصور، ويضيف أي مكافآت معلقة من الـ offerwall
+async function getImageCredits(env, email) {
+  const key = creditsKey(email);
+
+  await kvSetNX(env, key, INITIAL_IMAGE_CREDITS);
+
+  const pending = Number(
+    await kvGetDel(env, 'pending:' + String(email).toLowerCase())
+  ) || 0;
+
+  if (pending > 0) {
+    await kvIncrBy(env, key, pending);
+  }
+
+  const credits = Number(await kvGet(env, key));
+
+  return {
+    credits: Number.isFinite(credits) ? Math.max(0, credits) : 0,
+    added: pending
+  };
+}
+
+async function consumeImageCredit(env, email) {
+  const key = creditsKey(email);
+
+  const result = Number(await kvDecrBy(env, key, 1));
+
+  if (result < 0) {
+    await kvIncrBy(env, key, 1);
+    return false;
+  }
+
+  return true;
+}
+
+async function refundImageCredit(env, email) {
+  await kvIncrBy(env, creditsKey(email), 1);
 }
 
 // ======================================================
@@ -541,77 +602,44 @@ let textCounter = 0;
 function pickTextKey(env) {
   const keys = getTextKeys(env);
 
-  if (!keys.length) {
-    throw new Error('لا يوجد أي مفتاح نصي');
-  }
+  if (!keys.length) throw new Error('لا يوجد أي مفتاح نصي');
 
   const i = textCounter % keys.length;
-
   textCounter++;
 
-  return {
-    startIndex: i,
-    keys
-  };
+  return { startIndex: i, keys };
 }
 
 // ======================================================
 // GROQ
 // ======================================================
 
-async function callGroqWithKey(
-  env,
-  key,
-  userPrompt,
-  maxTokens,
-  systemPrompt
-) {
-  const base = (
-    env.GROQ_BASE_URL ||
-    'https://api.groq.com/openai/v1'
-  ).replace(/\/+$/, '');
+async function callGroqWithKey(env, key, userPrompt, maxTokens, systemPrompt) {
+  const base = (env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
 
-  const res = await fetch(
-    `${base}/chat/completions`,
-    {
-      method: 'POST',
+  const res = await fetch(`${base}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: env.GROQ_MODEL || 'qwen/qwen3.8-27b',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.7,
+      max_tokens: maxTokens
+    })
+  });
 
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        model: env.GROQ_MODEL || 'qwen/qwen3.8-27b',
-
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt
-          },
-          {
-            role: 'user',
-            content: userPrompt
-          }
-        ],
-
-        temperature: 0.7,
-        max_tokens: maxTokens
-      })
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error('فشل الاتصال');
-  }
+  if (!res.ok) throw new Error('فشل الاتصال');
 
   const d = await res.json();
-
   const t = d.choices?.[0]?.message?.content;
 
-  if (!t) {
-    throw new Error('استجابة فارغة');
-  }
+  if (!t) throw new Error('استجابة فارغة');
 
   return t;
 }
@@ -620,13 +648,7 @@ async function callGroqWithKey(
 // GOOGLE AI STUDIO
 // ======================================================
 
-async function callGoogleWithKey(
-  env,
-  key,
-  userPrompt,
-  maxTokens,
-  systemPrompt
-) {
+async function callGoogleWithKey(env, key, userPrompt, maxTokens, systemPrompt) {
   const base = (
     env.GOOGLE_STUDIO_BASE_URL ||
     'https://generativelanguage.googleapis.com/v1beta'
@@ -639,30 +661,10 @@ async function callGoogleWithKey(
 
   const res = await fetch(endpoint, {
     method: 'POST',
-
-    headers: {
-      'Content-Type': 'application/json'
-    },
-
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      systemInstruction: {
-        parts: [
-          {
-            text: systemPrompt
-          }
-        ]
-      },
-
-      contents: [
-        {
-          parts: [
-            {
-              text: userPrompt
-            }
-          ]
-        }
-      ],
-
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ parts: [{ text: userPrompt }] }],
       generationConfig: {
         temperature: 1.0,
         topP: 0.95,
@@ -672,12 +674,9 @@ async function callGoogleWithKey(
     })
   });
 
-  if (!res.ok) {
-    throw new Error('فشل الاتصال');
-  }
+  if (!res.ok) throw new Error('فشل الاتصال');
 
   const d = await res.json();
-
   const parts = d.candidates?.[0]?.content?.parts || [];
 
   const t = parts
@@ -686,9 +685,7 @@ async function callGoogleWithKey(
     .join('')
     .trim();
 
-  if (!t) {
-    throw new Error('استجابة فارغة');
-  }
+  if (!t) throw new Error('استجابة فارغة');
 
   return t;
 }
@@ -697,13 +694,7 @@ async function callGoogleWithKey(
 // TEXT KEY ROTATION
 // ======================================================
 
-async function callWithTextRotation(
-  env,
-  picked,
-  userPrompt,
-  maxTokens,
-  systemPrompt
-) {
+async function callWithTextRotation(env, picked, userPrompt, maxTokens, systemPrompt) {
   const { keys, startIndex } = picked;
 
   for (let i = 0; i < keys.length; i++) {
@@ -711,25 +702,12 @@ async function callWithTextRotation(
 
     try {
       if (k.type === 'groq') {
-        return await callGroqWithKey(
-          env,
-          k.key,
-          userPrompt,
-          maxTokens,
-          systemPrompt
-        );
+        return await callGroqWithKey(env, k.key, userPrompt, maxTokens, systemPrompt);
       }
 
       if (k.type === 'google') {
-        return await callGoogleWithKey(
-          env,
-          k.key,
-          userPrompt,
-          maxTokens,
-          systemPrompt
-        );
+        return await callGoogleWithKey(env, k.key, userPrompt, maxTokens, systemPrompt);
       }
-
     } catch (e) {
       continue;
     }
@@ -747,24 +725,16 @@ function cleanAd(raw) {
 
   t = t.replace(/<think>[\s\S]*?<\/think>/gi, '');
 
-  if (t.includes('</think>')) {
-    t = t.split('</think>').pop();
-  }
+  if (t.includes('</think>')) t = t.split('</think>').pop();
 
   t = t.replace(/<think>[\s\S]*$/i, '');
   t = t.replace(/```[a-z]*\n?/gi, '');
   t = t.replace(/```/g, '');
 
-  t = t.replace(/[\u0660-\u0669]/g, d =>
-    String(d.charCodeAt(0) - 0x0660)
-  );
-
-  t = t.replace(/[\u06F0-\u06F9]/g, d =>
-    String(d.charCodeAt(0) - 0x06F0)
-  );
+  t = t.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
+  t = t.replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
 
   t = t.replace(/#\S+/g, '');
-
   t = t.replace(/[\u064B-\u0652\u0670]/g, '');
 
   return t.trim();
@@ -792,18 +762,12 @@ let imageCounter = 0;
 function pickImageKey(env) {
   const keys = getImageKeys(env);
 
-  if (!keys.length) {
-    throw new Error('لا يوجد أي مفتاح صور');
-  }
+  if (!keys.length) throw new Error('لا يوجد أي مفتاح صور');
 
   const i = imageCounter % keys.length;
-
   imageCounter++;
 
-  return {
-    startIndex: i,
-    keys
-  };
+  return { startIndex: i, keys };
 }
 
 // ======================================================
@@ -811,23 +775,14 @@ function pickImageKey(env) {
 // ======================================================
 
 async function getWindpaintAssetUrl(env, key, assetId) {
-  const base = (
-    env.WINDPAINT_BASE_URL ||
-    'https://api.windpaint.ai/v1'
-  ).replace(/\/+$/, '');
+  const base = (env.WINDPAINT_BASE_URL || 'https://api.windpaint.ai/v1').replace(/\/+$/, '');
 
   const res = await fetch(
     `${base}/generation/assets/${encodeURIComponent(assetId)}/url`,
-    {
-      headers: {
-        Authorization: `Bearer ${key}`
-      }
-    }
+    { headers: { Authorization: `Bearer ${key}` } }
   );
 
-  if (!res.ok) {
-    throw new Error('فشل تجديد رابط الصورة');
-  }
+  if (!res.ok) throw new Error('فشل تجديد رابط الصورة');
 
   const data = await res.json();
 
@@ -838,9 +793,7 @@ async function getWindpaintAssetUrl(env, key, assetId) {
     data.data?.asset?.url ||
     null;
 
-  if (!imageUrl) {
-    throw new Error('Windpaint لم يرجع رابط الصورة');
-  }
+  if (!imageUrl) throw new Error('Windpaint لم يرجع رابط الصورة');
 
   return imageUrl;
 }
@@ -850,79 +803,51 @@ async function getWindpaintAssetUrl(env, key, assetId) {
 // ======================================================
 
 async function callWindpaintImage(env, key, p, img) {
-  const base = (
-    env.WINDPAINT_BASE_URL ||
-    'https://api.windpaint.ai/v1'
-  ).replace(/\/+$/, '');
+  const base = (env.WINDPAINT_BASE_URL || 'https://api.windpaint.ai/v1').replace(/\/+$/, '');
 
-  const submitRes = await fetch(
-    `${base}/generation/capabilities/image.generate`,
-    {
-      method: 'POST',
+  const submitRes = await fetch(`${base}/generation/capabilities/image.generate`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      prompt: p,
+      model: env.WINDPAINT_MODEL || 'gpt-image-2.5-flare',
+      num_outputs: 1,
+      output_format: 'png',
+      resolution: '1k',
+      aspect_ratio: '1:1',
+      inputs: img ? { images: [img] } : undefined
+    })
+  });
 
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        prompt: p,
-
-        model: env.WINDPAINT_MODEL || 'gpt-image-2.5-flare',
-
-        num_outputs: 1,
-
-        output_format: 'png',
-
-        resolution: '1k',
-
-        aspect_ratio: '1:1',
-
-        inputs: img ? {
-          images: [img]
-        } : undefined
-      })
-    }
-  );
-
-  if (!submitRes.ok) {
-    throw new Error('فشل توليد الصورة - Windpaint submit');
-  }
+  if (!submitRes.ok) throw new Error('فشل توليد الصورة - Windpaint submit');
 
   const submitData = await submitRes.json();
 
   const statusUrl =
     submitData.status_url ||
     submitData.data?.status_url ||
-    (
-      submitData.request_id
-        ? `${base}/generation/requests/${encodeURIComponent(submitData.request_id)}/status`
-        : null
-    );
+    (submitData.request_id
+      ? `${base}/generation/requests/${encodeURIComponent(submitData.request_id)}/status`
+      : null);
 
-  if (!statusUrl) {
-    throw new Error('فشل توليد الصورة - Windpaint no status_url');
-  }
+  if (!statusUrl) throw new Error('فشل توليد الصورة - Windpaint no status_url');
 
   for (let i = 0; i < 20; i++) {
     await new Promise(r => setTimeout(r, 3000));
 
     const sRes = await fetch(statusUrl, {
-      headers: {
-        Authorization: `Bearer ${key}`
-      }
+      headers: { Authorization: `Bearer ${key}` }
     });
 
     if (!sRes.ok) continue;
 
     const sData = await sRes.json();
-
     const status = sData.status || sData.data?.status;
 
-    if (
-      status === 'completed' ||
-      status === 'succeeded'
-    ) {
+    if (status === 'completed' || status === 'succeeded') {
       const outputs =
         sData.outputs ||
         sData.data?.outputs ||
@@ -935,52 +860,24 @@ async function callWindpaintImage(env, key, p, img) {
       if (!first) return null;
 
       if (typeof first === 'string') {
-        return {
-          imageUrl: first,
-          assetId: null
-        };
+        return { imageUrl: first, assetId: null };
       }
 
-      const assetId =
-        first.id ||
-        first.asset_id ||
-        first.assetId ||
-        null;
+      const assetId = first.id || first.asset_id || first.assetId || null;
 
       if (assetId) {
-        const imageUrl = await getWindpaintAssetUrl(
-          env,
-          key,
-          assetId
-        );
-
-        return {
-          imageUrl,
-          assetId
-        };
+        const imageUrl = await getWindpaintAssetUrl(env, key, assetId);
+        return { imageUrl, assetId };
       }
 
-      const directUrl =
-        first.url ||
-        first.content_url ||
-        first.image_url ||
-        null;
+      const directUrl = first.url || first.content_url || first.image_url || null;
 
-      if (directUrl) {
-        return {
-          imageUrl: directUrl,
-          assetId: null
-        };
-      }
+      if (directUrl) return { imageUrl: directUrl, assetId: null };
 
       return null;
     }
 
-    if (
-      status === 'failed' ||
-      status === 'error' ||
-      status === 'cancelled'
-    ) {
+    if (status === 'failed' || status === 'error' || status === 'cancelled') {
       throw new Error('فشل توليد الصورة - Windpaint failed');
     }
   }
@@ -999,17 +896,8 @@ async function generateKleinImage(env, p, img) {
     const k = keys[(startIndex + i) % keys.length];
 
     try {
-      const result = await callWindpaintImage(
-        env,
-        k.key,
-        p,
-        img
-      );
-
-      if (result && result.imageUrl) {
-        return result;
-      }
-
+      const result = await callWindpaintImage(env, k.key, p, img);
+      if (result && result.imageUrl) return result;
     } catch (e) {
       continue;
     }
@@ -1023,33 +911,13 @@ async function generateKleinImage(env, p, img) {
 // ======================================================
 
 function validateRequiredServer(b) {
-  if (!b.product || !String(b.product).trim()) {
-    return 'الحقل الأول - اسم المنتج - إجباري';
-  }
-
-  if (!b.productFeatures || !String(b.productFeatures).trim()) {
-    return 'الحقل الثاني - وصف / مميزات المنتج - إجباري';
-  }
-
-  if (!b.country || !String(b.country).trim()) {
-    return 'الحقل الثالث - الدولة - إجباري';
-  }
-
-  if (!b.dialect || !String(b.dialect).trim()) {
-    return 'الحقل الرابع - اللهجة - إجباري';
-  }
-
-  if (!b.category || !String(b.category).trim()) {
-    return 'الحقل السادس - التصنيف - إجباري';
-  }
-
-  if (!b.length || !String(b.length).trim()) {
-    return 'الحقل الثاني عشر - طول الإعلان - إجباري';
-  }
-
-  if (!b.shopName || !String(b.shopName).trim()) {
-    return 'الحقل الرابع عشر - اسم المتجر - إجباري';
-  }
+  if (!b.product || !String(b.product).trim()) return 'الحقل الأول - اسم المنتج - إجباري';
+  if (!b.productFeatures || !String(b.productFeatures).trim()) return 'الحقل الثاني - وصف / مميزات المنتج - إجباري';
+  if (!b.country || !String(b.country).trim()) return 'الحقل الثالث - الدولة - إجباري';
+  if (!b.dialect || !String(b.dialect).trim()) return 'الحقل الرابع - اللهجة - إجباري';
+  if (!b.category || !String(b.category).trim()) return 'الحقل السادس - التصنيف - إجباري';
+  if (!b.length || !String(b.length).trim()) return 'الحقل الثاني عشر - طول الإعلان - إجباري';
+  if (!b.shopName || !String(b.shopName).trim()) return 'الحقل الرابع عشر - اسم المتجر - إجباري';
 
   return null;
 }
@@ -1314,14 +1182,7 @@ Return ONLY the improved image prompt.
 `;
 
   try {
-    return await callWithTextRotation(
-      env,
-      picked,
-      p,
-      1200,
-      INSTRUCTION_IMAGE_PROMPT
-    );
-
+    return await callWithTextRotation(env, picked, p, 1200, INSTRUCTION_IMAGE_PROMPT);
   } catch (e) {
     return raw;
   }
@@ -1336,49 +1197,30 @@ async function generate(env, body) {
 
   try {
     adText = await callWithTextRotation(
-      env,
-      pickTextKey(env),
-      buildPrompt1(body),
-      1500,
-      INSTRUCTION_GROQ_QWEN
+      env, pickTextKey(env), buildPrompt1(body), 1500, INSTRUCTION_GROQ_QWEN
     );
-
   } catch (e) {
     adText = await callWithTextRotation(
-      env,
-      pickTextKey(env),
-      buildPrompt1(body),
-      1500,
-      INSTRUCTION_GOOGLE_GEMMA
+      env, pickTextKey(env), buildPrompt1(body), 1500, INSTRUCTION_GOOGLE_GEMMA
     );
   }
 
   adText = cleanAd(adText);
 
-  const cutWords = [
-    'Image Description',
-    'وصف الصورة',
-    'Image Prompt',
-    'Description:'
-  ];
+  const cutWords = ['Image Description', 'وصف الصورة', 'Image Prompt', 'Description:'];
 
   for (const w of cutWords) {
-    if (adText.includes(w)) {
-      adText = adText.split(w)[0].trim();
-    }
+    if (adText.includes(w)) adText = adText.split(w)[0].trim();
   }
+
+  if (!adText) throw new Error('لم يتم توليد إعلان');
 
   let imagePrompt = '';
 
   try {
     imagePrompt = await callWithTextRotation(
-      env,
-      pickTextKey(env),
-      buildPrompt2(body, adText),
-      1200,
-      INSTRUCTION_IMAGE_PROMPT
+      env, pickTextKey(env), buildPrompt2(body, adText), 1200, INSTRUCTION_IMAGE_PROMPT
     );
-
   } catch (e) {
     imagePrompt = `
 Create a professional commercial advertising poster for ${body.product}.
@@ -1395,9 +1237,134 @@ The design must look like a premium Meta/Instagram stop-scroll poster.
 
   return {
     adText: adText.trim(),
-    imagePrompt: imagePrompt.trim(),
+    imagePrompt: cleanAd(imagePrompt).trim() || imagePrompt.trim(),
     date: Date.now()
   };
+}
+
+// ======================================================
+// ADS STORAGE
+// ======================================================
+
+const MAX_ADS = 100;
+
+function adsKey(identity) {
+  return `ads:${identity}`;
+}
+
+async function loadAdsList(env, identity) {
+  const stored = await kvGet(env, adsKey(identity));
+  const ads = parseStoredJSON(stored, []);
+  return Array.isArray(ads) ? ads : [];
+}
+
+async function saveAdsList(env, identity, list) {
+  await kvSet(env, adsKey(identity), JSON.stringify(list.slice(0, MAX_ADS)));
+}
+
+// نفس الشكل اللي بيستخدمه app.js
+function normalizeAdForStorage(body, existing = {}) {
+  const payload = (body.payload && typeof body.payload === 'object')
+    ? body.payload
+    : (existing.payload || {});
+
+  const generatedImage =
+    body.generatedImage ||
+    body.imageUrl ||
+    payload.generatedImage ||
+    existing.generatedImage ||
+    '';
+
+  const assetId =
+    body.assetId ||
+    payload.assetId ||
+    existing.assetId ||
+    '';
+
+  const imagePrompt =
+    body.imagePrompt ||
+    payload.imagePrompt ||
+    existing.imagePrompt ||
+    '';
+
+  const adText =
+    body.adText ||
+    body.text ||
+    existing.adText ||
+    '';
+
+  return {
+    id: String(body.id || existing.id || ('ad-' + Date.now())),
+    product: body.product || payload.product || existing.product || '',
+    date: Number(body.date || existing.date || Date.now()),
+    adText,
+    text: adText,
+    imagePrompt,
+    assetId,
+    generatedImage,
+    payload: {
+      ...payload,
+      generatedImage,
+      assetId,
+      imagePrompt
+    }
+  };
+}
+
+// نقل إعلانات الجهاز القديمة لحساب المستخدم أول مرة
+async function migrateDeviceAds(env, request, user) {
+  if (!user || !user.email) return;
+
+  const deviceId = getDeviceId(request);
+  if (!deviceId) return;
+
+  const deviceIdentity = `device:${deviceId}`;
+  const deviceAds = await loadAdsList(env, deviceIdentity);
+
+  if (!deviceAds.length) return;
+
+  const userIdentity = getIdentity(request, user);
+  const userAds = await loadAdsList(env, userIdentity);
+
+  const ids = new Set(userAds.map(a => String(a.id)));
+  const merged = [...userAds];
+
+  for (const a of deviceAds) {
+    if (!ids.has(String(a.id))) merged.push(normalizeAdForStorage(a));
+  }
+
+  merged.sort((a, b) => (b.date || 0) - (a.date || 0));
+
+  await saveAdsList(env, userIdentity, merged);
+  await kvDel(env, adsKey(deviceIdentity));
+}
+
+// ======================================================
+// IMAGE PROXY SAFETY
+// ======================================================
+
+function isAllowedProxyUrl(env, parsed) {
+  if (!['https:', 'http:'].includes(parsed.protocol)) return false;
+
+  const host = parsed.hostname.toLowerCase();
+
+  if (
+    host === 'localhost' ||
+    host.endsWith('.local') ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
+    host.includes(':')
+  ) {
+    return false;
+  }
+
+  const allow = String(env.IMAGE_PROXY_HOSTS || '')
+    .split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (!allow.length) return true;
+
+  return allow.some(h => host === h || host.endsWith('.' + h));
 }
 
 // ======================================================
@@ -1415,84 +1382,60 @@ export default {
     };
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, {
-        headers: cors
-      });
+      return new Response(null, { headers: cors });
     }
 
-    const json = (obj, s = 200) => {
-      return Response.json(obj, {
-        status: s,
-        headers: cors
-      });
-    };
+    const json = (obj, s = 200) => Response.json(obj, { status: s, headers: cors });
 
     if (!url.pathname.startsWith('/api/')) {
-      return new Response('غير موجود', {
-        status: 404,
-        headers: cors
-      });
+      return new Response('غير موجود', { status: 404, headers: cors });
     }
 
     // ==================================================
     // CONFIG
     // ==================================================
 
-    if (
-      url.pathname === '/api/config' &&
-      request.method === 'GET'
-    ) {
-      return json({
-        googleClientId: env.GOOGLE_CLIENT_ID || ''
-      });
+    if (url.pathname === '/api/config' && request.method === 'GET') {
+      return json({ googleClientId: env.GOOGLE_CLIENT_ID || '' });
     }
 
     // ==================================================
     // GOOGLE AUTH
     // ==================================================
 
-    if (
-      url.pathname === '/api/auth/google' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/auth/google' && request.method === 'POST') {
       try {
-        const { credential } = await request.json();
+        const { credential } = await readJSONBody(request);
 
         if (!credential) {
-          return json({
-            error: 'بيانات تسجيل الدخول غير مكتملة'
-          }, 400);
+          return json({ error: 'بيانات تسجيل الدخول غير مكتملة' }, 400);
         }
 
         const v = await fetch(
           `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
         );
 
-        if (!v.ok) {
-          return json({
-            error: 'فشل التحقق من حساب Google'
-          }, 401);
-        }
+        if (!v.ok) return json({ error: 'فشل التحقق من حساب Google' }, 401);
 
         const payload = await v.json();
 
         if (
           !payload.email ||
-          (
-            env.GOOGLE_CLIENT_ID &&
-            payload.aud !== env.GOOGLE_CLIENT_ID
-          )
+          (env.GOOGLE_CLIENT_ID && payload.aud !== env.GOOGLE_CLIENT_ID)
         ) {
-          return json({
-            error: 'فشل التحقق من حساب Google'
-          }, 401);
+          return json({ error: 'فشل التحقق من حساب Google' }, 401);
         }
 
+        const email = String(payload.email).toLowerCase();
+
+        // لو المستخدم عدّل اسمه أو صورته قبل كدا، نرجع النسخة المحفوظة
+        const savedProfile = parseStoredJSON(await kvGet(env, `profile:${email}`), null);
+
         const user = {
-          email: payload.email,
-          name: payload.name || '',
-          picture: payload.picture || '',
-          pic: payload.picture || ''
+          email,
+          name: (savedProfile && savedProfile.name) || payload.name || '',
+          picture: (savedProfile && savedProfile.pic) || payload.picture || '',
+          pic: (savedProfile && savedProfile.pic) || payload.picture || ''
         };
 
         const token = await createToken(env, user);
@@ -1500,24 +1443,25 @@ export default {
         const deviceId = getDeviceId(request);
 
         if (deviceId) {
-          await kvSet(
-            env,
-            `device:${deviceId}`,
-            JSON.stringify(user)
-          );
+          await kvSet(env, `device:${deviceId}`, JSON.stringify({
+            email: user.email,
+            name: user.name,
+            pic: user.pic,
+            picture: user.pic
+          }));
         }
 
-        return json({
-          token,
-          user
-        });
+        try {
+          await migrateDeviceAds(env, request, user);
+        } catch (e) {
+          console.error('[auth/google migrate]', e.message);
+        }
+
+        return json({ token, user });
 
       } catch (e) {
         console.error('[auth/google]', e.message);
-
-        return json({
-          error: 'فشل التحقق من حساب Google'
-        }, 401);
+        return json({ error: 'فشل التحقق من حساب Google' }, 401);
       }
     }
 
@@ -1525,24 +1469,21 @@ export default {
     // CURRENT USER
     // ==================================================
 
-    if (
-      url.pathname === '/api/me' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/me' && request.method === 'GET') {
       const u = await verifyToken(request, env);
 
-      if (!u) {
-        return json({
-          error: 'يرجى تسجيل الدخول'
-        }, 401);
-      }
+      if (!u) return json({ error: 'يرجى تسجيل الدخول' }, 401);
+
+      const saved = parseStoredJSON(await kvGet(env, `profile:${u.email}`), null);
+
+      const pic = (saved && saved.pic) || u.pic || u.picture || '';
 
       return json({
         user: {
           email: u.email,
-          name: u.name,
-          pic: u.pic || u.picture || '',
-          picture: u.pic || u.picture || ''
+          name: (saved && saved.name) || u.name,
+          pic,
+          picture: pic
         }
       });
     }
@@ -1551,98 +1492,106 @@ export default {
     // UPDATE USER
     // ==================================================
 
-    if (
-      url.pathname === '/api/me/update' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/me/update' && request.method === 'POST') {
       const u = await verifyToken(request, env);
 
-      if (!u) {
-        return json({
-          error: 'يرجى تسجيل الدخول'
-        }, 401);
-      }
+      if (!u) return json({ error: 'يرجى تسجيل الدخول' }, 401);
 
-      const b = await request.json();
+      const b = await readJSONBody(request);
+
+      let pic = b.pic || b.picture || u.pic || '';
+
+      // صورة data:image كبيرة جداً ما نحفظها في التوكن
+      if (pic.startsWith('data:image') && pic.length > 200000) {
+        pic = u.pic || '';
+      }
 
       const updated = {
         email: u.email,
-        name: (b.name || '').trim() || u.name,
-        pic: b.pic || b.picture || u.pic || '',
-        picture: b.pic || b.picture || u.pic || ''
+        name: String(b.name || '').trim() || u.name,
+        pic,
+        picture: pic
       };
 
-      const token = await createToken(env, updated);
+      await kvSet(env, `profile:${u.email}`, JSON.stringify({
+        name: updated.name,
+        pic: updated.pic,
+        updatedAt: Date.now()
+      }));
+
+      // التوكن ما بيحمل الصورة لو كانت data:image عشان ما يكبر
+      const token = await createToken(env, {
+        ...updated,
+        pic: pic.startsWith('data:image') ? '' : pic
+      });
 
       const deviceId = getDeviceId(request);
 
       if (deviceId) {
-        await kvSet(
-          env,
-          `device:${deviceId}`,
-          JSON.stringify(updated)
-        );
+        await kvSet(env, `device:${deviceId}`, JSON.stringify(updated));
       }
 
-      return json({
-        user: updated,
-        token
-      });
+      return json({ user: updated, token });
     }
 
     // ==================================================
     // AUTO LOGIN
     // ==================================================
 
-    if (
-      url.pathname === '/api/auto-login' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/auto-login' && request.method === 'GET') {
       try {
         const deviceId = getDeviceId(request);
 
-        if (!deviceId) {
-          return json({
-            user: null,
-            token: null
-          });
-        }
+        if (!deviceId) return json({ user: null, token: null });
 
-        const saved = await kvGet(
-          env,
-          `device:${deviceId}`
-        );
+        const saved = await kvGet(env, `device:${deviceId}`);
 
-        if (!saved) {
-          return json({
-            user: null,
-            token: null
-          });
-        }
+        if (!saved) return json({ user: null, token: null });
 
         const user = parseStoredJSON(saved, null);
 
-        if (!user || !user.email) {
-          return json({
-            user: null,
-            token: null
-          });
-        }
+        if (!user || !user.email) return json({ user: null, token: null });
 
-        const token = await createToken(env, user);
+        const profile = parseStoredJSON(await kvGet(env, `profile:${user.email}`), null);
 
-        return json({
-          user,
-          token
+        const pic = (profile && profile.pic) || user.pic || user.picture || '';
+
+        const finalUser = {
+          email: user.email,
+          name: (profile && profile.name) || user.name || '',
+          pic,
+          picture: pic
+        };
+
+        const token = await createToken(env, {
+          ...finalUser,
+          pic: pic.startsWith('data:image') ? '' : pic
         });
+
+        return json({ user: finalUser, token });
 
       } catch (e) {
         console.error('[auto-login]', e.message);
+        return json({ user: null, token: null });
+      }
+    }
 
-        return json({
-          user: null,
-          token: null
-        });
+    // ==================================================
+    // IMAGE CREDITS
+    // ==================================================
+
+    if (url.pathname === '/api/credits' && request.method === 'GET') {
+      const user = await verifyToken(request, env);
+
+      if (!user) {
+        return json({ credits: 0, added: 0, loggedIn: false });
+      }
+
+      try {
+        const c = await getImageCredits(env, user.email);
+        return json({ ...c, loggedIn: true });
+      } catch (e) {
+        return json({ error: 'تعذر جلب رصيد الصور' }, 500);
       }
     }
 
@@ -1650,17 +1599,10 @@ export default {
     // OFFERWALL URL
     // ==================================================
 
-    if (
-      url.pathname === '/api/offerwall/url' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/offerwall/url' && request.method === 'GET') {
       const user = await verifyToken(request, env);
 
-      if (!user) {
-        return json({
-          error: 'يرجى تسجيل الدخول'
-        }, 401);
-      }
+      if (!user) return json({ error: 'يرجى تسجيل الدخول' }, 401);
 
       const wallUrl =
         `${env.ADSWED_WALL_URL || 'https://offers.adswedmedia.com/wall'}` +
@@ -1677,33 +1619,26 @@ export default {
     // IMAGE PROXY
     // ==================================================
 
-    if (
-      url.pathname === '/api/image-proxy' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/image-proxy' && request.method === 'GET') {
       const imgUrl = url.searchParams.get('url');
 
-      if (!imgUrl) {
-        return json({
-          error: 'مافي رابط'
-        }, 400);
-      }
+      if (!imgUrl) return json({ error: 'مافي رابط' }, 400);
 
       try {
         const parsed = new URL(imgUrl);
 
-        if (!['https:', 'http:'].includes(parsed.protocol)) {
-          return json({
-            error: 'رابط الصورة غير صالح'
-          }, 400);
+        if (!isAllowedProxyUrl(env, parsed)) {
+          return json({ error: 'رابط الصورة غير صالح' }, 400);
         }
 
         const r = await fetch(parsed.toString());
 
-        if (!r.ok) {
-          return json({
-            error: 'فشل تحميل الصورة'
-          }, 500);
+        if (!r.ok) return json({ error: 'فشل تحميل الصورة' }, 500);
+
+        const type = r.headers.get('Content-Type') || '';
+
+        if (type && !type.startsWith('image/') && !type.startsWith('application/octet-stream')) {
+          return json({ error: 'الرابط ليس صورة' }, 400);
         }
 
         const buf = await r.arrayBuffer();
@@ -1711,15 +1646,13 @@ export default {
         return new Response(buf, {
           headers: {
             ...cors,
-            'Content-Type': r.headers.get('Content-Type') || 'image/png',
+            'Content-Type': type || 'image/png',
             'Cache-Control': 'public, max-age=86400'
           }
         });
 
       } catch (e) {
-        return json({
-          error: 'فشل تحميل الصورة'
-        }, 500);
+        return json({ error: 'فشل تحميل الصورة' }, 500);
       }
     }
 
@@ -1743,62 +1676,36 @@ export default {
         url.searchParams.get('txid') ||
         url.searchParams.get('click_id');
 
-      const amount =
-        parseInt(
-          url.searchParams.get('amount') ||
-          url.searchParams.get('reward') ||
-          '10'
-        ) || 10;
+      const amount = parseInt(
+        url.searchParams.get('amount') ||
+        url.searchParams.get('reward') ||
+        '10'
+      ) || 10;
 
       if (!env.ADSWED_POSTBACK_SECRET) {
-        return json({
-          ok: false,
-          error: 'Postback Secret غير مضبوط في السيرفر'
-        }, 500);
+        return json({ ok: false, error: 'Postback Secret غير مضبوط في السيرفر' }, 500);
       }
 
       if (secret !== env.ADSWED_POSTBACK_SECRET) {
-        return json({
-          ok: false,
-          error: 'secret غلط'
-        }, 403);
+        return json({ ok: false, error: 'secret غلط' }, 403);
       }
 
-      if (!user_id) {
-        return json({
-          ok: false,
-          error: 'مافي user_id'
-        }, 400);
-      }
+      if (!user_id) return json({ ok: false, error: 'مافي user_id' }, 400);
 
       if (txid) {
-        const isNew = await kvSetNX(
-          env,
-          'tx:' + txid,
-          user_id
-        );
+        const isNew = await kvSetNX(env, 'tx:' + txid, user_id);
 
         if (!isNew) {
-          return json({
-            ok: true,
-            duplicate: true,
-            message: 'تمت إضافته من قبل'
-          });
+          return json({ ok: true, duplicate: true, message: 'تمت إضافته من قبل' });
         }
       }
 
       if (amount > 0) {
-        await kvIncrBy(
-          env,
-          'pending:' + user_id.toLowerCase(),
-          amount
-        );
+        // بتتحول لرصيد صور أول ما المستخدم يفتح الموقع (/api/credits)
+        await kvIncrBy(env, 'pending:' + user_id.toLowerCase(), amount);
       }
 
-      return json({
-        ok: true,
-        pendingAdded: amount
-      });
+      return json({ ok: true, pendingAdded: amount });
     }
 
     // ==================================================
@@ -1806,27 +1713,17 @@ export default {
     // ==================================================
 
     if (url.pathname === '/api/offerwall/callback') {
-      return json({
-        ok: true,
-        message: 'استخدم /api/adswed-postback'
-      });
+      return json({ ok: true, message: 'استخدم /api/adswed-postback' });
     }
 
     // ==================================================
     // IMAGE URL REFRESH
     // ==================================================
 
-    if (
-      url.pathname === '/api/image-url' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/image-url' && request.method === 'GET') {
       const assetId = url.searchParams.get('id');
 
-      if (!assetId) {
-        return json({
-          error: 'معرف الصورة مطلوب'
-        }, 400);
-      }
+      if (!assetId) return json({ error: 'معرف الصورة مطلوب' }, 400);
 
       try {
         const { keys, startIndex } = pickImageKey(env);
@@ -1835,90 +1732,75 @@ export default {
           const k = keys[(startIndex + i) % keys.length];
 
           try {
-            const imageUrl = await getWindpaintAssetUrl(
-              env,
-              k.key,
-              assetId
-            );
-
-            return json({
-              imageUrl
-            });
-
+            const imageUrl = await getWindpaintAssetUrl(env, k.key, assetId);
+            return json({ imageUrl });
           } catch (e) {
             continue;
           }
         }
 
-        return json({
-          error: 'تعذر تجديد رابط الصورة'
-        }, 500);
+        return json({ error: 'تعذر تجديد رابط الصورة' }, 500);
 
       } catch (e) {
-        return json({
-          error: 'تعذر تجديد رابط الصورة'
-        }, 500);
+        return json({ error: 'تعذر تجديد رابط الصورة' }, 500);
       }
     }
 
     // ==================================================
-    // PROFESSIONAL IMAGE GENERATION
+    // PROFESSIONAL IMAGE GENERATION (يخصم من رصيد الصور)
     // ==================================================
 
-    if (
-      url.pathname === '/api/generate-image' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/generate-image' && request.method === 'POST') {
       const user = await verifyToken(request, env);
 
-      if (!user) {
-        return json({
-          error: 'يرجى تسجيل الدخول أولاً'
-        }, 401);
-      }
+      if (!user) return json({ error: 'يرجى تسجيل الدخول أولاً' }, 401);
 
-      const identity = getIdentity(request, user);
-
-      if (!identity) {
-        return json({
-          error: 'تعذر تحديد هوية الجهاز'
-        }, 400);
-      }
+      let charged = false;
 
       try {
-        const quota = await getQuotaData(env, identity);
+        const { credits } = await getImageCredits(env, user.email);
 
-        if (quota.remaining <= 0) {
+        if (credits <= 0) {
           return json({
-            error: 'لقد استنفدت رصيدك المتاح',
-            ...quota
-          }, 429);
+            error: 'رصيد الصور انتهى - أنجز مهمة واحصل على صور مجاناً',
+            credits: 0,
+            needCredits: true
+          }, 402);
         }
 
-        const body = await request.json();
+        // نخصم قبل التوليد عشان ما يحصل توليد مزدوج بنفس الرصيد، ونرجعه لو فشل
+        charged = await consumeImageCredit(env, user.email);
 
-        let imagePrompt = body.imagePrompt || '';
+        if (!charged) {
+          return json({
+            error: 'رصيد الصور انتهى',
+            credits: 0,
+            needCredits: true
+          }, 402);
+        }
 
-        let product = body.product || 'إعلان';
+        const body = await readJSONBody(request);
 
-        let productImageUrl =
+        const payload = (body.payload && typeof body.payload === 'object')
+          ? body.payload
+          : body;
+
+        let imagePrompt = body.imagePrompt || payload.imagePrompt || '';
+
+        const product = body.product || payload.product || 'إعلان';
+
+        const productImageUrl =
           body.productImageUrl ||
           body.productImage ||
           body.imageUrl ||
           null;
 
-        let mode = body.mode || 'auto';
+        const mode = body.mode || 'auto';
 
-        let payload = body.payload || body || {};
-
-        let adText =
-          body.adText ||
-          payload.adText ||
-          '';
+        const adText = body.adText || payload.adText || '';
 
         if (!imagePrompt) {
-          imagePrompt =
-            `Professional advertising poster for ${product}.`;
+          imagePrompt = `Professional advertising poster for ${product}.`;
         }
 
         let promptForGemma = imagePrompt;
@@ -1931,60 +1813,80 @@ export default {
             ' Create a creative conceptual advertising poster scene. The product must be the main visual focus.';
         }
 
-        const enhanced = await enhanceImagePromptOnly(
-          env,
-          promptForGemma,
-          {
-            adText: adText,
-            product: product,
-            category: payload.category || '',
-            productFeatures: payload.productFeatures || '',
-            price: payload.price || '',
-            offer: payload.offer || '',
-            delivery: payload.delivery || '',
-            dialect: payload.dialect || '',
-            tone: payload.tone || '',
-            city: payload.city || '',
-            whatsapp: payload.whatsapp || '',
-            shopName: payload.shopName || '',
-            pageLink: payload.pageLink || payload.serviceLink || '',
-            audience: payload.audience || '',
-            country: payload.country || ''
-          }
-        );
+        const enhanced = await enhanceImagePromptOnly(env, promptForGemma, {
+          adText,
+          product,
+          category: payload.category || '',
+          productFeatures: payload.productFeatures || '',
+          price: payload.price || '',
+          offer: payload.offer || '',
+          delivery: payload.delivery || '',
+          dialect: payload.dialect || '',
+          tone: payload.tone || '',
+          city: payload.city || '',
+          whatsapp: payload.whatsapp || '',
+          shopName: payload.shopName || '',
+          pageLink: payload.pageLink || payload.serviceLink || '',
+          audience: payload.audience || '',
+          country: payload.country || ''
+        });
 
-        const imageResult = await generateKleinImage(
-          env,
-          enhanced,
-          productImageUrl
-        );
+        const imageResult = await generateKleinImage(env, enhanced, productImageUrl);
 
         if (!imageResult || !imageResult.imageUrl) {
-          return json({
-            error: 'فشل توليد الصورة، يرجى المحاولة مرة أخرى'
-          }, 500);
+          throw new Error('فشل توليد الصورة، يرجى المحاولة مرة أخرى');
         }
 
-        const consumed = await consumeQuota(env, identity);
+        charged = false;
 
-        if (!consumed) {
-          return json({
-            error: 'لقد استنفدت رصيدك المتاح'
-          }, 429);
+        // تحديث الإعلان المحفوظ في السيرفر لو أرسل التطبيق معرّفه
+        const adId = body.adId || body.id || null;
+
+        if (adId) {
+          try {
+            const identity = getIdentity(request, user);
+            const list = await loadAdsList(env, identity);
+            const idx = list.findIndex(a => String(a.id) === String(adId));
+
+            if (idx !== -1) {
+              list[idx] = normalizeAdForStorage({
+                ...list[idx],
+                generatedImage: imageResult.imageUrl,
+                assetId: imageResult.assetId || '',
+                payload: {
+                  ...(list[idx].payload || {}),
+                  generatedImage: imageResult.imageUrl,
+                  assetId: imageResult.assetId || ''
+                }
+              }, list[idx]);
+
+              await saveAdsList(env, identity, list);
+            }
+          } catch (e) {
+            console.error('[generate-image save]', e.message);
+          }
         }
+
+        const after = await getImageCredits(env, user.email);
 
         return json({
           success: true,
           imageUrl: imageResult.imageUrl,
-          assetId: imageResult.assetId
+          generatedImage: imageResult.imageUrl,
+          assetId: imageResult.assetId,
+          credits: after.credits
         });
 
       } catch (e) {
         console.error('[generate-image]', e.message);
 
-        return json({
-          error: 'فشل توليد الصورة: ' + (e.message || '')
-        }, 500);
+        if (charged) {
+          try {
+            await refundImageCredit(env, user.email);
+          } catch {}
+        }
+
+        return json({ error: 'فشل توليد الصورة: ' + (e.message || '') }, 500);
       }
     }
 
@@ -1992,29 +1894,19 @@ export default {
     // QUOTA
     // ==================================================
 
-    if (
-      url.pathname === '/api/quota' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/quota' && request.method === 'GET') {
       try {
         const user = await verifyToken(request, env);
-
         const identity = getIdentity(request, user);
 
-        if (!identity) {
-          return json({
-            error: 'تعذر تحديد هوية الجهاز'
-          }, 400);
-        }
+        if (!identity) return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
 
         const quota = await getQuotaData(env, identity);
 
         return json(quota);
 
       } catch (e) {
-        return json({
-          error: 'تعذر جلب الرصيد'
-        }, 500);
+        return json({ error: 'تعذر جلب الرصيد' }, 500);
       }
     }
 
@@ -2022,98 +1914,114 @@ export default {
     // ADS GET
     // ==================================================
 
-    if (
-      url.pathname === '/api/ads' &&
-      request.method === 'GET'
-    ) {
+    if (url.pathname === '/api/ads' && request.method === 'GET') {
       try {
         const user = await verifyToken(request, env);
-
         const identity = getIdentity(request, user);
 
-        if (!identity) {
-          return json({
-            error: 'تعذر تحديد هوية الجهاز'
-          }, 400);
+        if (!identity) return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
+
+        if (user) {
+          try {
+            await migrateDeviceAds(env, request, user);
+          } catch (e) {
+            console.error('[ads migrate]', e.message);
+          }
         }
 
-        const stored = await kvGet(
-          env,
-          `ads:${identity}`
-        );
+        const ads = await loadAdsList(env, identity);
 
-        const ads = parseStoredJSON(stored, []);
-
-        return json({
-          ads: Array.isArray(ads) ? ads : []
-        });
+        return json({ ads: ads.map(a => normalizeAdForStorage(a)) });
 
       } catch (e) {
-        return json({
-          error: 'تعذر تحميل الإعلانات'
-        }, 500);
+        return json({ error: 'تعذر تحميل الإعلانات' }, 500);
       }
     }
 
     // ==================================================
-    // ADS POST
+    // ADS POST (حفظ إعلان جديد أو استبدال إعلان بنفس المعرف)
     // ==================================================
 
-    if (
-      url.pathname === '/api/ads' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/ads' && request.method === 'POST') {
       try {
         const user = await verifyToken(request, env);
-
         const identity = getIdentity(request, user);
 
-        if (!identity) {
-          return json({
-            error: 'تعذر تحديد هوية الجهاز'
-          }, 400);
+        if (!identity) return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
+
+        const body = await readJSONBody(request);
+        const list = await loadAdsList(env, identity);
+
+        const idx = body.id
+          ? list.findIndex(a => String(a.id) === String(body.id))
+          : -1;
+
+        const ad = normalizeAdForStorage(body, idx !== -1 ? list[idx] : {});
+
+        if (idx !== -1) {
+          list[idx] = ad;
+        } else {
+          list.unshift(ad);
         }
 
-        const body = await request.json();
+        await saveAdsList(env, identity, list);
 
-        const stored = await kvGet(
-          env,
-          `ads:${identity}`
-        );
-
-        const ads = parseStoredJSON(stored, []);
-
-        const list = Array.isArray(ads) ? ads : [];
-
-        const ad = {
-          id: Date.now(),
-          adText: body.adText || '',
-          imageUrl: body.imageUrl || '',
-          assetId: body.assetId || null,
-          product: body.product || '',
-          imagePrompt: body.imagePrompt || '',
-          date: Date.now()
-        };
-
-        list.unshift(ad);
-
-        await kvSet(
-          env,
-          `ads:${identity}`,
-          JSON.stringify(list)
-        );
-
-        return json({
-          ok: true,
-          ad
-        });
+        return json({ ok: true, ad });
 
       } catch (e) {
         console.error('[ads POST]', e.message);
+        return json({ error: 'تعذر حفظ الإعلان' }, 500);
+      }
+    }
 
-        return json({
-          error: 'تعذر حفظ الإعلان'
-        }, 500);
+    // ==================================================
+    // ADS UPDATE (تعديل يدوي / تعديل ذكي / صورة جديدة)
+    // ==================================================
+
+    if (url.pathname === '/api/ads/update' && request.method === 'POST') {
+      try {
+        const user = await verifyToken(request, env);
+        const identity = getIdentity(request, user);
+
+        if (!identity) return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
+
+        const body = await readJSONBody(request);
+
+        if (body.id === undefined || body.id === null || body.id === '') {
+          return json({ error: 'معرف الإعلان مطلوب' }, 400);
+        }
+
+        const list = await loadAdsList(env, identity);
+        const idx = list.findIndex(a => String(a.id) === String(body.id));
+
+        if (idx === -1) {
+          // الإعلان ما وصل السيرفر قبل كدا - نحفظه كجديد
+          const ad = normalizeAdForStorage(body);
+          list.unshift(ad);
+          await saveAdsList(env, identity, list);
+          return json({ ok: true, ad, created: true });
+        }
+
+        const existing = list[idx];
+
+        const merged = normalizeAdForStorage({
+          ...existing,
+          ...body,
+          payload: {
+            ...(existing.payload || {}),
+            ...((body.payload && typeof body.payload === 'object') ? body.payload : {})
+          }
+        }, existing);
+
+        list[idx] = merged;
+
+        await saveAdsList(env, identity, list);
+
+        return json({ ok: true, ad: merged });
+
+      } catch (e) {
+        console.error('[ads UPDATE]', e.message);
+        return json({ error: 'تعذر تحديث الإعلان' }, 500);
       }
     }
 
@@ -2121,58 +2029,31 @@ export default {
     // ADS DELETE
     // ==================================================
 
-    if (
-      url.pathname === '/api/ads/delete' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/ads/delete' && request.method === 'POST') {
       try {
         const user = await verifyToken(request, env);
-
         const identity = getIdentity(request, user);
 
-        if (!identity) {
-          return json({
-            error: 'تعذر تحديد هوية الجهاز'
-          }, 400);
-        }
+        if (!identity) return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
 
-        const body = await request.json();
+        const body = await readJSONBody(request);
 
-        if (body.id === undefined || body.id === null) {
-          return json({
-            error: 'معرف الإعلان مطلوب'
-          }, 400);
-        }
+        const ids = Array.isArray(body.ids)
+          ? body.ids.map(String)
+          : (body.id !== undefined && body.id !== null ? [String(body.id)] : []);
 
-        const stored = await kvGet(
-          env,
-          `ads:${identity}`
-        );
+        if (!ids.length) return json({ error: 'معرف الإعلان مطلوب' }, 400);
 
-        const ads = parseStoredJSON(stored, []);
+        const list = await loadAdsList(env, identity);
+        const filtered = list.filter(ad => !ids.includes(String(ad.id)));
 
-        const list = Array.isArray(ads) ? ads : [];
+        await saveAdsList(env, identity, filtered);
 
-        const filtered = list.filter(
-          ad => String(ad.id) !== String(body.id)
-        );
-
-        await kvSet(
-          env,
-          `ads:${identity}`,
-          JSON.stringify(filtered)
-        );
-
-        return json({
-          ok: true
-        });
+        return json({ ok: true, deleted: list.length - filtered.length });
 
       } catch (e) {
         console.error('[ads DELETE]', e.message);
-
-        return json({
-          error: 'تعذر حذف الإعلان'
-        }, 500);
+        return json({ error: 'تعذر حذف الإعلان' }, 500);
       }
     }
 
@@ -2180,76 +2061,77 @@ export default {
     // FEEDBACK
     // ==================================================
 
-    if (
-      url.pathname === '/api/feedback' &&
-      request.method === 'POST'
-    ) {
-      return json({
-        ok: true
-      });
+    if (url.pathname === '/api/feedback' && request.method === 'POST') {
+      return json({ ok: true });
     }
 
     // ==================================================
-    // GENERATE TRIAL
+    // GENERATE TRIAL (ضيف - مرة واحدة لكل جهاز)
     // ==================================================
 
-    if (
-      url.pathname === '/api/generate-trial' &&
-      request.method === 'POST'
-    ) {
-      try {
-        const user = await verifyToken(request, env);
+    if (url.pathname === '/api/generate-trial' && request.method === 'POST') {
+      const user = await verifyToken(request, env);
+      const deviceId = getDeviceId(request);
 
+      if (!user && !deviceId) {
+        return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
+      }
+
+      const body = await readJSONBody(request);
+
+      const err = validateRequiredServer(body);
+      if (err) return json({ error: err }, 400);
+
+      // المستخدم المسجل يمشي على الحصة اليومية العادية
+      if (user) {
         const identity = getIdentity(request, user);
 
-        if (!identity) {
+        try {
+          const quota = await getQuotaData(env, identity);
+
+          if (quota.remaining <= 0) {
+            return json({ error: 'لقد استنفدت رصيدك المتاح', ...quota }, 429);
+          }
+
+          const out = await generate(env, body);
+
+          const consumed = await consumeQuota(env, identity);
+          if (!consumed) return json({ error: 'لقد استنفدت رصيدك المتاح' }, 429);
+
+          return json({ ...out, quota: await getQuotaData(env, identity) });
+
+        } catch (e) {
+          console.error('[generate-trial user] failed:', e.message);
           return json({
-            error: 'تعذر تحديد هوية الجهاز'
-          }, 400);
+            error: 'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى',
+            detail: e.message
+          }, 500);
         }
+      }
 
-        const quota = await getQuotaData(env, identity);
+      const trialKey = `trial:${deviceId}`;
 
-        if (quota.remaining <= 0) {
-          return json({
-            error: 'لقد استنفدت رصيدك المتاح',
-            ...quota
-          }, 429);
-        }
+      const claimed = await kvSetNX(env, trialKey, String(Date.now()));
 
-        const body = await request.json();
+      if (!claimed) {
+        return json({
+          error: 'انتهت تجربتك المجانية، سجل الدخول للمتابعة',
+          trialUsed: true
+        }, 403);
+      }
 
-        const err = validateRequiredServer(body);
-
-        if (err) {
-          return json({
-            error: err
-          }, 400);
-        }
-
+      try {
         const out = await generate(env, body);
 
-        const consumed = await consumeQuota(env, identity);
-
-        if (!consumed) {
-          return json({
-            error: 'لقد استنفدت رصيدك المتاح'
-          }, 429);
-        }
-
-        const updatedQuota = await getQuotaData(env, identity);
-
-        return json({
-          ...out,
-          trial: true,
-          quota: updatedQuota
-        });
+        return json({ ...out, trial: true, trialUsed: true });
 
       } catch (e) {
-        console.error(
-          '[generate-trial] failed:',
-          e.message
-        );
+        // التوليد فشل - نرجع للضيف تجربته
+        try {
+          await kvDel(env, trialKey);
+        } catch {}
+
+        console.error('[generate-trial] failed:', e.message);
 
         return json({
           error: 'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى',
@@ -2262,68 +2144,38 @@ export default {
     // GENERATE AD
     // ==================================================
 
-    if (
-      url.pathname === '/api/generate' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/generate' && request.method === 'POST') {
       const user = await verifyToken(request, env);
 
-      if (!user) {
-        return json({
-          error: 'يرجى تسجيل الدخول أولاً للمتابعة.'
-        }, 401);
-      }
+      if (!user) return json({ error: 'يرجى تسجيل الدخول أولاً للمتابعة.' }, 401);
 
       const identity = getIdentity(request, user);
 
-      if (!identity) {
-        return json({
-          error: 'تعذر تحديد هوية الجهاز'
-        }, 400);
-      }
+      if (!identity) return json({ error: 'تعذر تحديد هوية الجهاز' }, 400);
 
       try {
         const quota = await getQuotaData(env, identity);
 
         if (quota.remaining <= 0) {
-          return json({
-            error: 'لقد استنفدت رصيدك المتاح',
-            ...quota
-          }, 429);
+          return json({ error: 'لقد استنفدت رصيدك المتاح', ...quota }, 429);
         }
 
-        const body = await request.json();
+        const body = await readJSONBody(request);
 
         const err = validateRequiredServer(body);
-
-        if (err) {
-          return json({
-            error: err
-          }, 400);
-        }
+        if (err) return json({ error: err }, 400);
 
         const out = await generate(env, body);
 
         const consumed = await consumeQuota(env, identity);
-
-        if (!consumed) {
-          return json({
-            error: 'لقد استنفدت رصيدك المتاح'
-          }, 429);
-        }
+        if (!consumed) return json({ error: 'لقد استنفدت رصيدك المتاح' }, 429);
 
         const updatedQuota = await getQuotaData(env, identity);
 
-        return json({
-          ...out,
-          quota: updatedQuota
-        });
+        return json({ ...out, quota: updatedQuota });
 
       } catch (e) {
-        console.error(
-          '[generate] failed:',
-          e.message
-        );
+        console.error('[generate] failed:', e.message);
 
         return json({
           error: 'حدثت مشكلة في توليد الإعلان - يرجى المحاولة مرة أخرى',
@@ -2336,32 +2188,19 @@ export default {
     // EDIT AD WITH AI
     // ==================================================
 
-    if (
-      url.pathname === '/api/edit-ad' &&
-      request.method === 'POST'
-    ) {
+    if (url.pathname === '/api/edit-ad' && request.method === 'POST') {
       const user = await verifyToken(request, env);
 
-      if (!user) {
-        return json({
-          error: 'يرجى تسجيل الدخول أولاً.'
-        }, 401);
-      }
+      if (!user) return json({ error: 'يرجى تسجيل الدخول أولاً.' }, 401);
 
-      const body = await request.json();
+      const body = await readJSONBody(request);
 
       const originalAd = body.originalAd || '';
-
       const editPrompt = body.editPrompt || '';
-
-      const dialect =
-        body.dialect ||
-        'نفس لهجة الإعلان الأصلي';
+      const dialect = body.dialect || 'نفس لهجة الإعلان الأصلي';
 
       if (!originalAd || !editPrompt) {
-        return json({
-          error: 'الإعلان الأصلي ووصف التعديل مطلوبان'
-        }, 400);
+        return json({ error: 'الإعلان الأصلي ووصف التعديل مطلوبان' }, 400);
       }
 
       const systemPrompt = `أنت خبير تعديل إعلانات محترف.
@@ -2398,25 +2237,38 @@ ${dialect}`;
 
       try {
         let newAd = await callWithTextRotation(
-          env,
-          pickTextKey(env),
-          userPrompt,
-          1500,
-          systemPrompt
+          env, pickTextKey(env), userPrompt, 1500, systemPrompt
         );
 
         newAd = cleanAd(newAd);
 
-        return json({
-          success: true,
-          adText: newAd
-        });
+        if (!newAd) throw new Error('استجابة فارغة');
+
+        // حفظ التعديل في الإعلان المخزن لو أرسل التطبيق معرّفه
+        if (body.adId) {
+          try {
+            const identity = getIdentity(request, user);
+            const list = await loadAdsList(env, identity);
+            const idx = list.findIndex(a => String(a.id) === String(body.adId));
+
+            if (idx !== -1) {
+              list[idx] = normalizeAdForStorage({
+                ...list[idx],
+                adText: newAd,
+                text: newAd
+              }, list[idx]);
+
+              await saveAdsList(env, identity, list);
+            }
+          } catch (e) {
+            console.error('[edit-ad save]', e.message);
+          }
+        }
+
+        return json({ success: true, adText: newAd });
 
       } catch (e) {
-        return json({
-          error: 'فشل تعديل الإعلان',
-          detail: e.message
-        }, 500);
+        return json({ error: 'فشل تعديل الإعلان', detail: e.message }, 500);
       }
     }
 
@@ -2424,9 +2276,6 @@ ${dialect}`;
     // NOT FOUND
     // ==================================================
 
-    return new Response('غير موجود', {
-      status: 404,
-      headers: cors
-    });
+    return new Response('غير موجود', { status: 404, headers: cors });
   }
 };

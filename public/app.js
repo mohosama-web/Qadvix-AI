@@ -980,6 +980,36 @@ function updateDrawerUI() {
     }
 }
 
+// ================= واجهة الصفحة الرئيسية =================
+
+function updateHomeUI() {
+    const welcome = document.getElementById('welcomeText');
+
+    if (!welcome) return;
+
+    const t = getToken();
+
+    if (!t) {
+        welcome.textContent = 'مرحباً بك';
+        return;
+    }
+
+    const best = getBestProfile();
+    const login = getFromDevice('login', null);
+    const profile = getFromDevice('profile', null);
+
+    const name = (best && best.name) ||
+        (profile && profile.name) ||
+        (login && login.name) ||
+        '';
+
+    if (name) {
+        welcome.textContent = 'مرحباً، ' + name;
+    } else {
+        welcome.textContent = 'مرحباً بك';
+    }
+}
+
 // ================= تسجيل الدخول =================
 
 function openLoginModal() {

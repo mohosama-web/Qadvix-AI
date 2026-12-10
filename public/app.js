@@ -877,7 +877,6 @@ async function goToStudio(adDate) {
         return;
     }
 
-    // مزامنة رصيد الصور مع السيرفر قبل التحقق
     await syncServerCredits();
 
     if (getImageCredits() <= 0) {
@@ -1107,7 +1106,10 @@ async function onGoogleLogin(response) {
         }
 
     } catch (e) {
-        showToast('فشل تسجيل الدخول - حاول مرة أخرى');
+        // إظهار رسالة الخطأ الحقيقية للجوال
+        const realError = e.message || 'خطأ غير معروف';
+        alert('سبب فشل الدخول الحقيقي:\n' + realError);
+        showToast('فشل تسجيل الدخول: ' + realError);
     }
 }
 
@@ -1266,7 +1268,6 @@ async function updateQuotaUI() {
 
     } catch (e) {
         // لا نستبدل بيانات السيرفر بعداد محلي.
-        // نستخدم آخر قيمة معروفة مؤقتاً.
     }
 
     const left = Math.max(0, serverQuota.remaining);
@@ -1281,8 +1282,6 @@ async function updateQuotaUI() {
 }
 
 function incrementQuota() {
-    // السيرفر هو المسؤول عن خصم الحصة.
-    // هذه الدالة للتوافق مع أي استدعاءات قديمة فقط.
     updateQuotaUI();
 }
 
@@ -1321,7 +1320,6 @@ function updateCreditsUI() {
     if (b) b.textContent = c;
 }
 
-// مزامنة رصيد الصور من السيرفر (يجلب أيضاً المكافآت المعلقة من offerwall)
 async function syncServerCredits() {
     if (!getToken()) return null;
 
@@ -1659,7 +1657,6 @@ async function submitCreate(e) {
             localStorage.setItem('sellora_trial_used', '1');
         }
 
-        // تمرير معرّف ثابت لضمان تطابق الحفظ المحلي والسيرفر
         const guestAdId = isGuest
             ? ('ad-' + Date.now() + '-' + Math.random().toString(36).slice(2))
             : null;
@@ -1670,7 +1667,6 @@ async function submitCreate(e) {
 
         displayResult(adText, imagePrompt, resultWithId);
 
-        // للضيف: رفع الإعلان للسيرفر عبر Device ID حتى يُنقل للحساب عند تسجيل الدخول
         if (isGuest && guestAdId) {
             try {
                 const guestDate = window.lastCreatedAdDate;
@@ -1696,8 +1692,11 @@ async function submitCreate(e) {
 
     } catch (err) {
         showView('create-ad');
-
-        showToast('فشل توليد الإعلان: ' + (err.message || ''));
+        
+        // إظهار رسالة الخطأ الحقيقية للجوال
+        const realError = err.message || 'خطأ غير معروف';
+        alert('سبب فشل التوليد الحقيقي:\n' + realError);
+        showToast('فشل توليد الإعلان: ' + realError);
 
     } finally {
         isGenerating = false;
@@ -1786,7 +1785,6 @@ async function submitRecreate() {
 
         displayResult(adText, d.imagePrompt || '', resultWithId);
 
-        // للضيف: رفع الإعلان للسيرفر
         if (isGuest && guestAdId) {
             try {
                 const guestDate = window.lastCreatedAdDate;
@@ -1813,7 +1811,10 @@ async function submitRecreate() {
     } catch (e) {
         showView('create-ad');
 
-        showToast('فشل: ' + (e.message || ''));
+        // إظهار رسالة الخطأ الحقيقية للجوال
+        const realError = e.message || 'خطأ غير معروف';
+        alert('سبب فشل إعادة الصياغة الحقيقي:\n' + realError);
+        showToast('فشل إعادة الصياغة: ' + realError);
 
     } finally {
         isGenerating = false;
@@ -1888,8 +1889,11 @@ async function submitAIEdit() {
 
     } catch (e) {
         showView('ad-detail');
-
-        showToast('فشل التعديل: ' + (e.message || ''));
+        
+        // إظهار رسالة الخطأ الحقيقية
+        const realError = e.message || 'خطأ غير معروف';
+        alert('سبب فشل التعديل بالذكاء الاصطناعي:\n' + realError);
+        showToast('فشل التعديل: ' + realError);
     }
 }
 
@@ -1970,7 +1974,6 @@ function saveAds(ads) {
     window._myAdsCache = ads;
 }
 
-// تحويل شكل الإعلان القادم من السيرفر إلى شكل موحد
 function normalizeServerAd(item) {
     if (!item) return null;
 
@@ -2011,7 +2014,6 @@ function normalizeServerAd(item) {
     };
 }
 
-// تحميل الإعلانات من السيرفر
 async function loadServerAds() {
     if (!getToken()) return getAds();
 
@@ -2039,7 +2041,6 @@ async function loadServerAds() {
             .map(normalizeServerAd)
             .filter(Boolean);
 
-        // السيرفر هو المصدر الأساسي للإعلانات عند تسجيل الدخول.
         saveAds(serverAds);
 
         if (document.getElementById('myAdsList')) {
@@ -2053,12 +2054,10 @@ async function loadServerAds() {
         return serverAds;
 
     } catch (e) {
-        // عند فشل الاتصال نحتفظ بالنسخة المحلية.
         return getAds();
     }
 }
 
-// حفظ إعلان محلياً ثم رفعه للسيرفر
 async function saveAd(ad) {
     const ads = getAds();
 
@@ -2072,10 +2071,8 @@ async function saveAd(ad) {
 
     const limitedAds = ads.slice(0, 100);
 
-    // الحفظ المحلي فوري
     saveAds(limitedAds);
 
-    // الرفع السحابي للحساب المسجل
     if (!getToken()) return savedAd;
 
     try {
@@ -2106,7 +2103,6 @@ async function saveAd(ad) {
             throw new Error(result.error || 'تعذر حفظ الإعلان');
         }
 
-        // الاحتفاظ بمعرّف السيرفر إن أرسله
         if (result.ad && result.ad.id) {
             savedAd.id = result.ad.id;
         } else if (result.id) {
@@ -2132,7 +2128,6 @@ async function saveAd(ad) {
     return savedAd;
 }
 
-// حذف إعلان من السيرفر
 async function deleteServerAd(id) {
     if (!id || !getToken()) return false;
 
@@ -2371,7 +2366,6 @@ async function deleteSelectedAds() {
 
     saveAds(ads);
 
-    // حذف الإعلانات المحددة من السيرفر
     deletedAds.forEach(ad => {
         if (ad.id) deleteServerAd(ad.id);
     });
@@ -2429,7 +2423,6 @@ function openAd(i) {
 
     showView('ad-detail');
 
-    // تحديث رابط الصورة إذا كان لها assetId
     const assetId = ad.assetId ||
         (ad.payload && ad.payload.assetId);
 
@@ -2823,7 +2816,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // إنشاء Device ID قبل أي طلب API
     getDeviceId();
 
     applyRewardFromURL();
@@ -2871,7 +2863,6 @@ document.addEventListener('DOMContentLoaded', () => {
         mainBody.style.visibility = 'visible';
     }
 
-    // الدخول التلقائي لا يعطل تحميل الصفحة
     autoLogin().then(loggedIn => {
         if (loggedIn && !_hasAction) {
             showView('home');
@@ -2879,7 +2870,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }).catch(() => {});
 
-    // مزامنة بيانات الحساب الموجود مسبقاً
     if (getToken()) {
         loadServerAds().catch(() => {});
         updateQuotaUI().catch(() => {});

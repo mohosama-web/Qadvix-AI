@@ -2161,7 +2161,6 @@ function switchMyAdsTab(tab) {
 
     const t1 = document.getElementById('tabTextAds');
     const t2 = document.getElementById('tabImageAds');
-
     const list = document.getElementById('myAdsList');
     const imgs = document.getElementById('myImagesList');
 
@@ -2170,6 +2169,12 @@ function switchMyAdsTab(tab) {
     if (tab === 'text') {
         t1.classList.add('active');
         t2.classList.remove('active');
+        
+        // إجبار النصوص على التلون باللون الأزرق وإلغاء لون الصور
+        t1.style.color = '#60a5fa';
+        t1.style.fontWeight = '800';
+        t2.style.color = '#94a3b8';
+        t2.style.fontWeight = 'normal';
 
         if (list) list.style.display = 'block';
         if (imgs) imgs.style.display = 'none';
@@ -2179,6 +2184,12 @@ function switchMyAdsTab(tab) {
     } else {
         t2.classList.add('active');
         t1.classList.remove('active');
+        
+        // إجبار الصور على التلون باللون الأزرق وإلغاء لون النصوص
+        t2.style.color = '#60a5fa';
+        t2.style.fontWeight = '800';
+        t1.style.color = '#94a3b8';
+        t1.style.fontWeight = 'normal';
 
         if (list) list.style.display = 'none';
         if (imgs) imgs.style.display = 'block';

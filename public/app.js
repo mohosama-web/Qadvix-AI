@@ -658,7 +658,8 @@ async function autoLogin() {
 
             await Promise.allSettled([
                 loadServerAds(),
-                updateQuotaUI()
+                updateQuotaUI(),
+                syncServerCredits()
             ]);
 
             return true;
@@ -876,6 +877,9 @@ async function goToStudio(adDate) {
         return;
     }
 
+    // مزامنة رصيد الصور مع السيرفر قبل التحقق
+    await syncServerCredits();
+
     if (getImageCredits() <= 0) {
         openOfferModal();
         return;
@@ -1077,7 +1081,8 @@ async function onGoogleLogin(response) {
 
         await Promise.allSettled([
             loadServerAds(),
-            updateQuotaUI()
+            updateQuotaUI(),
+            syncServerCredits()
         ]);
 
         if (isNewUser) {
@@ -1314,6 +1319,43 @@ function updateCreditsUI() {
 
     const b = document.getElementById('homeImageCreditsCount');
     if (b) b.textContent = c;
+}
+
+// مزامنة رصيد الصور من السيرفر (يجلب أيضاً المكافآت المعلقة من offerwall)
+async function syncServerCredits() {
+    if (!getToken()) return null;
+
+    try {
+        const res = await apiFetch(API_BASE + '/api/credits', {
+            method: 'GET',
+            headers: {
+                Authorization: 'Bearer ' + getToken()
+            }
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) return null;
+
+        if (typeof data.credits === 'number') {
+            try {
+                localStorage.setItem(getCreditsKey(), String(data.credits));
+            } catch (e) {}
+
+            updateCreditsUI();
+
+            if (data.added > 0) {
+                showToast('🎁 تمت إضافة ' + data.added + ' صور لرصيدك');
+            }
+
+            return data.credits;
+        }
+
+        return null;
+
+    } catch (e) {
+        return null;
+    }
 }
 
 function applyRewardFromURL() {
@@ -1617,7 +1659,36 @@ async function submitCreate(e) {
             localStorage.setItem('sellora_trial_used', '1');
         }
 
-        displayResult(adText, imagePrompt, d);
+        // تمرير معرّف ثابت لضمان تطابق الحفظ المحلي والسيرفر
+        const guestAdId = isGuest
+            ? ('ad-' + Date.now() + '-' + Math.random().toString(36).slice(2))
+            : null;
+
+        const resultWithId = isGuest
+            ? { ...d, id: guestAdId }
+            : d;
+
+        displayResult(adText, imagePrompt, resultWithId);
+
+        // للضيف: رفع الإعلان للسيرفر عبر Device ID حتى يُنقل للحساب عند تسجيل الدخول
+        if (isGuest && guestAdId) {
+            try {
+                const guestDate = window.lastCreatedAdDate;
+                apiFetch(API_BASE + '/api/ads', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: guestAdId,
+                        product: data.product || '',
+                        date: guestDate,
+                        adText,
+                        text: adText,
+                        imagePrompt,
+                        payload: { ...data, imagePrompt }
+                    })
+                }).catch(() => {});
+            } catch (e) {}
+        }
 
         if (!isGuest) {
             await updateQuotaUI();
@@ -1705,7 +1776,35 @@ async function submitRecreate() {
             localStorage.setItem('sellora_trial_used', '1');
         }
 
-        displayResult(adText, d.imagePrompt || '', d);
+        const guestAdId = isGuest
+            ? ('ad-' + Date.now() + '-' + Math.random().toString(36).slice(2))
+            : null;
+
+        const resultWithId = isGuest
+            ? { ...d, id: guestAdId }
+            : d;
+
+        displayResult(adText, d.imagePrompt || '', resultWithId);
+
+        // للضيف: رفع الإعلان للسيرفر
+        if (isGuest && guestAdId) {
+            try {
+                const guestDate = window.lastCreatedAdDate;
+                apiFetch(API_BASE + '/api/ads', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: guestAdId,
+                        product: data.product || '',
+                        date: guestDate,
+                        adText,
+                        text: adText,
+                        imagePrompt: d.imagePrompt || '',
+                        payload: { ...data, imagePrompt: d.imagePrompt || '' }
+                    })
+                }).catch(() => {});
+            } catch (e) {}
+        }
 
         if (!isGuest) {
             await updateQuotaUI();
@@ -2131,6 +2230,7 @@ function renderMyAds() {
 
     list.innerHTML = ads.map((a, i) => {
         const title = String(a.product || 'إعلان')
+            .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
 
@@ -2139,8 +2239,10 @@ function renderMyAds() {
             : '';
 
         const text = String(a.adText || a.text || '')
+            .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
 
         return `<div class="adItem" onclick="handleAdClick(event, ${i})" style="cursor:pointer">
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -2781,6 +2883,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (getToken()) {
         loadServerAds().catch(() => {});
         updateQuotaUI().catch(() => {});
+        syncServerCredits().catch(() => {});
     }
 });
 

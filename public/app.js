@@ -618,6 +618,9 @@ let _autoLoginPromise = null;
 async function autoLogin() {
     if (getToken()) return false;
 
+    // التحقق من علامة تسجيل الخروج
+    if (localStorage.getItem('qadvix_logged_out') === '1') return false;
+
     if (_autoLoginPromise) return _autoLoginPromise;
 
     _autoLoginPromise = (async () => {
@@ -1054,6 +1057,9 @@ async function onGoogleLogin(response) {
         };
 
         setToken(data.token);
+        
+        // مسح علامة تسجيل الخروج عند الدخول يدوياً بنجاح
+        localStorage.removeItem('qadvix_logged_out');
 
         const existingBeforeSave = getBestProfile();
 
@@ -1220,6 +1226,9 @@ function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('tajer_token');
     localStorage.removeItem('jwt');
+    
+    // إضافة علامة لمنع الدخول التلقائي بعد تسجيل الخروج
+    localStorage.setItem('qadvix_logged_out', '1');
 
     document.documentElement.classList.remove('is-logged-in');
 

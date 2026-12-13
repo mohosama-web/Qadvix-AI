@@ -155,28 +155,45 @@ function renderProfile(){
   document.getElementById('accEmailText').textContent=user.email||'-';
 }
 
-async function syncServerCredits(){
-  if(!token) return null;
-  try{
-    const r=await apiFetch(API_BASE+'/api/credits',{headers:{Authorization:'Bearer '+token}});
-    const d=await r.json();
-    if(!r.ok||d.error) return null;
-    if(typeof d.credits==='number'){
-      setImageCredits(d.credits);
-      document.getElementById('statImages').textContent=d.credits;
-      if(d.added>0) showToast('🎁 تمت إضافة '+d.added+' صور لرصيدك');
-      return d.credits;
-    }
-    return null;
-  }catch(e){ return null; }
-}
-
 async function init(){
   if(!token){location.href=SITE_URL+'/?login=1';return}
-  let serverUser=null;
-  try{const r=await apiFetch(API_BASE+'/api/me',{headers:{Authorization:'Bearer '+token}});const d=await r.json();if(d.user)serverUser=d.user;}catch(e){}
-  if(!serverUser){const login=getFromDevice('login',null);if(login)serverUser={email:login.email,name:login.name,pic:login.pic,picture:login.pic};}
+
+  // محاولة القراءة من الكاش أولاً
+  let bootstrapData = null;
+  try {
+    const raw = localStorage.getItem(`qadvix_bootstrap_${getUserId()}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ts && (Date.now() - parsed.ts < 60000)) {
+        bootstrapData = parsed.data;
+      }
+    }
+  } catch(e) {}
+
+  // إذا لا يوجد كاش، اجلب من السيرفر
+  if (!bootstrapData) {
+    try {
+      const r = await apiFetch(API_BASE+'/api/bootstrap',{headers:{Authorization:'Bearer '+token}});
+      const d = await r.json();
+      if (!d.error) {
+        bootstrapData = d;
+        try {
+          localStorage.setItem(`qadvix_bootstrap_${getUserId()}`, JSON.stringify({ data: d, ts: Date.now() }));
+        } catch(e) {}
+      }
+    } catch(e) {}
+  }
+
+  let serverUser = null;
+  if (bootstrapData && bootstrapData.user) {
+    serverUser = bootstrapData.user;
+  } else {
+    const login = getFromDevice('login',null);
+    if(login) serverUser = {email:login.email,name:login.name,pic:login.pic,picture:login.pic};
+  }
+
   if(!serverUser){location.href=SITE_URL+'/?login=1';return}
+
   const saved=getBestProfile();
   user={...serverUser};
   if(saved){
@@ -185,21 +202,36 @@ async function init(){
     if(saved.name) user.name=saved.name;
   }
   if(!isRealPic(user.pic) && isRealPic(serverUser.picture)) {user.pic=serverUser.picture; user.picture=serverUser.picture;}
+
   renderProfile();
+
+  // بيانات الإعلانات
   const ads=getFromDevice('ads',[]);
   document.getElementById('statAds').textContent=Array.isArray(ads)?ads.length:0;
-  document.getElementById('statImages').textContent=getImageCredits();
 
-  // مزامنة الرصيد من السيرفر (يجلب مكافآت offerwall أيضاً)
-  await syncServerCredits();
-
-  const today=new Date().toISOString().slice(0,10);
-  const q=getFromDevice('quota_'+today,0);
-  const used = (typeof q==='number'?q:parseInt(q||'0'));
-  const left = Math.max(0, 10 - used);
-  const pct = (left / 10) * 100;
-  document.getElementById('quotaTextPct').textContent = left + '/10';
-  document.getElementById('quotaCircle').setAttribute('stroke-dasharray', pct + ', 100');
+  // بيانات الرصيد والحصة من البوتستراب
+  if (bootstrapData) {
+    if (typeof bootstrapData.credits === 'number') {
+      setImageCredits(bootstrapData.credits);
+      document.getElementById('statImages').textContent = bootstrapData.credits;
+    }
+    if (bootstrapData.quota) {
+      const q = bootstrapData.quota;
+      const left = Math.max(0, q.remaining || 0);
+      const pct = (left / (q.total || 10)) * 100;
+      document.getElementById('quotaTextPct').textContent = left + '/' + (q.total || 10);
+      document.getElementById('quotaCircle').setAttribute('stroke-dasharray', pct + ', 100');
+    }
+  } else {
+    document.getElementById('statImages').textContent = getImageCredits();
+    const today=new Date().toISOString().slice(0,10);
+    const q=getFromDevice('quota_'+today,0);
+    const used = (typeof q==='number'?q:parseInt(q||'0'));
+    const left = Math.max(0, 10 - used);
+    const pct = (left / 10) * 100;
+    document.getElementById('quotaTextPct').textContent = left + '/10';
+    document.getElementById('quotaCircle').setAttribute('stroke-dasharray', pct + ', 100');
+  }
 
   document.getElementById('mainBody').style.visibility = 'visible';
 }
@@ -237,7 +269,9 @@ async function saveProfile(){
     }
     saveProfileEverywhere(user);
 
-    // إرسال للسيرفر وقراءة الرد لتحديث التوكن إن أرسل السيرفر نسخة جديدة
+    // مسح كاش البوتستراب لأن البيانات تغيرت
+    try{ localStorage.removeItem(`qadvix_bootstrap_${getUserId()}`); }catch(e){}
+
     try{
       const ctrl=new AbortController();
       const t=setTimeout(()=>ctrl.abort(),4000);
@@ -253,12 +287,10 @@ async function saveProfile(){
         try{
           const d=await r.json();
           if(d.token){
-            // تحديث التوكن بالنسخة الجديدة من السيرفر
             token = d.token;
             setToken(token);
           }
           if(d.user){
-            // مزامنة الاسم/الصورة المعتمدة من السيرفر
             if(d.user.name) user.name = d.user.name;
             if(d.user.pic) { user.pic = d.user.pic; user.picture = d.user.pic; }
             saveProfileEverywhere(user);
@@ -281,7 +313,8 @@ function goMyAds(){location.href=SITE_URL+'/?myads=1'}
 function logout(){
   localStorage.removeItem('sellora_token');
   localStorage.removeItem('token');
-  localStorage.setItem('qadvix_logged_out', '1'); // إضافة علامة تسجيل الخروج
+  localStorage.setItem('qadvix_logged_out', '1');
+  try{ localStorage.removeItem(`qadvix_bootstrap_${getUserId()}`); }catch(e){}
   location.href=SITE_URL+'/';
 }
 init();

@@ -216,8 +216,24 @@ function fillStudioForm(ad) {
 async function generateImage(){
   const token = getToken(); if(!token){ showToast('يرجى تسجيل الدخول أولاً'); window.location.href = SITE_URL + '/'; return; }
 
-  // مزامنة الرصيد من السيرفر قبل الفحص
-  await syncServerCredits();
+  // محاولة القراءة من كاش البوتستراب أولاً
+  let loadedFromCache = false;
+  try {
+    const raw = localStorage.getItem(`qadvix_bootstrap_${getUserId()}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ts && (Date.now() - parsed.ts < 60000) && parsed.data && typeof parsed.data.credits === 'number') {
+        localStorage.setItem(getCreditsKey(), String(parsed.data.credits));
+        updateCreditsUI();
+        loadedFromCache = true;
+      }
+    }
+  } catch(e) {}
+
+  // إذا لا يوجد كاش، استعلم من السيرفر
+  if (!loadedFromCache) {
+    await syncServerCredits();
+  }
 
   if(getCredits() <= 0){ showToast('انتهى رصيدك، يرجى تجديده'); return; }
 
@@ -227,7 +243,6 @@ async function generateImage(){
   const overlay = document.getElementById('genOverlay'); const loading = document.getElementById('genLoading'); const img = document.getElementById('genResultImg'); const blur = document.getElementById('genBlur');
   overlay.style.display = 'flex'; loading.style.display = 'flex'; img.style.display = 'none'; img.classList.remove('show'); blur.style.display = 'block';
   try{
-    // استرجاع حقول الإعلان الأصلي لإرسالها للـ AI
     const adKey = `sellora_${getUserId()}_ads`;
     const allAds = JSON.parse(localStorage.getItem(adKey) || '[]');
     const originalAd = allAds.find(a => String(a.date) === String(currentAdDate)) || {};
@@ -262,7 +277,6 @@ async function generateImage(){
     const oldImg = document.getElementById('resultImage'); if(oldImg){ oldImg.src = imageUrl; oldImg.style.display = 'block'; }
     document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('shareBtn').style.display = 'flex'; document.getElementById('noImageText').style.display = 'none';
 
-    // تحديث الرصيد المحلي من استجابة السيرفر (الأدق)
     if (typeof d.credits === 'number') {
         try { localStorage.setItem(getCreditsKey(), String(d.credits)); } catch(e) {}
         updateCreditsUI();
@@ -270,7 +284,6 @@ async function generateImage(){
         setCredits(getCredits() - 1);
     }
 
-    // حفظ الصورة مع الإعلان محلياً (السيرفر يحفظها بمعرف الإعلان أيضاً)
     const savedImg = saveImageWithAd(imageUrl);
     if(savedImg){
       lastImageUrl = savedImg;
@@ -281,6 +294,10 @@ async function generateImage(){
     } else {
       showToast('⚠️ تم التوليد لكن لم تُحفظ - افتح Console (F12)');
     }
+
+    // مسح كاش البوتستراب لأن الرصيد تغير
+    try { localStorage.removeItem(`qadvix_bootstrap_${getUserId()}`); } catch(e) {}
+
   }catch(e){ 
     showToast('فشل توليد الصورة: ' + (e.message || '')); 
     closeGenOverlay(); 
@@ -300,15 +317,12 @@ function saveImageWithAd(imageUrl){
     console.log('[saveImageWithAd] currentAdDate:', currentAdDate, '| currentAdId:', currentAdId);
     
     let targetIdx = -1;
-    // محاولة أولى: بالمعرف
     if(currentAdId){
       targetIdx = ads.findIndex(a => String(a.id) === String(currentAdId));
     }
-    // محاولة ثانية: بالتاريخ
     if(targetIdx === -1 && currentAdDate){
       targetIdx = ads.findIndex(a => String(a.date) === String(currentAdDate));
     }
-    // fallback
     if(targetIdx === -1 && ads.length > 0){
       targetIdx = 0;
       console.warn('[saveImageWithAd] Fallback to ad index 0');
@@ -407,8 +421,24 @@ function submitStudioFeedback() {
 document.addEventListener('DOMContentLoaded', async () => {
   updateCreditsUI();
 
-  // مزامنة رصيد الصور من السيرفر (يجلب أيضاً مكافآت offerwall المعلقة)
-  await syncServerCredits();
+  // 1. محاولة القراءة من كاش البوتستراب
+  let loadedFromCache = false;
+  try {
+    const raw = localStorage.getItem(`qadvix_bootstrap_${getUserId()}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ts && (Date.now() - parsed.ts < 60000) && parsed.data && typeof parsed.data.credits === 'number') {
+        localStorage.setItem(getCreditsKey(), String(parsed.data.credits));
+        updateCreditsUI();
+        loadedFromCache = true;
+      }
+    }
+  } catch(e) {}
+
+  // 2. إذا لا يوجد كاش، استعلم من السيرفر
+  if (!loadedFromCache) {
+    await syncServerCredits();
+  }
 
   const params = new URLSearchParams(location.search); 
   const adDate = params.get('adDate'); 
@@ -427,7 +457,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(ad){
       fillStudioForm(ad);
     } else {
-      // fallback: جلب الإعلان من السيرفر (جهاز جديد أو localStorage مفقود)
+      // fallback: جلب الإعلان من السيرفر
       try {
         const token = getToken();
         if (token) {
@@ -439,7 +469,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           const remoteAd = remoteAds.find(a => String(a.date) === String(adDate));
 
           if (remoteAd) {
-            // دمج النسخة البعيدة في localStorage لضمان الاتساق
             try {
               const merged = [...ads];
               const exists = merged.findIndex(a => String(a.id) === String(remoteAd.id));

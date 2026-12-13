@@ -1,5 +1,5 @@
 // Qadvix AI - app.js
-// النسخة الشاملة: Device ID + Auto Login + Server Quota + Cloud Ads + Error Details
+// النسخة الشاملة: Device ID + Auto Login + Server Quota + Cloud Ads + Error Details + Image Cache
 const API_BASE = '';
 const SITE_URL = '';
 
@@ -140,7 +140,9 @@ function showGallery() {
 
     const item = _gallery[_galleryIndex];
 
-    document.getElementById('fullscreenImg').src = item.src;
+    // استخدام البروكسي في المعرض المكبر
+    document.getElementById('fullscreenImg').src = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(item.src);
+    
     document.getElementById('fsCounter').textContent =
         (_galleryIndex + 1) + ' / ' + _gallery.length;
 
@@ -181,7 +183,8 @@ function showGallery() {
                 const img = document.getElementById('fullscreenImg');
 
                 if (img && _gallery[_galleryIndex] === item) {
-                    img.src = url;
+                    // استخدام البروكسي عند تجديد الرابط أيضاً
+                    img.src = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(url);
                 }
 
                 saveAds(getAds());
@@ -1243,6 +1246,31 @@ let serverQuota = {
     total: 10
 };
 
+// دالة مساعدة لتطبيق الحصة القادمة من السيرفر مباشرة بدون طلب إضافي
+function applyQuotaData(quota) {
+    if (!quota) return;
+
+    serverQuota = {
+        count: Number(quota.count ?? 0),
+        remaining: Number(quota.remaining ?? 10),
+        total: Number(quota.total ?? 10)
+    };
+
+    const q = document.getElementById('quota');
+    const q2 = document.getElementById('quotaText');
+    const userInfo = document.getElementById('userInfo');
+
+    const left = Math.max(0, serverQuota.remaining);
+
+    if (q) q.textContent = 'المتبقي لك ' + left + ' إعلان اليوم';
+    if (q2) q2.textContent = 'المتبقي لك ' + left + ' إعلان';
+
+    if (userInfo) {
+        userInfo.textContent =
+            'مسجّل - ' + serverQuota.total + ' إعلانات يومياً مجاناً';
+    }
+}
+
 async function updateQuotaUI() {
     const q = document.getElementById('quota');
     const q2 = document.getElementById('quotaText');
@@ -1612,15 +1640,6 @@ async function submitCreate(e) {
         return;
     }
 
-    if (!isGuest) {
-        await updateQuotaUI();
-
-        if (serverQuota.remaining <= 0) {
-            showToast('وصلت إلى الحد اليومي - حاول غداً');
-            return;
-        }
-    }
-
     isGenerating = true;
 
     showView('loading');
@@ -1697,8 +1716,9 @@ async function submitCreate(e) {
             } catch (e) {}
         }
 
+        // تحديث الحصة مباشرة من استجابة السيرفر بدون طلب إضافي
         if (!isGuest) {
-            await updateQuotaUI();
+            if (d.quota) applyQuotaData(d.quota);
         }
 
     } catch (err) {
@@ -1738,15 +1758,6 @@ async function submitRecreate() {
     const data = collectFormData();
     const token = getToken();
     const isGuest = !token;
-
-    if (!isGuest) {
-        await updateQuotaUI();
-
-        if (serverQuota.remaining <= 0) {
-            showToast('وصلت إلى الحد اليومي');
-            return;
-        }
-    }
 
     if (isGenerating) return;
 
@@ -1816,8 +1827,9 @@ async function submitRecreate() {
             } catch (e) {}
         }
 
+        // تحديث الحصة مباشرة من استجابة السيرفر بدون طلب إضافي
         if (!isGuest) {
-            await updateQuotaUI();
+            if (d.quota) applyQuotaData(d.quota);
         }
 
     } catch (e) {
@@ -2308,6 +2320,9 @@ function renderMyImagesIndex() {
         '<div class="myImagesGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
         withImages.map((a) => {
             const img = (a.payload && a.payload.generatedImage) || a.generatedImage;
+            
+            // استخدام البروكسي لتسريع التحميل عبر كاش Cloudflare
+            const proxyUrl = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(img);
 
             const name = String(a.product || 'إعلان')
                 .replace(/&/g, '&amp;')
@@ -2319,7 +2334,8 @@ function renderMyImagesIndex() {
             const idx = ads.indexOf(a);
 
             return '<div>' +
-                '<img src="' + img + '" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;cursor:zoom-in" onclick="event.stopPropagation(); openGalleryFromMyImages(' + idx + ')">' +
+                // إضافة loading="lazy" لتأخير تحميل الصور حتى تظهر في الشاشة
+                '<img src="' + proxyUrl + '" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;cursor:zoom-in" onclick="event.stopPropagation(); openGalleryFromMyImages(' + idx + ')">' +
                 '<p style="text-align:center;font-size:12.5px;font-weight:700;margin-top:6px;color:#fff" onclick="openAd(' + idx + ')">' +
                 name +
                 '</p></div>';
@@ -2438,7 +2454,8 @@ function openAd(i) {
         ad.generatedImage;
 
     if (genImg && imgWrap && imgEl) {
-        imgEl.src = genImg;
+        // استخدام البروكسي هنا أيضاً لتسريع التحميل
+        imgEl.src = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(genImg);
         imgWrap.style.display = 'block';
 
     } else if (imgWrap) {
@@ -2467,7 +2484,8 @@ function openAd(i) {
             saveAds(currentAds);
 
             if (imgEl && window._currentAdIndex === i) {
-                imgEl.src = url;
+                // استخدام البروكسي عند تجديد الرابط
+                imgEl.src = API_BASE + '/api/image-proxy?url=' + encodeURIComponent(url);
             }
         });
     }
